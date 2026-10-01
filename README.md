@@ -4,19 +4,25 @@ Repository for team IT2810-H26-T12 in IT2810-H26.
 
 ## Project idea
 
+Artex is a webpage that allows users to explore artworks from all around the world by searching, sorting and filtering through them. Users can create their own accounts to save artworks in their own lists.
+
 The Idea was brought to light by one of the students in the group as soon as the project description was announced. We were a bit unsure that the art gallery would be accepted as there were no direct GraphQL APIs out there, but after asking the academic staff, we got reassurance, and started on the Figma.
 
 ## API
 
-There were different APIs giving approximately the same functionality, some had more art, some were more modern on the layout. We ended up asking a LLM for the differences on the APIs in question and got a clear answer that the Art Institute of Chicago seemed like the best way to go. After some more research we ended up going with this API.
+There were different APIs giving approximately the same functionality, some had more art, some were more modern on the layout. We ended up asking a LLM for the differences on the APIs in question and got a clear answer that the Art Institute of Chicago seemed like the best way to go. After some more research we ended up going with this API. Link to API documentation:
+
+```
+https://api.artic.edu/docs/#introduction
+```
 
 ## Functionality
 
 The user will start on the landing page, and everything will be visible to a user without an account. The user can select a specific art piece and view more information in it, the backstory, the year it was made, the origin country and some other information.
 
-If a user without an account tries to add an art piece to their gallery the button will be greyed out. When the user makes an account, on the “create account” page and logs in on the “log in” page, they can add the art to their gallery with the “+” button, which is now activated.
+Users that are not logged in will not be able to add artworks to their gallery and the add ("+") button will not be visible. When the user makes an account, on the “create account” page and logs in on the “log in” page, they can add the art to their gallery with the “+” button, which is now visible.
 
-The gallery made by the user can be found in the “profile” page, with some other options for managing their account. This page has not been implemented in Figma but is planned for the actual project.
+The gallery made by the user can be found in the “profile” page, with some other options for managing their account. This page has not been implemented in Figma but is planned for in the actual project.
 
 ## Technology choices and reasoning
 
@@ -34,7 +40,9 @@ We aim to consider sustainability by making choices that reduce unnecessary data
 
 To visualize our ideas, we developed a Figma prototype, with snapshots shown below. The prototype demonstrates several of the features described earlier, along with some additional functionality, such as user accounts, artwork pages, search and filtering. The design follows a clean and minimal visual style that keeps the artworks at the center of the experience. We also considered accessibility when selecting colors and designing the interface, aiming for sufficient contrast, clear navigation, and an intuitive experience for a wide range of users.
 
-<img src="/docs/images/create_account.png" width=400>
-<img src="/docs/images/log_in.png" width=400>
+<p>
+  <img src="/docs/images/create_account.png" width="400">
+  <img src="/docs/images/log_in.png" width="400">
+</p>
 <img src="/docs/images/artwork.png" >
 <img src="/docs/images/artex_main.png" >

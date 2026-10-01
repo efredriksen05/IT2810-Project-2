@@ -10,7 +10,7 @@ The Idea was brought to light by one of the students in the group as soon as the
 
 ## API
 
-There were different APIs giving approximately the same functionality, some had more art, some were more modern on the layout. We ended up asking a LLM for the differences on the APIs in question and got a clear answer that the Art Institute of Chicago seemed like the best way to go. After some more research we ended up going with this API. Link to API documentation:
+There were several APIs that offered similar functionality. Some provided access to larger art collections, while others had more modern structures and features. To help us compare the available options, we used an LLM to summarize the main differences between the APIs we were considering. Based on this comparison, the Art Institute of Chicago API appeared to be the most suitable option for our project. After conducting some additional research and reviewing the API ourselves, we decided to use the Art Institute of Chicago API for the project. Link to API documentation:
 
 ```
 https://api.artic.edu/docs/#introduction
@@ -18,11 +18,9 @@ https://api.artic.edu/docs/#introduction
 
 ## Functionality
 
-The user will start on the landing page, and everything will be visible to a user without an account. The user can select a specific art piece and view more information in it, the backstory, the year it was made, the origin country and some other information.
+The user will start on the landing page, where all content will be accessible without an account. Users can select a specific artwork to view more information about it, such as its backstory, the year it was created, its country of origin, and other relevant details. Users who are not logged in will not be able to add artworks to their gallery, and the add ("+") button will not be visible. After creating an account on the “Create Account” page and logging in through the “Log In” page, users will be able to add artworks to their personal gallery using the “+” button, which will then become visible. The user's gallery can be accessed from the “Profile” page, along with additional options for managing their account. This page has not yet been implemented in the Figma prototype but is planned for the final application.
 
-Users that are not logged in will not be able to add artworks to their gallery and the add ("+") button will not be visible. When the user makes an account, on the “create account” page and logs in on the “log in” page, they can add the art to their gallery with the “+” button, which is now visible.
-
-The gallery made by the user can be found in the “profile” page, with some other options for managing their account. This page has not been implemented in Figma but is planned for in the actual project.
+Users will also be able to filter artworks based on different criteria, such as artwork type, artist, place, and date. The displayed artworks can also be sorted by title, artist, or date.
 
 ## Technology choices and reasoning
 
@@ -34,11 +32,11 @@ The application is planned with a clear separation between the frontend, backend
 
 ## Sustainability
 
-We aim to consider sustainability by making choices that reduce unnecessary data usage and system load. This includes using caching where appropriate, limiting unnecessary API requests, and only fetching the data that is actually needed. Images and search results will also be loaded gradually so that the application does not load more content than necessary.
+We aim to consider sustainability by making choices that reduce unnecessary data usage and system load. This includes using caching where appropriate, limiting unnecessary API requests, and only fetching the data that is actually needed. To reduce the number of API calls, we plan to use pagination when loading artworks. We also plan to use a time-based approach for search functionality to avoid making an API request for every keystroke.
 
 ## Prototype
 
-To visualize our ideas, we developed a Figma prototype, with snapshots shown below. The prototype demonstrates several of the features described earlier, along with some additional functionality, such as user accounts, artwork pages, search and filtering. The design follows a clean and minimal visual style that keeps the artworks at the center of the experience. We also considered accessibility when selecting colors and designing the interface, aiming for sufficient contrast, clear navigation, and an intuitive experience for a wide range of users.
+To visualize our ideas, we developed a Figma prototype, with snapshots shown below. The prototype demonstrates several of the features described earlier, along with some additional functionality. The design follows a clean and minimal visual style that keeps the artworks at the center of the experience. We also considered accessibility when selecting colors and designing the interface, aiming for sufficient contrast, clear navigation, and an intuitive experience for a wide range of users.
 
 <p>
   <img src="/docs/images/create_account.png" width="400">

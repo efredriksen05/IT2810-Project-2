@@ -1,0 +1,19 @@
+.artwork-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artwork-grid > li {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .artwork-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

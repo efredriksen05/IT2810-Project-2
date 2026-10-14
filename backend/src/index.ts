@@ -1,5 +1,6 @@
 import { ApolloServer } from "@apollo/server";
 import { startStandaloneServer } from "@apollo/server/standalone";
+import { connectToDatabase } from "./db.js";
 
 // Define the GraphQL schema
 const typeDefs = `#graphql
@@ -14,6 +15,9 @@ const resolvers = {
     hello: () => "Hello from Artex backend!",
   },
 };
+
+// Connect to MongoDB before starting the server
+await connectToDatabase();
 
 // Create the Apollo Server
 const server = new ApolloServer({

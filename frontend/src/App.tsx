@@ -1,10 +1,10 @@
-import Login from './pages/login'
 import './index.css'
+import HomePage from './pages/HomePage'
 
 function App() {
 
   return (
-    <Login />
+    <HomePage />
   )
 }
 

@@ -2,10 +2,23 @@ import { ApolloServer } from "@apollo/server";
 import { startStandaloneServer } from "@apollo/server/standalone";
 import { connectToDatabase } from "./db.js";
 
+// Connect to MongoDB
+const db = await connectToDatabase();
+
 // Define the GraphQL schema
 const typeDefs = `#graphql
+  type Artwork {
+    id: Int!
+    title: String!
+    artist_display: String
+    date_display: String
+    image_id: String
+    is_public_domain: Boolean
+  }
+
   type Query {
     hello: String!
+    artworks: [Artwork!]!
   }
 `;
 
@@ -13,11 +26,12 @@ const typeDefs = `#graphql
 const resolvers = {
   Query: {
     hello: () => "Hello from Artex backend!",
+
+    artworks: async () => {
+      return await db.collection("artworks").find({}).toArray();
+    },
   },
 };
-
-// Connect to MongoDB before starting the server
-await connectToDatabase();
 
 // Create the Apollo Server
 const server = new ApolloServer({

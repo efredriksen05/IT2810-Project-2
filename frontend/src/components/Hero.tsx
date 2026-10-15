@@ -10,7 +10,7 @@ function Hero() {
         to="/login"
         aria-label="Open login"
         className="absolute left-10 top-15 text-gray-300 hover:text-gray-500"
-        >
+      >
         <CircleUserRound size={34} strokeWidth={1.5} />
       </Link>
 
@@ -18,21 +18,23 @@ function Hero() {
         <h1 className="font-serif text-5xl sm:text-6xl leading-tight">Artex</h1>
 
         <p className="mt-8 font-serif text-base leading-7 text-gray-700 sm:text-lg sm:leading-8">
-          Explore thousands of artworks in the Art Institute of Chiacago’s collection. From their renowned icons to lesser known works from every corner of the globe. 
+          Explore thousands of artworks in the Metropolitan Museum´s collection.
+          From their renowned icons to lesser known works from every corner of
+          the globe.
         </p>
       </div>
 
       <div className="relative hidden min-h-88 w-full items-center justify-center min-[1000px]:flex min-[1000px]:flex-1 lg:min-h-136 lg:justify-end">
         <img
-            src={heroImageBack}
-            alt=""
-            className="absolute left-1/2 top-1/2 hidden w-[88%] max-w-2xl -translate-x-1/2 -translate-y-1/2 object-contain lg:block"
+          src={heroImageBack}
+          alt=""
+          className="absolute left-1/2 top-1/2 hidden w-[88%] max-w-2xl -translate-x-1/2 -translate-y-1/2 object-contain lg:block"
         />
 
         <img
-            src={heroImageFront}
-            alt="Featured artwork"
-            className="absolute left-1/2 top-1/2 hidden w-[72%] max-w-xl -translate-x-1/2 -translate-y-1/2 object-contain min-[1000px]:block min-w-[320px]"
+          src={heroImageFront}
+          alt="Featured artwork"
+          className="absolute left-1/2 top-1/2 hidden w-[72%] max-w-xl -translate-x-1/2 -translate-y-1/2 object-contain min-[1000px]:block min-w-[320px]"
         />
       </div>
     </section>

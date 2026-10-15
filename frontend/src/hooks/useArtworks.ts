@@ -16,15 +16,15 @@ export function useArtworks() {
           },
           body: JSON.stringify({
             query: `
-                            query {
-                                artworks {
-                                    id
-                                    title
-                                    artist_display
-                                    image_id
-                                }
-                            }
-                        `,
+                    query {
+                      artworks {
+                        id
+                        title
+                        artist_display
+                        image_url
+                      }
+                    }
+                  `,
           }),
         });
         if (!response.ok) {

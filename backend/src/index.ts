@@ -12,8 +12,7 @@ const typeDefs = `#graphql
     title: String!
     artist_display: String
     date_display: String
-    image_id: String
-    is_public_domain: Boolean
+    image_url: String
   }
 
   type Query {
@@ -28,7 +27,7 @@ const resolvers = {
     hello: () => "Hello from Artex backend!",
 
     artworks: async () => {
-      return await db.collection("artworks").find({}).toArray();
+      return await db.collection("met_artworks").find({}).toArray();
     },
   },
 };

@@ -15,9 +15,14 @@ const typeDefs = `#graphql
     image_url: String
   }
 
+  type ArtworkPage {
+    artworks: [Artwork!]!
+    totalCount: Int!
+  }
+
   type Query {
     hello: String!
-    artworks: [Artwork!]!
+    artworks(limit: Int!, offset: Int!): ArtworkPage!
   }
 `;
 
@@ -26,8 +31,25 @@ const resolvers = {
   Query: {
     hello: () => "Hello from Artex backend!",
 
-    artworks: async () => {
-      return await db.collection("met_artworks").find({}).toArray();
+    artworks: async (
+      _: unknown,
+      { limit, offset }: { limit: number; offset: number },
+    ) => {
+      if (limit < 1 || limit > 100 || offset < 0) {
+        throw new Error("Invalid pagination parameters");
+      }
+      const collection = db.collection("met_artworks");
+
+      const [artworks, totalCount] = await Promise.all([
+        collection.find({}).sort({ id: 1 }).skip(offset).limit(limit).toArray(),
+
+        collection.countDocuments({}),
+      ]);
+
+      return {
+        artworks,
+        totalCount,
+      };
     },
   },
 };

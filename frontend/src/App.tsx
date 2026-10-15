@@ -1,11 +1,14 @@
-import Login from './pages/login'
-import './index.css'
+import Login from "./pages/login";
+import Artworks from "./pages/Artworks";
+import "./index.css";
 
 function App() {
-
   return (
-    <Login />
-  )
+    <>
+      <Login />
+      <Artworks />
+    </>
+  );
 }
 
-export default App
+export default App;

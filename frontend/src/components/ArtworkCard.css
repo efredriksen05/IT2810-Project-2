@@ -11,7 +11,7 @@
 .artwork-card__image,
 .artwork-card__placeholder {
   display: block;
-  width: 100%;
+  width: 60rem;
   aspect-ratio: 4 / 5;
 }
 

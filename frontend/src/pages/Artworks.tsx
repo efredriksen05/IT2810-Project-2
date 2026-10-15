@@ -1,3 +1,4 @@
+import ArtworkGrid from "../components/ArtworkGrid";
 import { useArtworks } from "../hooks/useArtworks";
 
 export default function Artworks() {
@@ -10,23 +11,7 @@ export default function Artworks() {
     <div>
       <h1>Artex gallery</h1>
       <p>Number of artworks: {artworks.length}</p>
-      <div>
-        {artworks.map((artwork) => (
-          <div key={artwork.id}>
-            <h2>{artwork.title}</h2>
-            <p>{artwork.artist_display || "Unknown artist"}</p>
-
-            {artwork.image_url && (
-              <img
-                src={artwork.image_url}
-                alt={artwork.title}
-                loading="lazy"
-                width={300}
-              />
-            )}
-          </div>
-        ))}
-      </div>
+      <ArtworkGrid artworks={artworks} />
     </div>
   );
 }

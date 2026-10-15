@@ -4,7 +4,8 @@ import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/project2/" : "/",
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
@@ -20,4 +21,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -1,8 +1,15 @@
+import { Link } from "react-router-dom";
+
 function Login() {
   return (
     <div className="flex min-h-dvh">
       <div className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8">
-        <button className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500">← Back</button>
+        <Link
+          to="/"
+          className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
+        >
+          ← Back
+        </Link>
 
         <div className="flex w-full max-w-sm flex-col gap-8">
           <h3 className="text-4xl md:text-5xl">Login</h3>

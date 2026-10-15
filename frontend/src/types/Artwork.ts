@@ -4,3 +4,4 @@ export type Artwork = {
   artist_display: string | null;
   image_url: string | null;
 };
+

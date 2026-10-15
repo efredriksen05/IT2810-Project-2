@@ -1,10 +1,11 @@
+
 import { Routes, Route } from "react-router-dom";
 import './index.css'
 import HomePage from './pages/HomePage'
 import Login from "./pages/login";
+import Artworks from "./pages/Artworks";
 
 function App() {
-
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
@@ -13,4 +14,4 @@ function App() {
   );
 }
 
-export default App
+export default App;

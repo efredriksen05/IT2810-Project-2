@@ -76,7 +76,9 @@ export default function CreateAccount() {
 
           <form onSubmit={handleRegister} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="username" className="text-sm">Username</label>
+              <label htmlFor="username" className="text-sm">
+                Username
+              </label>
               <input
                 id="username"
                 name="username"
@@ -93,7 +95,9 @@ export default function CreateAccount() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="text-sm">Password</label>
+              <label htmlFor="password" className="text-sm">
+                Password
+              </label>
               <input
                 id="password"
                 name="password"
@@ -118,7 +122,11 @@ export default function CreateAccount() {
             </button>
 
             {message && (
-              <p role="status" aria-live="polite" className="text-sm text-gray-700">
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-gray-700"
+              >
                 {message}
               </p>
             )}
@@ -126,7 +134,10 @@ export default function CreateAccount() {
 
           <p className="mt-6 text-gray-500">
             Already have an account?{" "}
-            <Link to="/login" className="text-gray-900 underline underline-offset-4 hover:text-gray-600">
+            <Link
+              to="/login"
+              className="text-gray-900 underline underline-offset-4 hover:text-gray-600"
+            >
               Login
             </Link>
           </p>

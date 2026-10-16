@@ -9,7 +9,6 @@ import {
 import { promisify } from "node:util";
 import { GraphQLError } from "graphql/error/index.js";
 
-
 // Hash a password using scrypt
 const scrypt = promisify(scryptCallback);
 
@@ -19,15 +18,25 @@ async function hashPassword(password: string): Promise<string> {
   return `${salt.toString("hex")}:${hash.toString("hex")}`;
 }
 
-async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
+async function verifyPassword(
+  password: string,
+  storedHash: string,
+): Promise<boolean> {
   const [saltHex, hashHex] = storedHash.split(":");
   if (!saltHex || !hashHex) return false;
 
   const salt = Buffer.from(saltHex, "hex");
   const expectedHash = Buffer.from(hashHex, "hex");
-  const actualHash = (await scrypt(password, salt, expectedHash.length)) as Buffer;
+  const actualHash = (await scrypt(
+    password,
+    salt,
+    expectedHash.length,
+  )) as Buffer;
 
-  return expectedHash.length === actualHash.length && timingSafeEqual(expectedHash, actualHash);
+  return (
+    expectedHash.length === actualHash.length &&
+    timingSafeEqual(expectedHash, actualHash)
+  );
 }
 
 // Connect to MongoDB
@@ -104,7 +113,10 @@ const resolvers = {
         throw new GraphQLError("Incorrect username or password");
       }
 
-      const passwordIsCorrect = await verifyPassword(args.password, user.passwordHash);
+      const passwordIsCorrect = await verifyPassword(
+        args.password,
+        user.passwordHash,
+      );
       if (!passwordIsCorrect) {
         throw new GraphQLError("Incorrect username or password");
       }

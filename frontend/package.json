@@ -13,11 +13,11 @@
     "@apollo/client": "^4.3.3",
     "@tailwindcss/vite": "^4.3.3",
     "graphql": "^16.14.2",
-    "rxjs": "^7.8.2",
     "lucide-react": "^1.57.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",
+    "rxjs": "^7.8.2",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
@@ -34,6 +34,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",
     "globals": "^17.12.0",
+    "prettier": "^3.9.10",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.69.0",
     "vite": "^8.3.0"

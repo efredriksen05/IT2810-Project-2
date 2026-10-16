@@ -1,14 +1,14 @@
-import type { Artwork } from '../types/Artwork'
-import ArtworkCard from './ArtworkCard'
-import './ArtworkGrid.css'
+import type { Artwork } from "../types/Artwork";
+import ArtworkCard from "./ArtworkCard";
+import "./ArtworkGrid.css";
 
 type ArtworkGridProps = {
-  artworks: Artwork[]
-}
+  artworks: Artwork[];
+};
 
 export default function ArtworkGrid({ artworks }: ArtworkGridProps) {
   if (artworks.length === 0) {
-    return <p>No artworks to display.</p>
+    return <p>No artworks to display.</p>;
   }
 
   return (
@@ -19,5 +19,5 @@ export default function ArtworkGrid({ artworks }: ArtworkGridProps) {
         </li>
       ))}
     </ul>
-  )
+  );
 }

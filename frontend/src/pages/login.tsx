@@ -74,12 +74,11 @@ function Login() {
             Login
           </h1>
 
-          <form
-            onSubmit={handleLogin}
-            className="flex flex-col gap-5"
-          >
+          <form onSubmit={handleLogin} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="username" className="text-sm">Username</label>
+              <label htmlFor="username" className="text-sm">
+                Username
+              </label>
               <input
                 id="username"
                 name="username"
@@ -94,7 +93,9 @@ function Login() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="text-sm">Password</label>
+              <label htmlFor="password" className="text-sm">
+                Password
+              </label>
               <input
                 id="password"
                 name="password"
@@ -117,7 +118,11 @@ function Login() {
             </button>
 
             {message && (
-              <p role="status" aria-live="polite" className="text-sm text-gray-700">
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-gray-700"
+              >
                 {message}
               </p>
             )}

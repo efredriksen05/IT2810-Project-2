@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+import type { Artwork } from "../types/Artwork";
+
+export function useArtworks(page: number, pageSize = 12) {
+  const [artworks, setArtworks] = useState<Artwork[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchArtworks() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            query: `
+              query GetArtworks($limit: Int!, $offset: Int!) {
+                artworks(limit: $limit, offset: $offset) {
+                  totalCount
+                  artworks {
+                    id
+                    title
+                    artist_display
+                    image_url
+                  }
+                }
+              }
+            `,
+            variables: {
+              limit: pageSize,
+              offset: (page - 1) * pageSize,
+            },
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.errors?.length) {
+          throw new Error(result.errors[0].message);
+        }
+
+        setArtworks(result.data.artworks.artworks);
+        setTotalCount(result.data.artworks.totalCount);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        setError(err instanceof Error ? err.message : "Unknown error");
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchArtworks();
+
+    return () => controller.abort();
+  }, [page, pageSize]);
+
+  return { artworks, totalCount, loading, error };
+}

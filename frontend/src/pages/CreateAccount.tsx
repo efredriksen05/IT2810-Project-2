@@ -1,0 +1,148 @@
+import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
+import { Link } from "react-router-dom";
+
+type RegisterResponse = {
+  data?: { register?: { id: string; username: string } };
+  errors?: Array<{ message: string }>;
+};
+
+export default function CreateAccount() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleRegister(event: ReactSubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    setIsSubmitting(true);
+
+    const query = `
+      mutation Register($username: String!, $password: String!) {
+        register(username: $username, password: $password) {
+          id
+          username
+        }
+      }
+    `;
+
+    try {
+      const response = await fetch("/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables: { username, password } }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server error (${response.status}).`);
+      }
+
+      const result = (await response.json()) as RegisterResponse;
+      if (result.errors?.length) {
+        throw new Error(result.errors[0].message);
+      }
+      if (!result.data?.register) {
+        throw new Error("The server did not return the new account.");
+      }
+
+      setMessage(`Account created for ${result.data.register.username}.`);
+      setPassword("");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Something went wrong.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-dvh">
+      <section
+        aria-labelledby="create-account-heading"
+        className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
+      >
+        <div className="w-full max-w-sm">
+          <Link
+            to="/"
+            className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
+          >
+            ← Back
+          </Link>
+
+          <h1 id="create-account-heading" className="mb-8 text-4xl md:text-5xl">
+            Create account
+          </h1>
+
+          <form onSubmit={handleRegister} className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="username" className="text-sm">Username</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                placeholder="Choose a username..."
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                minLength={3}
+                maxLength={20}
+                required
+                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black outline-none transition placeholder:text-gray-400 hover:bg-gray-200 focus:bg-white focus:ring-2 focus:ring-gray-400"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="password" className="text-sm">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="Choose a password..."
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={8}
+                maxLength={100}
+                required
+                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black outline-none transition placeholder:text-gray-400 hover:bg-gray-200 focus:bg-white focus:ring-2 focus:ring-gray-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-lg bg-gray-900 py-3 text-white transition hover:bg-gray-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+            >
+              {isSubmitting ? "Creating account..." : "Create account"}
+            </button>
+
+            {message && (
+              <p role="status" aria-live="polite" className="text-sm text-gray-700">
+                {message}
+              </p>
+            )}
+          </form>
+
+          <p className="mt-6 text-gray-500">
+            Already have an account?{" "}
+            <Link to="/login" className="text-gray-900 underline underline-offset-4 hover:text-gray-600">
+              Login
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <aside
+        aria-label="Gallery artwork"
+        className="relative hidden md:block md:w-3/5"
+      >
+        <img
+          src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQUfteD2ooluFe28h35IMSc9Tv0SW3_8sLHwrpZqRSS-Ihl_Pp2"
+          alt="Artwork displayed on a gallery wall"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </aside>
+    </main>
+  );
+}

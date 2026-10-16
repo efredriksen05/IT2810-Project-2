@@ -152,10 +152,16 @@ const resolvers = {
           createdAt: new Date(),
         });
         return { id: result.insertedId.toString(), username };
-      } catch (err: any) {
-        if (err?.code === 11000) {
+      } catch (err: unknown) {
+        if (
+          typeof err === "object" &&
+          err !== null &&
+          "code" in err &&
+          err.code === 11000
+        ) {
           throw new GraphQLError("Username is already taken");
         }
+
         throw err;
       }
     },

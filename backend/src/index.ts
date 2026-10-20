@@ -67,7 +67,8 @@ const typeDefs = `#graphql
 
   type Query {
     hello: String!
-    artworks(limit: Int!, offset: Int!, search: String): ArtworkPage!
+    artworks(limit: Int!, offset: Int!, search: String, artist: String): ArtworkPage!
+    artists(limit: Int!, offset: Int!, search: String): [String!]!
   }
 
   type Mutation {
@@ -81,13 +82,81 @@ const resolvers = {
   Query: {
     hello: () => "Hello from Artex backend!",
 
+    artists: async (
+      _: unknown,
+      {
+        limit,
+        offset,
+        search,
+      }: {
+        limit: number;
+        offset: number;
+        search?: string | null;
+      },
+    ) => {
+      if (limit < 1 || limit > 100 || offset < 0) {
+        throw new Error("Invalid pagination parameters");
+      }
+
+      const collection = db.collection("met_artworks");
+      const searchTerm = search?.trim() ?? "";
+      const escapedSearchTerm = searchTerm.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&",
+      );
+
+      const artists = await collection
+        .aggregate<{ name: string }>([
+          {
+            $match: {
+              artist_display: { $type: "string" },
+            },
+          },
+          {
+            $match: {
+              artist_display: {
+                $regex: escapedSearchTerm,
+                $options: "i",
+              },
+            },
+          },
+          {
+            $group: {
+              _id: "$artist_display",
+            },
+          },
+          {
+            $match: {
+              _id: { $regex: "\\S" },
+            },
+          },
+          { $sort: { _id: 1 } },
+          { $skip: offset },
+          { $limit: limit },
+          {
+            $project: {
+              _id: 0,
+              name: "$_id",
+            },
+          },
+        ])
+        .toArray();
+
+      return artists.map((artist) => artist.name);
+    },
     artworks: async (
       _: unknown,
       {
         limit,
         offset,
         search,
-      }: { limit: number; offset: number; search?: string | null },
+        artist,
+      }: {
+        limit: number;
+        offset: number;
+        search?: string | null;
+        artist?: string | null;
+      },
     ) => {
       if (limit < 1 || limit > 100 || offset < 0) {
         throw new Error("Invalid pagination parameters");
@@ -99,7 +168,7 @@ const resolvers = {
         "\\$&",
       );
 
-      const filter = searchTerm
+      const searchFilter = searchTerm
         ? {
             $or: [
               { title: { $regex: escapedSearchTerm, $options: "i" } },
@@ -107,6 +176,11 @@ const resolvers = {
             ],
           }
         : {};
+
+      const filter = {
+        ...searchFilter,
+        ...(artist ? { artist_display: artist } : {}),
+      };
 
       const [artworks, totalCount] = await Promise.all([
         collection

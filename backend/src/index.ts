@@ -67,7 +67,7 @@ const typeDefs = `#graphql
 
   type Query {
     hello: String!
-    artworks(limit: Int!, offset: Int!): ArtworkPage!
+    artworks(limit: Int!, offset: Int!, search: String): ArtworkPage!
   }
 
   type Mutation {
@@ -83,16 +83,39 @@ const resolvers = {
 
     artworks: async (
       _: unknown,
-      { limit, offset }: { limit: number; offset: number },
+      {
+        limit,
+        offset,
+        search,
+      }: { limit: number; offset: number; search?: string | null },
     ) => {
       if (limit < 1 || limit > 100 || offset < 0) {
         throw new Error("Invalid pagination parameters");
       }
       const collection = db.collection("met_artworks");
+      const searchTerm = search?.trim() ?? "";
+      const escapedSearchTerm = searchTerm.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&",
+      );
+
+      const filter = searchTerm
+        ? {
+            $or: [
+              { title: { $regex: escapedSearchTerm, $options: "i" } },
+              { artist_display: { $regex: escapedSearchTerm, $options: "i" } },
+            ],
+          }
+        : {};
 
       const [artworks, totalCount] = await Promise.all([
-        collection.find({}).sort({ id: 1 }).skip(offset).limit(limit).toArray(),
-        collection.countDocuments({}),
+        collection
+          .find(filter)
+          .sort({ id: 1 })
+          .skip(offset)
+          .limit(limit)
+          .toArray(),
+        collection.countDocuments(filter),
       ]);
 
       return {

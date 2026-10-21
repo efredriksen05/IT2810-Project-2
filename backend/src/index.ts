@@ -65,9 +65,16 @@ const typeDefs = `#graphql
     username: String!
   }
 
+  enum ArtworkSort {
+    TITLE_ASC
+    TITLE_DESC
+    ARTIST_ASC
+    ARTIST_DESC
+  }
+
   type Query {
     hello: String!
-    artworks(limit: Int!, offset: Int!, search: String, artist: String): ArtworkPage!
+    artworks(limit: Int!, offset: Int!, search: String, artist: String, sort: ArtworkSort): ArtworkPage!
     artists(limit: Int!, offset: Int!, search: String): [String!]!
   }
 
@@ -151,11 +158,13 @@ const resolvers = {
         offset,
         search,
         artist,
+        sort,
       }: {
         limit: number;
         offset: number;
         search?: string | null;
         artist?: string | null;
+        sort?: "TITLE_ASC" | "TITLE_DESC" | "ARTIST_ASC" | "ARTIST_DESC" | null;
       },
     ) => {
       if (limit < 1 || limit > 100 || offset < 0) {
@@ -182,14 +191,36 @@ const resolvers = {
         ...(artist ? { artist_display: artist } : {}),
       };
 
+      let sortOrder: Record<string, 1 | -1>;
+
+      switch (sort) {
+        case "TITLE_ASC":
+          sortOrder = { title: 1, id: 1 };
+          break;
+        case "TITLE_DESC":
+          sortOrder = { title: -1, id: 1 };
+          break;
+        case "ARTIST_ASC":
+          sortOrder = { artist_display: 1, id: 1 };
+          break;
+        case "ARTIST_DESC":
+          sortOrder = { artist_display: -1, id: 1 };
+          break;
+        default:
+          sortOrder = { id: 1 };
+      }
+
       const [artworks, totalCount] = await Promise.all([
         collection
           .find(filter)
-          .sort({ id: 1 })
+          .collation({ locale: "en", strength: 1 })
+          .sort(sortOrder)
           .skip(offset)
           .limit(limit)
           .toArray(),
-        collection.countDocuments(filter),
+        collection.countDocuments(filter, {
+          collation: { locale: "en", strength: 1 },
+        }),
       ]);
 
       return {

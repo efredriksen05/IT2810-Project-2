@@ -178,4 +178,24 @@ describe("Artwork sorting API", () => {
       },
     ]);
   });
+  it("ignores curly double quotes when sorting titles", async () => {
+    const result = await fetchArtworks("TITLE_ASC", 100, 0, "painting");
+
+    const ids = result.artworks.map((artwork) => artwork.id);
+
+    const artistsIndex = ids.indexOf(340799);
+    const bambooIndex = ids.indexOf(744431);
+    const benjaminIndex = ids.indexOf(436109);
+
+    expect(artistsIndex).toBeGreaterThanOrEqual(0);
+    expect(bambooIndex).toBeGreaterThanOrEqual(0);
+    expect(benjaminIndex).toBeGreaterThanOrEqual(0);
+
+    expect(artistsIndex).toBeLessThan(bambooIndex);
+    expect(bambooIndex).toBeLessThan(benjaminIndex);
+
+    expect(result.artworks[bambooIndex].title).toBe(
+      "“Bamboo” section, from the Mustard Seed Garden Manual of Painting",
+    );
+  });
 });

@@ -195,10 +195,10 @@ const resolvers = {
 
       switch (sort) {
         case "TITLE_ASC":
-          sortOrder = { title: 1, id: 1 };
+          sortOrder = { titleSort: 1, id: 1 };
           break;
         case "TITLE_DESC":
-          sortOrder = { title: -1, id: 1 };
+          sortOrder = { titleSort: -1, id: 1 };
           break;
         case "ARTIST_ASC":
           sortOrder = { artist_display: 1, id: 1 };
@@ -212,11 +212,35 @@ const resolvers = {
 
       const [artworks, totalCount] = await Promise.all([
         collection
-          .find(filter)
-          .collation({ locale: "en", strength: 1 })
-          .sort(sortOrder)
-          .skip(offset)
-          .limit(limit)
+          .aggregate(
+            [
+              { $match: filter },
+              {
+                $set: {
+                  titleSort: {
+                    $reduce: {
+                      input: ['"', "“", "”"],
+                      initialValue: "$title",
+                      in: {
+                        $replaceAll: {
+                          input: "$$value",
+                          find: "$$this",
+                          replacement: "",
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              { $sort: sortOrder },
+              { $skip: offset },
+              { $limit: limit },
+              { $unset: "titleSort" },
+            ],
+            {
+              collation: { locale: "en", strength: 1 },
+            },
+          )
           .toArray(),
         collection.countDocuments(filter, {
           collation: { locale: "en", strength: 1 },

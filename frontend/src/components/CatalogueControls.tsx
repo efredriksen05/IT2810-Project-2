@@ -2,17 +2,22 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Search } from "lucide-react";
 import { useArtists } from "../hooks/useArtists";
 import Select from "react-select";
+import type { ArtworkSort } from "../types/ArtworkSort";
 
 type CatalogueControlsProps = {
   onSearch: (value: string) => void;
   artist: string;
   onArtistChange: (value: string) => void;
+  sort: ArtworkSort | undefined;
+  onSortChange: (value: ArtworkSort | undefined) => void;
 };
 
 export default function CatalogueControls({
   onSearch,
   artist,
   onArtistChange,
+  sort,
+  onSortChange,
 }: CatalogueControlsProps) {
   const [searchInput, setSearchInput] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -122,6 +127,35 @@ export default function CatalogueControls({
               Could not load artists: {artistsError}
             </p>
           )}
+          <label htmlFor="artwork-sort" className="text-sm text-gray-700">
+            Sort by
+          </label>
+
+          <select
+            id="artwork-sort"
+            value={sort ?? ""}
+            onChange={(event) => {
+              const value = event.target.value;
+
+              if (
+                value === "TITLE_ASC" ||
+                value === "TITLE_DESC" ||
+                value === "ARTIST_ASC" ||
+                value === "ARTIST_DESC"
+              ) {
+                onSortChange(value);
+              } else {
+                onSortChange(undefined);
+              }
+            }}
+            className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-600 focus:outline-none sm:max-w-sm"
+          >
+            <option value="">Default order</option>
+            <option value="TITLE_ASC">Title: A–Z</option>
+            <option value="TITLE_DESC">Title: Z–A</option>
+            <option value="ARTIST_ASC">Artist: A–Z</option>
+            <option value="ARTIST_DESC">Artist: Z–A</option>
+          </select>
         </div>
       </div>
     </div>

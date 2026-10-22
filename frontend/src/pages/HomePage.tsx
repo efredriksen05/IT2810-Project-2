@@ -4,6 +4,7 @@ import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
 import { useArtworks } from "../hooks/useArtworks";
 import CatalogueControls from "../components/CatalogueControls";
+import type { ArtworkSort } from "../types/ArtworkSort";
 
 const PAGE_SIZE = 12;
 
@@ -11,6 +12,7 @@ export default function HomePage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [artist, setArtist] = useState("");
+  const [sort, setSort] = useState<ArtworkSort | undefined>(undefined);
   const [showLoading, setShowLoading] = useState(false);
 
   const { artworks, totalCount, loading, error } = useArtworks(
@@ -18,6 +20,7 @@ export default function HomePage() {
     PAGE_SIZE,
     search,
     artist,
+    sort,
   );
   useEffect(() => {
     if (!loading) return;
@@ -44,6 +47,17 @@ export default function HomePage() {
     setPage(1);
   }
 
+  function handleSortChange(value: ArtworkSort | undefined) {
+    setShowLoading(false);
+    setSort(value);
+    setPage(1);
+  }
+
+  function handlePageChange(value: number) {
+    setShowLoading(false);
+    setPage(value);
+  }
+
   return (
     <main>
       <Hero />
@@ -53,6 +67,8 @@ export default function HomePage() {
           onSearch={handleSearch}
           artist={artist}
           onArtistChange={handleArtistChange}
+          sort={sort}
+          onSortChange={handleSortChange}
         />
         {error && <p role="alert">Error: {error}</p>}
 
@@ -68,7 +84,7 @@ export default function HomePage() {
           <Pagination
             page={page}
             totalPages={totalPages}
-            onPageChange={setPage}
+            onPageChange={handlePageChange}
           />
         )}
       </section>

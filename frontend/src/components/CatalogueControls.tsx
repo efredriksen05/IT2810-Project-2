@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useArtists } from "../hooks/useArtists";
 import Select from "react-select";
 import type { ArtworkSort } from "../types/ArtworkSort";
@@ -89,8 +89,9 @@ export default function CatalogueControls({
           onClick={() => setShowFilters(!showFilters)}
           aria-expanded={showFilters}
           aria-controls="catalogue-filters"
-          className="cursor-pointer rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
+          className="inline-flex items-center gap-2 cursor-pointer rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
         >
+          <SlidersHorizontal size={18} strokeWidth={1.5} aria-hidden="true" />
           {showFilters ? "Hide filters" : "Show filters"}
         </button>
 
@@ -100,78 +101,81 @@ export default function CatalogueControls({
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">
         <div id="catalogue-filters" hidden={!showFilters}>
-          <div className="mt-4 flex flex-col gap-2">
-            <label htmlFor="artist-filter" className="text-sm text-gray-700">
-              Artist
-            </label>
+          <div className="mt-4 grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <div className="flex min-w-0 flex-col gap-2">
+              <label htmlFor="artist-filter" className="text-sm text-gray-700">
+                Artist
+              </label>
 
-            <Select
-              inputId="artist-filter"
-              instanceId="artist-filter"
-              className="w-full text-sm sm:max-w-sm"
-              theme={(theme) => ({
-                ...theme,
-                borderRadius: 4,
-                colors: {
-                  ...theme.colors,
-                  primary: "#4b5563",
-                  primary25: "#f3f4f6",
-                  primary50: "#e5e7eb",
-                  primary75: "#d1d5db",
-                },
-              })}
-              options={artists.map((name) => ({
-                value: name,
-                label: name,
-              }))}
-              value={artist ? { value: artist, label: artist } : null}
-              onChange={(option) => onArtistChange(option?.value ?? "")}
-              inputValue={artistSearchInput}
-              onInputChange={(value) => setArtistSearchInput(value)}
-              isClearable
-              isLoading={artistsLoading}
-              filterOption={null}
-              placeholder="Search or select an artist..."
-              loadingMessage={() => "Loading artists..."}
-              noOptionsMessage={() =>
-                artistsLoading ? "Loading artists..." : "No matching artists"
-              }
-            />
-
-            {artistsError && (
-              <p role="alert" className="text-sm text-red-700">
-                Could not load artists: {artistsError}
-              </p>
-            )}
-            <label htmlFor="artwork-sort" className="text-sm text-gray-700">
-              Sort by
-            </label>
-
-            <select
-              id="artwork-sort"
-              value={sort ?? ""}
-              onChange={(event) => {
-                const value = event.target.value;
-
-                if (
-                  value === "TITLE_ASC" ||
-                  value === "TITLE_DESC" ||
-                  value === "ARTIST_ASC" ||
-                  value === "ARTIST_DESC"
-                ) {
-                  onSortChange(value);
-                } else {
-                  onSortChange(undefined);
+              <Select
+                inputId="artist-filter"
+                instanceId="artist-filter"
+                className="w-full text-sm sm:max-w-sm"
+                theme={(theme) => ({
+                  ...theme,
+                  borderRadius: 4,
+                  colors: {
+                    ...theme.colors,
+                    primary: "#4b5563",
+                    primary25: "#f3f4f6",
+                    primary50: "#e5e7eb",
+                    primary75: "#d1d5db",
+                  },
+                })}
+                options={artists.map((name) => ({
+                  value: name,
+                  label: name,
+                }))}
+                value={artist ? { value: artist, label: artist } : null}
+                onChange={(option) => onArtistChange(option?.value ?? "")}
+                inputValue={artistSearchInput}
+                onInputChange={(value) => setArtistSearchInput(value)}
+                isClearable
+                isLoading={artistsLoading}
+                filterOption={null}
+                placeholder="Search or select an artist..."
+                loadingMessage={() => "Loading artists..."}
+                noOptionsMessage={() =>
+                  artistsLoading ? "Loading artists..." : "No matching artists"
                 }
-              }}
-              className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-600 focus:outline-none sm:max-w-sm"
-            >
-              <option value="">Default order</option>
-              <option value="TITLE_ASC">Title: A–Z</option>
-              <option value="TITLE_DESC">Title: Z–A</option>
-              <option value="ARTIST_ASC">Artist: A–Z</option>
-              <option value="ARTIST_DESC">Artist: Z–A</option>
-            </select>
+              />
+
+              {artistsError && (
+                <p role="alert" className="text-sm text-red-700">
+                  Could not load artists: {artistsError}
+                </p>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <label htmlFor="artwork-sort" className="text-sm text-gray-700">
+                Sort by
+              </label>
+              <select
+                id="artwork-sort"
+                value={sort ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+
+                  if (
+                    value === "TITLE_ASC" ||
+                    value === "TITLE_DESC" ||
+                    value === "ARTIST_ASC" ||
+                    value === "ARTIST_DESC"
+                  ) {
+                    onSortChange(value);
+                  } else {
+                    onSortChange(undefined);
+                  }
+                }}
+                className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-600 focus:outline-none sm:max-w-sm"
+              >
+                <option value="">Default order</option>
+                <option value="TITLE_ASC">Title: A–Z</option>
+                <option value="TITLE_DESC">Title: Z–A</option>
+                <option value="ARTIST_ASC">Artist: A–Z</option>
+                <option value="ARTIST_DESC">Artist: Z–A</option>
+              </select>
+            </div>
             <button
               type="button"
               onClick={handleReset}

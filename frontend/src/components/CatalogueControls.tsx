@@ -1,14 +1,41 @@
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { Search } from "lucide-react";
+import { useArtists } from "../hooks/useArtists";
+import Select from "react-select";
 
 type CatalogueControlsProps = {
   onSearch: (value: string) => void;
+  artist: string;
+  onArtistChange: (value: string) => void;
 };
 
 export default function CatalogueControls({
   onSearch,
+  artist,
+  onArtistChange,
 }: CatalogueControlsProps) {
   const [searchInput, setSearchInput] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [artistSearchInput, setArtistSearchInput] = useState("");
+  const [artistSearch, setArtistSearch] = useState("");
+
+  const {
+    artists,
+    loading: artistsLoading,
+    error: artistsError,
+  } = useArtists(artistSearch, showFilters);
+
+  useEffect(() => {
+    if (!showFilters) return;
+
+    const timer = window.setTimeout(() => {
+      setArtistSearch(artistSearchInput.trim());
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [artistSearchInput, showFilters]);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,6 +67,63 @@ export default function CatalogueControls({
           <Search size={18} aria-hidden="true" />
         </button>
       </form>
+
+      <button
+        type="button"
+        onClick={() => setShowFilters(!showFilters)}
+        aria-expanded={showFilters}
+        aria-controls="catalogue-filters"
+        className="mt-4 cursor-pointer rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
+      >
+        {showFilters ? "Hide filters" : "Show filters"}
+      </button>
+
+      <div id="catalogue-filters" hidden={!showFilters}>
+        <div className="mt-4 flex flex-col gap-2">
+          <label htmlFor="artist-filter" className="text-sm text-gray-700">
+            Artist
+          </label>
+
+          <Select
+            inputId="artist-filter"
+            instanceId="artist-filter"
+            className="w-full text-sm sm:max-w-sm"
+            theme={(theme) => ({
+              ...theme,
+              borderRadius: 4,
+              colors: {
+                ...theme.colors,
+                primary: "#4b5563",
+                primary25: "#f3f4f6",
+                primary50: "#e5e7eb",
+                primary75: "#d1d5db",
+              },
+            })}
+            options={artists.map((name) => ({
+              value: name,
+              label: name,
+            }))}
+            value={artist ? { value: artist, label: artist } : null}
+            onChange={(option) => onArtistChange(option?.value ?? "")}
+            inputValue={artistSearchInput}
+            onInputChange={(value) => setArtistSearchInput(value)}
+            isClearable
+            isLoading={artistsLoading}
+            filterOption={null}
+            placeholder="Search or select an artist..."
+            loadingMessage={() => "Loading artists..."}
+            noOptionsMessage={() =>
+              artistsLoading ? "Loading artists..." : "No matching artists"
+            }
+          />
+
+          {artistsError && (
+            <p role="alert" className="text-sm text-red-700">
+              Could not load artists: {artistsError}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

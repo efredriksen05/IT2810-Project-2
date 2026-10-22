@@ -10,12 +10,14 @@ const PAGE_SIZE = 12;
 export default function HomePage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [artist, setArtist] = useState("");
   const [showLoading, setShowLoading] = useState(false);
 
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
     PAGE_SIZE,
     search,
+    artist,
   );
   useEffect(() => {
     if (!loading) return;
@@ -36,12 +38,22 @@ export default function HomePage() {
     setPage(1);
   }
 
+  function handleArtistChange(value: string) {
+    setShowLoading(false);
+    setArtist(value);
+    setPage(1);
+  }
+
   return (
     <main>
       <Hero />
 
       <section aria-label="Artworks">
-        <CatalogueControls onSearch={handleSearch} />
+        <CatalogueControls
+          onSearch={handleSearch}
+          artist={artist}
+          onArtistChange={handleArtistChange}
+        />
         {error && <p role="alert">Error: {error}</p>}
 
         <p role="status" className="mx-8 min-h-6 text-sm text-gray-600">

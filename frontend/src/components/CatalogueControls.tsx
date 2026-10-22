@@ -14,6 +14,17 @@ type CatalogueControlsProps = {
   onReset: () => void;
 };
 
+const sortOptions: {
+  value: ArtworkSort | "";
+  label: string;
+}[] = [
+  { value: "", label: "Default order" },
+  { value: "TITLE_ASC", label: "Title: A-Z" },
+  { value: "TITLE_DESC", label: "Title: Z-A" },
+  { value: "ARTIST_ASC", label: "Artist: A-Z" },
+  { value: "ARTIST_DESC", label: "Artist: Z-A" },
+];
+
 export default function CatalogueControls({
   onSearch,
   artist,
@@ -100,8 +111,12 @@ export default function CatalogueControls({
         </p>
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">
-        <div id="catalogue-filters" hidden={!showFilters}>
-          <div className="mt-4 grid grid-cols-1 items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div
+          id="catalogue-filters"
+          hidden={!showFilters}
+          className="w-full min-w-0"
+        >
+          <div className="mt-4 grid w-full max-w-4xl grid-cols-1 items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <div className="flex min-w-0 flex-col gap-2">
               <label htmlFor="artist-filter" className="text-sm text-gray-700">
                 Artist
@@ -150,31 +165,28 @@ export default function CatalogueControls({
               <label htmlFor="artwork-sort" className="text-sm text-gray-700">
                 Sort by
               </label>
-              <select
-                id="artwork-sort"
-                value={sort ?? ""}
-                onChange={(event) => {
-                  const value = event.target.value;
-
-                  if (
-                    value === "TITLE_ASC" ||
-                    value === "TITLE_DESC" ||
-                    value === "ARTIST_ASC" ||
-                    value === "ARTIST_DESC"
-                  ) {
-                    onSortChange(value);
-                  } else {
-                    onSortChange(undefined);
-                  }
-                }}
-                className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-600 focus:outline-none sm:max-w-sm"
-              >
-                <option value="">Default order</option>
-                <option value="TITLE_ASC">Title: A–Z</option>
-                <option value="TITLE_DESC">Title: Z–A</option>
-                <option value="ARTIST_ASC">Artist: A–Z</option>
-                <option value="ARTIST_DESC">Artist: Z–A</option>
-              </select>
+              <Select
+                inputId="artwork-sort"
+                instanceId="artwork-sort"
+                className="w-full text-sm sm:max-w-sm"
+                options={sortOptions}
+                value={sortOptions.find(
+                  (option) => option.value === (sort ?? ""),
+                )}
+                onChange={(option) => onSortChange(option?.value || undefined)}
+                isSearchable={false}
+                theme={(theme) => ({
+                  ...theme,
+                  borderRadius: 4,
+                  colors: {
+                    ...theme.colors,
+                    primary: "#4b5563",
+                    primary25: "#f3f4f6",
+                    primary50: "#e5e7eb",
+                    primary75: "#d1d5db",
+                  },
+                })}
+              />
             </div>
             <button
               type="button"

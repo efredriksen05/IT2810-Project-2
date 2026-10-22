@@ -12,7 +12,11 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [showLoading, setShowLoading] = useState(false);
 
-  const { artworks, totalCount, loading, error } = useArtworks(page, PAGE_SIZE, search);
+  const { artworks, totalCount, loading, error } = useArtworks(
+    page,
+    PAGE_SIZE,
+    search,
+  );
   useEffect(() => {
     if (!loading) return;
 

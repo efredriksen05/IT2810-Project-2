@@ -17,11 +17,7 @@ export default function CatalogueControls({
 
   return (
     <div className="mx-8 border-t border-gray-300 pt-8">
-      <form
-        role="search"
-        onSubmit={handleSubmit}
-        className="flex w-full"
-      >
+      <form role="search" onSubmit={handleSubmit} className="flex w-full">
         <label htmlFor="artwork-search" className="sr-only">
           Search artworks by title or artist
         </label>

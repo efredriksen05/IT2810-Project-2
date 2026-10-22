@@ -10,6 +10,8 @@ type CatalogueControlsProps = {
   onArtistChange: (value: string) => void;
   sort: ArtworkSort | undefined;
   onSortChange: (value: ArtworkSort | undefined) => void;
+  totalCount: number;
+  onReset: () => void;
 };
 
 export default function CatalogueControls({
@@ -18,6 +20,8 @@ export default function CatalogueControls({
   onArtistChange,
   sort,
   onSortChange,
+  totalCount,
+  onReset,
 }: CatalogueControlsProps) {
   const [searchInput, setSearchInput] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -47,6 +51,13 @@ export default function CatalogueControls({
     onSearch(searchInput);
   }
 
+  function handleReset() {
+    setSearchInput("");
+    setArtistSearchInput("");
+    setArtistSearch("");
+    onReset();
+  }
+
   return (
     <div className="mx-8 border-t border-gray-300 pt-8">
       <form role="search" onSubmit={handleSubmit} className="flex w-full">
@@ -72,90 +83,103 @@ export default function CatalogueControls({
           <Search size={18} aria-hidden="true" />
         </button>
       </form>
+      <div className="mt-4 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={() => setShowFilters(!showFilters)}
+          aria-expanded={showFilters}
+          aria-controls="catalogue-filters"
+          className="cursor-pointer rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
+        >
+          {showFilters ? "Hide filters" : "Show filters"}
+        </button>
 
-      <button
-        type="button"
-        onClick={() => setShowFilters(!showFilters)}
-        aria-expanded={showFilters}
-        aria-controls="catalogue-filters"
-        className="mt-4 cursor-pointer rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
-      >
-        {showFilters ? "Hide filters" : "Show filters"}
-      </button>
+        <p className="shrink-0 text-sm text-gray-600">
+          {totalCount} {totalCount === 1 ? "result" : "results"}
+        </p>
+      </div>
+      <div className="mt-4 flex items-center justify-between gap-4">
+        <div id="catalogue-filters" hidden={!showFilters}>
+          <div className="mt-4 flex flex-col gap-2">
+            <label htmlFor="artist-filter" className="text-sm text-gray-700">
+              Artist
+            </label>
 
-      <div id="catalogue-filters" hidden={!showFilters}>
-        <div className="mt-4 flex flex-col gap-2">
-          <label htmlFor="artist-filter" className="text-sm text-gray-700">
-            Artist
-          </label>
-
-          <Select
-            inputId="artist-filter"
-            instanceId="artist-filter"
-            className="w-full text-sm sm:max-w-sm"
-            theme={(theme) => ({
-              ...theme,
-              borderRadius: 4,
-              colors: {
-                ...theme.colors,
-                primary: "#4b5563",
-                primary25: "#f3f4f6",
-                primary50: "#e5e7eb",
-                primary75: "#d1d5db",
-              },
-            })}
-            options={artists.map((name) => ({
-              value: name,
-              label: name,
-            }))}
-            value={artist ? { value: artist, label: artist } : null}
-            onChange={(option) => onArtistChange(option?.value ?? "")}
-            inputValue={artistSearchInput}
-            onInputChange={(value) => setArtistSearchInput(value)}
-            isClearable
-            isLoading={artistsLoading}
-            filterOption={null}
-            placeholder="Search or select an artist..."
-            loadingMessage={() => "Loading artists..."}
-            noOptionsMessage={() =>
-              artistsLoading ? "Loading artists..." : "No matching artists"
-            }
-          />
-
-          {artistsError && (
-            <p role="alert" className="text-sm text-red-700">
-              Could not load artists: {artistsError}
-            </p>
-          )}
-          <label htmlFor="artwork-sort" className="text-sm text-gray-700">
-            Sort by
-          </label>
-
-          <select
-            id="artwork-sort"
-            value={sort ?? ""}
-            onChange={(event) => {
-              const value = event.target.value;
-
-              if (
-                value === "TITLE_ASC" ||
-                value === "TITLE_DESC" ||
-                value === "ARTIST_ASC" ||
-                value === "ARTIST_DESC"
-              ) {
-                onSortChange(value);
-              } else {
-                onSortChange(undefined);
+            <Select
+              inputId="artist-filter"
+              instanceId="artist-filter"
+              className="w-full text-sm sm:max-w-sm"
+              theme={(theme) => ({
+                ...theme,
+                borderRadius: 4,
+                colors: {
+                  ...theme.colors,
+                  primary: "#4b5563",
+                  primary25: "#f3f4f6",
+                  primary50: "#e5e7eb",
+                  primary75: "#d1d5db",
+                },
+              })}
+              options={artists.map((name) => ({
+                value: name,
+                label: name,
+              }))}
+              value={artist ? { value: artist, label: artist } : null}
+              onChange={(option) => onArtistChange(option?.value ?? "")}
+              inputValue={artistSearchInput}
+              onInputChange={(value) => setArtistSearchInput(value)}
+              isClearable
+              isLoading={artistsLoading}
+              filterOption={null}
+              placeholder="Search or select an artist..."
+              loadingMessage={() => "Loading artists..."}
+              noOptionsMessage={() =>
+                artistsLoading ? "Loading artists..." : "No matching artists"
               }
-            }}
-            className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-600 focus:outline-none sm:max-w-sm"
-          >
-            <option value="">Default order</option>
-            <option value="TITLE_ASC">Title: A–Z</option>
-            <option value="TITLE_DESC">Title: Z–A</option>
-            <option value="ARTIST_ASC">Artist: A–Z</option>
-            <option value="ARTIST_DESC">Artist: Z–A</option>
-          </select>
+            />
+
+            {artistsError && (
+              <p role="alert" className="text-sm text-red-700">
+                Could not load artists: {artistsError}
+              </p>
+            )}
+            <label htmlFor="artwork-sort" className="text-sm text-gray-700">
+              Sort by
+            </label>
+
+            <select
+              id="artwork-sort"
+              value={sort ?? ""}
+              onChange={(event) => {
+                const value = event.target.value;
+
+                if (
+                  value === "TITLE_ASC" ||
+                  value === "TITLE_DESC" ||
+                  value === "ARTIST_ASC" ||
+                  value === "ARTIST_DESC"
+                ) {
+                  onSortChange(value);
+                } else {
+                  onSortChange(undefined);
+                }
+              }}
+              className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gray-600 focus:outline-none sm:max-w-sm"
+            >
+              <option value="">Default order</option>
+              <option value="TITLE_ASC">Title: A–Z</option>
+              <option value="TITLE_DESC">Title: Z–A</option>
+              <option value="ARTIST_ASC">Artist: A–Z</option>
+              <option value="ARTIST_DESC">Artist: Z–A</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="mt-2 w-fit cursor-pointer rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
+            >
+              Clear all
+            </button>
+          </div>
         </div>
       </div>
     </div>

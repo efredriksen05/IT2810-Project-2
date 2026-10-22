@@ -58,6 +58,14 @@ export default function HomePage() {
     setPage(value);
   }
 
+  function handleReset() {
+    setShowLoading(false);
+    setSearch("");
+    setArtist("");
+    setSort(undefined);
+    setPage(1);
+  }
+
   return (
     <main>
       <Hero />
@@ -69,6 +77,8 @@ export default function HomePage() {
           onArtistChange={handleArtistChange}
           sort={sort}
           onSortChange={handleSortChange}
+          totalCount={totalCount}
+          onReset={handleReset}
         />
         {error && <p role="alert">Error: {error}</p>}
 
@@ -77,7 +87,14 @@ export default function HomePage() {
         </p>
 
         <div aria-busy={loading}>
-          <ArtworkGrid artworks={artworks} />
+          {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
+
+          {!loading && !error && artworks.length === 0 && (
+            <p className="mx-8 my-8 text-gray-600">
+              No artworks match your search and filters. Try changing your
+              selections or use Clear all.
+            </p>
+          )}
         </div>
 
         {!error && (

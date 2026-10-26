@@ -64,6 +64,12 @@ async function fetchArtworks(
   return result.data.artworks;
 }
 
+function isUnknownArtist(artist: string | null | undefined): boolean {
+  const name = artist?.trim().toLowerCase() ?? "";
+
+  return name === "" || name === "unknown";
+}
+
 describe("Artwork sorting API", () => {
   it("sorts by ascending ID when no sorting option is provided", async () => {
     const result = await fetchArtworks();
@@ -178,6 +184,7 @@ describe("Artwork sorting API", () => {
       },
     ]);
   });
+
   it("ignores curly double quotes when sorting titles", async () => {
     const result = await fetchArtworks("TITLE_ASC", 100, 0, "painting");
 
@@ -198,4 +205,39 @@ describe("Artwork sorting API", () => {
       "“Bamboo” section, from the Mustard Seed Garden Manual of Painting",
     );
   });
+
+  it.each<ArtworkSort>(["ARTIST_ASC", "ARTIST_DESC"])(
+    "places unknown artists last across pages with %s",
+    async (sort) => {
+      const pageSize = 100;
+      const firstPage = await fetchArtworks(sort, pageSize, 0);
+      const artworks = [...firstPage.artworks];
+
+      for (
+        let offset = pageSize;
+        offset < firstPage.totalCount;
+        offset += pageSize
+      ) {
+        const page = await fetchArtworks(sort, pageSize, offset);
+
+        expect(page.totalCount).toBe(firstPage.totalCount);
+        artworks.push(...page.artworks);
+      }
+
+      expect(artworks).toHaveLength(firstPage.totalCount);
+
+      const firstUnknownIndex = artworks.findIndex((artwork) =>
+        isUnknownArtist(artwork.artist_display),
+      );
+
+      expect(firstUnknownIndex).toBeGreaterThan(0);
+
+      for (const artwork of artworks.slice(firstUnknownIndex)) {
+        expect(isUnknownArtist(artwork.artist_display)).toBe(true);
+      }
+
+      const ids = artworks.map((artwork) => artwork.id);
+      expect(new Set(ids).size).toBe(artworks.length);
+    },
+  );
 });

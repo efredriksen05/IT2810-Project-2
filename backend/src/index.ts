@@ -201,10 +201,10 @@ const resolvers = {
           sortOrder = { titleSort: -1, id: 1 };
           break;
         case "ARTIST_ASC":
-          sortOrder = { artist_display: 1, id: 1 };
+          sortOrder = { artistUnknown: 1, artist_display: 1, id: 1 };
           break;
         case "ARTIST_DESC":
-          sortOrder = { artist_display: -1, id: 1 };
+          sortOrder = { artistUnknown: 1, artist_display: -1, id: 1 };
           break;
         default:
           sortOrder = { id: 1 };
@@ -217,6 +217,24 @@ const resolvers = {
               { $match: filter },
               {
                 $set: {
+                  artistUnknown: {
+                    $cond: [
+                      {
+                        $in: [
+                          {
+                            $toLower: {
+                              $trim: {
+                                input: { $ifNull: ["$artist_display", ""] },
+                              },
+                            },
+                          },
+                          ["", "unknown"],
+                        ],
+                      },
+                      1,
+                      0,
+                    ],
+                  },
                   titleSort: {
                     $reduce: {
                       input: ['"', "“", "”"],
@@ -235,7 +253,7 @@ const resolvers = {
               { $sort: sortOrder },
               { $skip: offset },
               { $limit: limit },
-              { $unset: "titleSort" },
+              { $unset: ["titleSort", "artistUnknown"] },
             ],
             {
               collation: { locale: "en", strength: 1 },

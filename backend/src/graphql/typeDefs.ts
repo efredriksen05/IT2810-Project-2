@@ -17,13 +17,27 @@ export const typeDefs = `#graphql
     username: String!
   }
 
+  type AuthPayload { 
+  user: User!
+  token: String!
+  }
+
+  type Gallery {
+  id: ID!
+  userId: ID!
+  title: String!
+  artworkIds: [Int!]!
+  }
+
   type Query {
     hello: String!
     artworks(limit: Int!, offset: Int!): ArtworkPage!
+    myGalleries: [Gallery!]!
   }
 
   type Mutation {
     register(username: String!, password: String!): User!
-    login(username: String!, password: String!): User!
+    login(username: String!, password: String!): AuthPayload!
+    createGallery(title: String!): Gallery!
   }
 `;

@@ -1,6 +1,7 @@
 import type { Db } from "mongodb";
 import { GraphQLError } from "graphql";
 import { hashPassword, verifyPassword } from "../../utils/password.js";
+import { createToken } from "../../utils/token.js";
 
 export function createUserResolvers(db: Db) {
   return {
@@ -25,9 +26,14 @@ export function createUserResolvers(db: Db) {
         throw new GraphQLError("Incorrect username or password");
       }
 
+      const token = createToken(user._id.toString());
+
       return {
-        id: user._id.toString(),
-        username: user.username,
+        user: {
+          id: user._id.toString(),
+          username: user.username,
+        },
+        token,
       };
     },
 

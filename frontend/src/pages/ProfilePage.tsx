@@ -1,12 +1,63 @@
 import type { User } from "../types/User";
 import GalleryCard from "../components/GalleryCard";
 import { LucidePlus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Gallery } from "../types/Gallery";
 import CreateGalleryModal from "../components/CreateGalleryModal";
 
 export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
   const storedUser = sessionStorage.getItem("user");
+
+  const [galleries, setGalleries] = useState<Gallery[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [refreshGalleries, setRefreshGalleries] = useState(0);
+
+  useEffect(() => {
+    async function fetchGalleries() {
+      const query = `
+      query {
+        myGalleries {
+          id
+          userId
+          title
+          artworkIds
+        }
+      }
+    `;
+
+      try {
+        const token = sessionStorage.getItem("token");
+
+        const response = await fetch("/graphql", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token ?? ""}`,
+          },
+          body: JSON.stringify({ query }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not fetch galleries");
+        }
+
+        const result = await response.json();
+
+        if (result.errors?.length) {
+          throw new Error(result.errors[0].message);
+        }
+
+        setGalleries(result.data.myGalleries);
+      } catch (error) {
+        console.error("Error fetching galleries:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    void fetchGalleries();
+  }, [refreshGalleries]);
 
   const user: User | null = storedUser ? JSON.parse(storedUser) : null;
 
@@ -31,14 +82,28 @@ export default function ProfilePage() {
         </button>
       </div>
       {showCreateGallery && (
-        <CreateGalleryModal onClose={() => setShowCreateGallery(false)} />
+        <CreateGalleryModal
+          onClose={() => setShowCreateGallery(false)}
+          onCreated={() => setRefreshGalleries((prev) => prev + 1)}
+        />
       )}
       <div className="mt-6 ml-20">
-        <GalleryCard
-          title="Autumn vibes"
-          artworkCount={14}
-          imageUrl="https://images.metmuseum.org/CRDImages/ep/original/DP-14201-023.jpg"
-        />
+        {isLoading ? (
+          <p>Loading galleries...</p>
+        ) : galleries.length === 0 ? (
+          <p className="text-gray-500">No galleries created</p>
+        ) : (
+          <div className="flex flex-wrap gap-6">
+            {galleries.map((gallery) => (
+              <GalleryCard
+                key={gallery.id}
+                title={gallery.title}
+                artworkCount={gallery.artworkIds.length}
+                imageUrl=""
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

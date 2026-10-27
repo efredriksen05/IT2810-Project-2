@@ -3,8 +3,13 @@ import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import type { User } from "../types/User";
 
 type LoginResponse = {
-  data?: { login?: User };
-  errors?: Array<{ message: string }>;
+  data?: {
+    login: {
+      user: User;
+      token: string;
+    };
+  };
+  errors?: { message: string }[];
 };
 
 function Login() {
@@ -21,8 +26,11 @@ function Login() {
     const query = `
       mutation Login($username: String!, $password: String!) {
         login(username: $username, password: $password) {
-          id
-          username
+          user {
+            id
+            username
+          }
+          token
         }
       }
     `;
@@ -46,7 +54,12 @@ function Login() {
         throw new Error("The server did not return a user.");
       }
 
-      setMessage(`Welcome back, ${result.data.login.username}.`);
+      const { user, token } = result.data.login;
+
+      sessionStorage.setItem("user", JSON.stringify(user));
+      sessionStorage.setItem("token", token);
+
+      setMessage(`Welcome back, ${user.username}.`);
       setPassword("");
     } catch (error) {
       setMessage(

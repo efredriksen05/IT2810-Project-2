@@ -23,6 +23,8 @@ const sortOptions: {
   { value: "TITLE_DESC", label: "Title: Z-A" },
   { value: "ARTIST_ASC", label: "Artist: A-Z" },
   { value: "ARTIST_DESC", label: "Artist: Z-A" },
+  { value: "YEAR_ASC", label: "Year: oldest first" },
+  { value: "YEAR_DESC", label: "Year: newest first" },
 ];
 
 export default function CatalogueControls({

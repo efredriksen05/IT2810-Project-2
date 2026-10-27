@@ -43,7 +43,7 @@ async function backfillArtworkDates() {
         throw new Error(`Artwork ${artwork._id} has an invalid ID`);
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
 
       const response = await fetch(
         `https://collectionapi.metmuseum.org/public/collection/v1/objects/${artwork.id}`,

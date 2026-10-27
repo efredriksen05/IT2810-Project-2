@@ -52,6 +52,8 @@ const typeDefs = `#graphql
     title: String!
     artist_display: String
     date_display: String
+    date_start: Int
+    date_end: Int
     image_url: String
   }
 
@@ -70,6 +72,8 @@ const typeDefs = `#graphql
     TITLE_DESC
     ARTIST_ASC
     ARTIST_DESC
+    YEAR_ASC
+    YEAR_DESC
   }
 
   type Query {
@@ -164,7 +168,14 @@ const resolvers = {
         offset: number;
         search?: string | null;
         artist?: string | null;
-        sort?: "TITLE_ASC" | "TITLE_DESC" | "ARTIST_ASC" | "ARTIST_DESC" | null;
+        sort?:
+          | "TITLE_ASC"
+          | "TITLE_DESC"
+          | "ARTIST_ASC"
+          | "ARTIST_DESC"
+          | "YEAR_ASC"
+          | "YEAR_DESC"
+          | null;
       },
     ) => {
       if (limit < 1 || limit > 100 || offset < 0) {
@@ -206,6 +217,12 @@ const resolvers = {
         case "ARTIST_DESC":
           sortOrder = { artistUnknown: 1, artist_display: -1, id: 1 };
           break;
+        case "YEAR_ASC":
+          sortOrder = { dateUnknown: 1, date_start: 1, id: 1 };
+          break;
+        case "YEAR_DESC":
+          sortOrder = { dateUnknown: 1, date_start: -1, id: 1 };
+          break;
         default:
           sortOrder = { id: 1 };
       }
@@ -235,6 +252,9 @@ const resolvers = {
                       0,
                     ],
                   },
+                  dateUnknown: {
+                    $cond: [{ $isNumber: "$date_start" }, 0, 1],
+                  },
                   titleSort: {
                     $reduce: {
                       input: ['"', "“", "”"],
@@ -253,7 +273,7 @@ const resolvers = {
               { $sort: sortOrder },
               { $skip: offset },
               { $limit: limit },
-              { $unset: ["titleSort", "artistUnknown"] },
+              { $unset: ["titleSort", "artistUnknown", "dateUnknown"] },
             ],
             {
               collation: { locale: "en", strength: 1 },

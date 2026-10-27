@@ -1,44 +1,8 @@
 import { ApolloServer } from "@apollo/server";
 import { startStandaloneServer } from "@apollo/server/standalone";
 import { connectToDatabase } from "./db.js";
-import {
-  randomBytes,
-  scrypt as scryptCallback,
-  timingSafeEqual,
-} from "node:crypto";
-import { promisify } from "node:util";
-import { GraphQLError } from "graphql/error/index.js";
 import { typeDefs } from "./graphql/typeDefs.js";
-
-// Hash a password using scrypt
-const scrypt = promisify(scryptCallback);
-
-async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16);
-  const hash = (await scrypt(password, salt, 64)) as Buffer;
-  return `${salt.toString("hex")}:${hash.toString("hex")}`;
-}
-
-async function verifyPassword(
-  password: string,
-  storedHash: string,
-): Promise<boolean> {
-  const [saltHex, hashHex] = storedHash.split(":");
-  if (!saltHex || !hashHex) return false;
-
-  const salt = Buffer.from(saltHex, "hex");
-  const expectedHash = Buffer.from(hashHex, "hex");
-  const actualHash = (await scrypt(
-    password,
-    salt,
-    expectedHash.length,
-  )) as Buffer;
-
-  return (
-    expectedHash.length === actualHash.length &&
-    timingSafeEqual(expectedHash, actualHash)
-  );
-}
+import { createUserResolvers } from "./graphql/resolvers/userResolvers.js";
 
 // Connect to MongoDB
 const db = await connectToDatabase();
@@ -71,70 +35,9 @@ const resolvers = {
       };
     },
   },
+
   Mutation: {
-    login: async (
-      _parent: unknown,
-      args: { username: string; password: string },
-    ) => {
-      const username = args.username.trim().toLowerCase();
-      const user = await db.collection("users").findOne({ username });
-
-      if (!user || typeof user.passwordHash !== "string") {
-        throw new GraphQLError("Incorrect username or password");
-      }
-
-      const passwordIsCorrect = await verifyPassword(
-        args.password,
-        user.passwordHash,
-      );
-      if (!passwordIsCorrect) {
-        throw new GraphQLError("Incorrect username or password");
-      }
-
-      return { id: user._id.toString(), username: user.username };
-    },
-    register: async (
-      _parent: unknown,
-      args: { username: string; password: string },
-    ) => {
-      const username = args.username.trim().toLowerCase();
-
-      if (username.length < 3 || username.length > 20) {
-        throw new GraphQLError("Username must be between 3 and 20 characters");
-      }
-      if (args.password.length < 8 || args.password.length > 100) {
-        throw new GraphQLError("Password must be between 8 and 100 characters");
-      }
-
-      const users = db.collection("users");
-
-      const existing = await users.findOne({ username });
-      if (existing) {
-        throw new GraphQLError("Username is already taken");
-      }
-
-      const passwordHash = await hashPassword(args.password);
-
-      try {
-        const result = await users.insertOne({
-          username,
-          passwordHash,
-          createdAt: new Date(),
-        });
-        return { id: result.insertedId.toString(), username };
-      } catch (err: unknown) {
-        if (
-          typeof err === "object" &&
-          err !== null &&
-          "code" in err &&
-          err.code === 11000
-        ) {
-          throw new GraphQLError("Username is already taken");
-        }
-
-        throw err;
-      }
-    },
+    ...createUserResolvers(db),
   },
 };
 

@@ -1,8 +1,9 @@
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link } from "react-router-dom";
+import type { User } from "../types/User";
 
 type RegisterResponse = {
-  data?: { register?: { id: string; username: string } };
+  data?: { register?: User };
   errors?: Array<{ message: string }>;
 };
 

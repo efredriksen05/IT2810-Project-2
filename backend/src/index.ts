@@ -8,6 +8,7 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { GraphQLError } from "graphql/error/index.js";
+import { typeDefs } from "./graphql/typeDefs.js";
 
 // Hash a password using scrypt
 const scrypt = promisify(scryptCallback);
@@ -44,37 +45,6 @@ const db = await connectToDatabase();
 
 // Prevent duplicate usernames at the database level
 await db.collection("users").createIndex({ username: 1 }, { unique: true });
-
-// Define the GraphQL schema
-const typeDefs = `#graphql
-  type Artwork {
-    id: Int!
-    title: String!
-    artist_display: String
-    date_display: String
-    image_url: String
-  }
-
-  type ArtworkPage {
-    artworks: [Artwork!]!
-    totalCount: Int!
-  }
-
-  type User {
-    id: ID!
-    username: String!
-  }
-
-  type Query {
-    hello: String!
-    artworks(limit: Int!, offset: Int!): ArtworkPage!
-  }
-
-  type Mutation {
-    register(username: String!, password: String!): User!
-    login(username: String!, password: String!): User!
-  }
-`;
 
 // Define how queries are resolved
 const resolvers = {

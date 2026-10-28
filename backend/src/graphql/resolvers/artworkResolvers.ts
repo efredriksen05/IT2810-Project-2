@@ -1,7 +1,13 @@
 import type { Db } from "mongodb";
 
 type ArtworkSort =
-  "TITLE_ASC" | "TITLE_DESC" | "ARTIST_ASC" | "ARTIST_DESC" | null;
+  | "TITLE_ASC"
+  | "TITLE_DESC"
+  | "ARTIST_ASC"
+  | "ARTIST_DESC"
+  | "YEAR_ASC"
+  | "YEAR_DESC"
+  | null;
 
 export function createArtworkResolvers(db: Db) {
   return {
@@ -148,6 +154,14 @@ export function createArtworkResolvers(db: Db) {
           };
           break;
 
+        case "YEAR_ASC":
+          sortOrder = { dateUnknown: 1, date_start: 1, id: 1 };
+          break;
+
+        case "YEAR_DESC":
+          sortOrder = { dateUnknown: 1, date_start: -1, id: 1 };
+          break;
+
         default:
           sortOrder = { id: 1 };
       }
@@ -159,6 +173,9 @@ export function createArtworkResolvers(db: Db) {
               { $match: filter },
               {
                 $set: {
+                  dateUnknown: {
+                    $cond: [{ $isNumber: "$date_start" }, 0, 1],
+                  },
                   artistUnknown: {
                     $cond: [
                       {
@@ -197,7 +214,7 @@ export function createArtworkResolvers(db: Db) {
               { $sort: sortOrder },
               { $skip: offset },
               { $limit: limit },
-              { $unset: ["titleSort", "artistUnknown"] },
+              { $unset: ["titleSort", "artistUnknown", "dateUnknown"] },
             ],
             {
               collation: {

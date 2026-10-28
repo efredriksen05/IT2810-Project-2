@@ -4,6 +4,8 @@ export const typeDefs = `#graphql
     title: String!
     artist_display: String
     date_display: String
+    date_start: Int
+    date_end: Int
     image_url: String
   }
 
@@ -34,6 +36,8 @@ export const typeDefs = `#graphql
     TITLE_DESC
     ARTIST_ASC
     ARTIST_DESC
+    YEAR_ASC
+    YEAR_DESC
   }
 
   type Query {

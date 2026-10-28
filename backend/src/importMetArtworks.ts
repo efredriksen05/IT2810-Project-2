@@ -1,4 +1,5 @@
 import { MongoClient } from "mongodb";
+import { normalizeArtworkDates } from "./normalizeArtworkDates.js";
 
 const mongoUri = process.env.MONGODB_URI;
 const IMPORT_LIMIT = 1000;
@@ -16,6 +17,8 @@ type MetArtwork = {
   title: string;
   artistDisplayName: string;
   objectDate: string;
+  objectBeginDate: number;
+  objectEndDate: number;
   primaryImageSmall: string;
   isPublicDomain: boolean;
 };
@@ -78,6 +81,7 @@ async function importArtworks() {
               title: artwork.title,
               artist_display: artwork.artistDisplayName,
               date_display: artwork.objectDate,
+              ...normalizeArtworkDates(artwork),
               image_url: artwork.primaryImageSmall,
             },
           },

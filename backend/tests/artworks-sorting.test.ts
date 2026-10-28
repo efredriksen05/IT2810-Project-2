@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-type ArtworkSort = "TITLE_ASC" | "TITLE_DESC" | "ARTIST_ASC" | "ARTIST_DESC";
+type ArtworkSort =
+  | "TITLE_ASC"
+  | "TITLE_DESC"
+  | "ARTIST_ASC"
+  | "ARTIST_DESC"
+  | "YEAR_ASC"
+  | "YEAR_DESC";
 
 type Artwork = {
   id: number;
   title: string;
   artist_display: string | null;
+  date_start: number | null;
+  date_end: number | null;
 };
 
 type ArtworkPage = {
@@ -46,6 +54,8 @@ async function fetchArtworks(
               id
               title
               artist_display
+              date_start
+              date_end
             }
           }
         }
@@ -140,6 +150,8 @@ describe("Artwork sorting API", () => {
     "TITLE_DESC",
     "ARTIST_ASC",
     "ARTIST_DESC",
+    "YEAR_ASC",
+    "YEAR_DESC",
   ])("keeps sorting consistent across pages with %s", async (sort) => {
     const combined = await fetchArtworks(sort, 6, 0);
     const firstPage = await fetchArtworks(sort, 3, 0);
@@ -166,6 +178,8 @@ describe("Artwork sorting API", () => {
     "TITLE_DESC",
     "ARTIST_ASC",
     "ARTIST_DESC",
+    "YEAR_ASC",
+    "YEAR_DESC",
   ])("combines search and artist filtering with %s", async (sort) => {
     const result = await fetchArtworks(
       sort,
@@ -181,6 +195,8 @@ describe("Artwork sorting API", () => {
         id: 12072,
         title: "Egyptian Woman",
         artist_display: "John Singer Sargent",
+        date_start: 1890,
+        date_end: 1891,
       },
     ]);
   });
@@ -240,4 +256,82 @@ describe("Artwork sorting API", () => {
       expect(new Set(ids).size).toBe(artworks.length);
     },
   );
+
+  it.each<ArtworkSort>(["YEAR_ASC", "YEAR_DESC"])(
+    "sorts artworks chronologically with %s",
+    async (sort) => {
+      const result = await fetchArtworks(sort, 10);
+      const direction = sort === "YEAR_ASC" ? 1 : -1;
+
+      expect(result.artworks).toHaveLength(10);
+
+      for (const artwork of result.artworks) {
+        expect(typeof artwork.date_start).toBe("number");
+      }
+
+      const expected = [...result.artworks].sort((a, b) => {
+        const yearComparison = a.date_start! - b.date_start!;
+
+        return yearComparison === 0 ? a.id - b.id : yearComparison * direction;
+      });
+
+      expect(result.artworks).toEqual(expected);
+    },
+  );
+
+  it.each<ArtworkSort>(["YEAR_ASC", "YEAR_DESC"])(
+    "places unknown dates last across pages with %s",
+    async (sort) => {
+      const pageSize = 100;
+      const firstPage = await fetchArtworks(sort, pageSize, 0);
+      const artworks = [...firstPage.artworks];
+
+      for (
+        let offset = pageSize;
+        offset < firstPage.totalCount;
+        offset += pageSize
+      ) {
+        const page = await fetchArtworks(sort, pageSize, offset);
+
+        expect(page.totalCount).toBe(firstPage.totalCount);
+        artworks.push(...page.artworks);
+      }
+
+      expect(artworks).toHaveLength(firstPage.totalCount);
+
+      const firstUnknownIndex = artworks.findIndex(
+        (artwork) => artwork.date_start === null,
+      );
+
+      expect(firstUnknownIndex).toBeGreaterThan(0);
+
+      for (const artwork of artworks.slice(firstUnknownIndex)) {
+        expect(artwork.date_start).toBeNull();
+      }
+
+      const ids = artworks.map((artwork) => artwork.id);
+      expect(new Set(ids).size).toBe(artworks.length);
+    },
+  );
+
+  it("handles BCE years and preserves numeric date ranges", async () => {
+    const result = await fetchArtworks("YEAR_ASC", 5);
+
+    expect(result.artworks[0]).toEqual(
+      expect.objectContaining({
+        id: 544531,
+        date_start: -2575,
+      }),
+    );
+
+    expect(result.artworks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 544532,
+          date_start: -2051,
+          date_end: -2000,
+        }),
+      ]),
+    );
+  });
 });

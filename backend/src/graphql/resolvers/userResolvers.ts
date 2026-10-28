@@ -26,6 +26,51 @@ export function createUserResolvers(db: Db) {
         id: user._id.toString(),
         username: user.username,
         profileImage: user.profileImage ?? null,
+        coverImage: user.coverImage ?? null,
+      };
+    },
+
+    //Cover Image
+    updateCoverImage: async (
+      _parent: unknown,
+      args: { image: string },
+      context: { userId: string | null },
+    ) => {
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      // Only accept JPEG, PNG and WebP
+      if (
+        !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+          args.image,
+        )
+      ) {
+        throw new GraphQLError("Invalid image format");
+      }
+
+      // Limit image size to approximately 2 MB
+      if (Buffer.byteLength(args.image, "utf8") > 2_800_000) {
+        throw new GraphQLError("Image is too large");
+      }
+
+      const user = await db
+        .collection("users")
+        .findOneAndUpdate(
+          { _id: new ObjectId(context.userId) },
+          { $set: { coverImage: args.image } },
+          { returnDocument: "after" },
+        );
+
+      if (!user) {
+        throw new GraphQLError("User not found");
+      }
+
+      return {
+        id: user._id.toString(),
+        username: user.username,
+        profileImage: user.profileImage ?? null,
+        coverImage: user.coverImage,
       };
     },
 

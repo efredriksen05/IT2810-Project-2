@@ -16,6 +16,7 @@ export const typeDefs = `#graphql
     id: ID!
     username: String!
     profileImage: String
+    coverImage: String
   }
 
   type AuthPayload {
@@ -63,5 +64,6 @@ export const typeDefs = `#graphql
     login(username: String!, password: String!): AuthPayload!
     createGallery(title: String!): Gallery!
     updateProfileImage(image: String!): User!
+    updateCoverImage(image: String!): User!
   }
 `;

@@ -17,21 +17,42 @@ export const typeDefs = `#graphql
     username: String!
   }
 
-  type AuthPayload { 
-  user: User!
-  token: String!
+  type AuthPayload {
+    user: User!
+    token: String!
   }
 
   type Gallery {
-  id: ID!
-  userId: ID!
-  title: String!
-  artworkIds: [Int!]!
+    id: ID!
+    userId: ID!
+    title: String!
+    artworkIds: [Int!]!
+  }
+
+  enum ArtworkSort {
+    TITLE_ASC
+    TITLE_DESC
+    ARTIST_ASC
+    ARTIST_DESC
   }
 
   type Query {
     hello: String!
-    artworks(limit: Int!, offset: Int!): ArtworkPage!
+
+    artworks(
+      limit: Int!
+      offset: Int!
+      search: String
+      artist: String
+      sort: ArtworkSort
+    ): ArtworkPage!
+
+    artists(
+      limit: Int!
+      offset: Int!
+      search: String
+    ): [String!]!
+
     myGalleries: [Gallery!]!
   }
 

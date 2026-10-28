@@ -4,15 +4,21 @@ import HomePage from "./pages/HomePage";
 import Login from "./pages/LoginPage";
 import CreateAccount from "./pages/CreateAccountPage";
 import ProfilePage from "./pages/ProfilePage";
+import Footer from "./components/Footer";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/create-account" element={<CreateAccount />} />
-      <Route path="/profile" element={<ProfilePage />} />
-    </Routes>
+    <div className="flex min-h-dvh flex-col">
+      <main>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/create-account" element={<CreateAccount />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
   );
 }
 

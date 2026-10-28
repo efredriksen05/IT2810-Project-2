@@ -27,7 +27,8 @@ export default function ProfilePage() {
   const storedUser = sessionStorage.getItem("user");
 
   const [galleries, setGalleries] = useState<Gallery[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); // Galleries
+  const [isLoadingImages, setIsLoadingImages] = useState(true);
   const [refreshGalleries, setRefreshGalleries] = useState(0);
 
   useEffect(() => {
@@ -66,7 +67,9 @@ export default function ProfilePage() {
         setProfileImage(result.data.me.profileImage);
         setCoverImage(result.data.me.coverImage);
       } catch (error) {
-        console.error("Error fetching profile image:", error);
+        console.error("Error fetching profile images:", error);
+      } finally {
+        setIsLoadingImages(false);
       }
     }
 
@@ -257,14 +260,20 @@ export default function ProfilePage() {
     <div className="profile">
       <div
         className="group cover relative h-50 w-full"
-        style={{ backgroundColor: coverColor }}
+        style={{
+          backgroundColor: isLoadingImages ? "#D1D5DB" : coverColor,
+        }}
       >
-        {coverImage && (
-          <img
-            src={coverImage}
-            alt="Cover"
-            className="h-full w-full object-cover"
-          />
+        {isLoadingImages ? (
+          <div className="h-full w-full animate-pulse bg-gray-300" />
+        ) : (
+          coverImage && (
+            <img
+              src={coverImage}
+              alt="Cover"
+              className="h-full w-full object-cover"
+            />
+          )
         )}
 
         <label className="absolute top-4 right-4 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100">
@@ -279,7 +288,9 @@ export default function ProfilePage() {
       </div>
       <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
         <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300">
-          {profileImage ? (
+          {isLoadingImages ? (
+            <div className="h-full w-full animate-pulse rounded-full bg-gray-300" />
+          ) : profileImage ? (
             <img
               src={profileImage}
               alt="Profile"

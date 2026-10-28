@@ -1,0 +1,64 @@
+export const typeDefs = `#graphql
+  type Artwork {
+    id: Int!
+    title: String!
+    artist_display: String
+    date_display: String
+    image_url: String
+  }
+
+  type ArtworkPage {
+    artworks: [Artwork!]!
+    totalCount: Int!
+  }
+
+  type User {
+    id: ID!
+    username: String!
+  }
+
+  type AuthPayload {
+    user: User!
+    token: String!
+  }
+
+  type Gallery {
+    id: ID!
+    userId: ID!
+    title: String!
+    artworkIds: [Int!]!
+  }
+
+  enum ArtworkSort {
+    TITLE_ASC
+    TITLE_DESC
+    ARTIST_ASC
+    ARTIST_DESC
+  }
+
+  type Query {
+    hello: String!
+
+    artworks(
+      limit: Int!
+      offset: Int!
+      search: String
+      artist: String
+      sort: ArtworkSort
+    ): ArtworkPage!
+
+    artists(
+      limit: Int!
+      offset: Int!
+      search: String
+    ): [String!]!
+
+    myGalleries: [Gallery!]!
+  }
+
+  type Mutation {
+    register(username: String!, password: String!): User!
+    login(username: String!, password: String!): AuthPayload!
+    createGallery(title: String!): Gallery!
+  }
+`;

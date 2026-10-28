@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import "./index.css";
 import HomePage from "./pages/HomePage";
 import Login from "./pages/LoginPage";
@@ -7,6 +7,10 @@ import ProfilePage from "./pages/ProfilePage";
 import Footer from "./components/Footer";
 
 function App() {
+  // No footers for Login and CreateAccount Pages
+  const { pathname } = useLocation();
+  const showFooter = pathname !== "/login" && pathname !== "/create-account";
+
   return (
     <div className="flex min-h-dvh flex-col">
       <main>
@@ -17,7 +21,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
         </Routes>
       </main>
-      <Footer />
+      {showFooter && <Footer />}
     </div>
   );
 }

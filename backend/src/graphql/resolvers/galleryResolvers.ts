@@ -59,5 +59,63 @@ export function createGalleryResolvers(db: Db) {
         artworkIds: [],
       };
     },
+
+    addArtworkToGallery: async (
+      _parent: unknown,
+      args: { galleryId: string; artworkId: number },
+      context: Context,
+    ) => {
+      // Check that the user is logged in
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      // Validate the gallery ID before converting it to ObjectId
+      if (!ObjectId.isValid(args.galleryId)) {
+        throw new GraphQLError("Invalid gallery");
+      }
+
+      const galleryId = new ObjectId(args.galleryId);
+      const userId = new ObjectId(context.userId);
+
+      // Make sure the gallery exists and belongs to the logged-in user
+      const gallery = await db.collection("galleries").findOne({
+        _id: galleryId,
+        userId,
+      });
+
+      if (!gallery) {
+        throw new GraphQLError("Gallery not found");
+      }
+
+      // Add the artwork ID without creating duplicates
+      await db.collection("galleries").updateOne(
+        {
+          _id: galleryId,
+          userId,
+        },
+        {
+          $addToSet: {
+            artworkIds: args.artworkId,
+          },
+        },
+      );
+
+      // Fetch the updated gallery so it can be returned to the client
+      const updatedGallery = await db.collection("galleries").findOne({
+        _id: galleryId,
+      });
+
+      if (!updatedGallery) {
+        throw new GraphQLError("Gallery not found");
+      }
+
+      return {
+        id: updatedGallery._id.toString(),
+        userId: updatedGallery.userId.toString(),
+        title: updatedGallery.title,
+        artworkIds: updatedGallery.artworkIds,
+      };
+    },
   };
 }

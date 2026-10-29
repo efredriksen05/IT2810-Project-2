@@ -5,13 +5,76 @@ import { useEffect, useState } from "react";
 import type { Gallery } from "../types/Gallery";
 import CreateGalleryModal from "../components/CreateGalleryModal";
 
+const coverColors = [
+  "#F3CA34", // Yellow
+  "#D69C9A", // Red
+  "#EBD5DC", // Purple
+  "#E79DA3", // Pink
+  "#D3CF5C", // Green
+  "#80AFBB", // Blue
+];
+
 export default function ProfilePage() {
+  const [coverColor] = useState(() => {
+    const randomIndex = Math.floor(Math.random() * coverColors.length);
+    return coverColors[randomIndex];
+  });
+  const [coverImage, setCoverImage] = useState<string | null>(null);
+
   const [showCreateGallery, setShowCreateGallery] = useState(false);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+
   const storedUser = sessionStorage.getItem("user");
 
   const [galleries, setGalleries] = useState<Gallery[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); // Galleries
+  const [isLoadingImages, setIsLoadingImages] = useState(true);
   const [refreshGalleries, setRefreshGalleries] = useState(0);
+
+  useEffect(() => {
+    async function fetchProfileImage() {
+      const query = `
+      query {
+        me {
+          profileImage
+          coverImage
+        }
+      }
+    `;
+
+      try {
+        const token = sessionStorage.getItem("token");
+
+        const response = await fetch("/graphql", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token ?? ""}`,
+          },
+          body: JSON.stringify({ query }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not fetch profile image");
+        }
+
+        const result = await response.json();
+
+        if (result.errors?.length) {
+          throw new Error(result.errors[0].message);
+        }
+
+        setProfileImage(result.data.me.profileImage);
+        setCoverImage(result.data.me.coverImage);
+      } catch (error) {
+        console.error("Error fetching profile images:", error);
+      } finally {
+        setIsLoadingImages(false);
+      }
+    }
+
+    void fetchProfileImage();
+  }, []);
 
   useEffect(() => {
     async function fetchGalleries() {
@@ -61,11 +124,196 @@ export default function ProfilePage() {
 
   const user: User | null = storedUser ? JSON.parse(storedUser) : null;
 
+  async function handleCoverImageChange(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Please select a JPEG, PNG or WebP image");
+      return;
+    }
+
+    if (file.size > 2_000_000) {
+      alert("Image must be smaller than 2 MB");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+      const image = reader.result;
+      if (typeof image !== "string") return;
+
+      const mutation = `
+      mutation UpdateCoverImage($image: String!) {
+        updateCoverImage(image: $image) {
+          coverImage
+        }
+      }
+    `;
+
+      try {
+        const token = sessionStorage.getItem("token");
+
+        const response = await fetch("/graphql", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token ?? ""}`,
+          },
+          body: JSON.stringify({
+            query: mutation,
+            variables: { image },
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not upload cover image");
+        }
+
+        const result = await response.json();
+
+        if (result.errors?.length) {
+          throw new Error(result.errors[0].message);
+        }
+
+        setCoverImage(result.data.updateCoverImage.coverImage);
+      } catch (error) {
+        console.error("Error uploading cover image:", error);
+        alert("Could not save cover image");
+      }
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  async function handleProfileImageChange(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Please select a JPEG, PNG or WebP image");
+      return;
+    }
+
+    if (file.size > 2_000_000) {
+      alert("Image must be smaller than 2 MB");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = async () => {
+      const image = reader.result;
+      if (typeof image !== "string") return;
+
+      const mutation = `
+      mutation UpdateProfileImage($image: String!) {
+        updateProfileImage(image: $image) {
+          id
+          username
+          profileImage
+        }
+      }
+    `;
+
+      try {
+        const token = sessionStorage.getItem("token");
+
+        const response = await fetch("/graphql", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token ?? ""}`,
+          },
+          body: JSON.stringify({
+            query: mutation,
+            variables: { image },
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not upload profile image");
+        }
+
+        const result = await response.json();
+
+        if (result.errors?.length) {
+          throw new Error(result.errors[0].message);
+        }
+
+        setProfileImage(result.data.updateProfileImage.profileImage);
+      } catch (error) {
+        console.error("Error uploading profile image:", error);
+        alert("Could not save profile image");
+      }
+    };
+
+    reader.readAsDataURL(file);
+  }
+
   return (
     <div className="profile">
-      <div className="cover bg-amber-300 h-50 w-full relative"></div>
-      <div className="relative z-10 -mt-16 ml-20 flex items-center gap-6">
-        <div className="h-44 w-44 shrink-0 rounded-full border-4 border-white bg-gray-300"></div>
+      <div
+        className="group cover relative h-50 w-full"
+        style={{
+          backgroundColor: isLoadingImages ? "#D1D5DB" : coverColor,
+        }}
+      >
+        {isLoadingImages ? (
+          <div className="h-full w-full animate-pulse bg-gray-300" />
+        ) : (
+          coverImage && (
+            <img
+              src={coverImage}
+              alt="Cover"
+              className="h-full w-full object-cover"
+            />
+          )
+        )}
+
+        <label className="absolute top-4 right-4 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100">
+          Change
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleCoverImageChange}
+            className="hidden"
+          />
+        </label>
+      </div>
+      <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
+        <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300">
+          {isLoadingImages ? (
+            <div className="h-full w-full animate-pulse rounded-full bg-gray-300" />
+          ) : profileImage ? (
+            <img
+              src={profileImage}
+              alt="Profile"
+              className="h-full w-full rounded-full object-cover"
+            />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-gray-500">
+              Choose image
+            </span>
+          )}
+
+          {/* Hover overlay */}
+          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+            <span className="text-sm font-medium text-white">Change image</span>
+          </div>
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleProfileImageChange}
+            className="hidden"
+          />
+        </label>
         <h1 className="font-bold text-4xl mt-16">
           {user ? user.username : "Not logged in"}
         </h1>

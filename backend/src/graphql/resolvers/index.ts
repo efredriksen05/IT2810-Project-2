@@ -5,17 +5,22 @@ import { createGalleryResolvers } from "./galleryResolvers.js";
 
 export function createResolvers(db: Db) {
   const galleryResolvers = createGalleryResolvers(db);
+  const userResolvers = createUserResolvers(db);
 
   return {
     Query: {
       hello: () => "Hello from Artex backend!",
       ...createArtworkResolvers(db),
       myGalleries: galleryResolvers.myGalleries,
+      me: userResolvers.me,
     },
 
     Mutation: {
-      ...createUserResolvers(db),
+      login: userResolvers.login,
+      register: userResolvers.register,
+      updateProfileImage: userResolvers.updateProfileImage,
       createGallery: galleryResolvers.createGallery,
+      updateCoverImage: userResolvers.updateCoverImage,
     },
   };
 }

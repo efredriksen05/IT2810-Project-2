@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useArtwork } from "../hooks/useArtwork";
 
 // ChatGPT was used to assist with the implementation of this page.
@@ -33,9 +33,16 @@ export default function ArtworkDetailPage() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
+      <Link
+        to="/"
+        className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
+      >
+        ← Back
+      </Link>
+
       <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-20">
         {/* Artwork information */}
-        <div>
+        <div className="mt-14 lg:mt-0">
           <div className="flex items-center gap-5">
             <h1 className="font-serif text-5xl leading-tight sm:text-6xl">
               {artwork.title}
@@ -50,7 +57,7 @@ export default function ArtworkDetailPage() {
             </button>
           </div>
 
-          <div className="mt-6 flex justify-between gap-6 text-sm text-gray-500 sm:text-base">
+          <div className="mt-6 flex items-center gap-20 text-sm text-gray-500 sm:text-base">
             <p>{artist}</p>
 
             {artwork.date_display && (

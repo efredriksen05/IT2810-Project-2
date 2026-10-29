@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import type { User } from "../types/User";
 
@@ -13,6 +13,8 @@ type LoginResponse = {
 };
 
 function Login() {
+  const navigate = useNavigate();
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -59,8 +61,7 @@ function Login() {
       sessionStorage.setItem("user", JSON.stringify(user));
       sessionStorage.setItem("token", token);
 
-      setMessage(`Welcome back, ${user.username}.`);
-      setPassword("");
+      navigate("/profile");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Something went wrong.",

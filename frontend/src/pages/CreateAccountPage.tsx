@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { User } from "../types/User";
 
 type RegisterResponse = {
@@ -7,7 +7,19 @@ type RegisterResponse = {
   errors?: Array<{ message: string }>;
 };
 
+type LoginResponse = {
+  data?: {
+    login: {
+      user: User;
+      token: string;
+    };
+  };
+  errors?: { message: string }[];
+};
+
 export default function CreateAccount() {
+  const navigate = useNavigate();
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -46,8 +58,47 @@ export default function CreateAccount() {
         throw new Error("The server did not return the new account.");
       }
 
-      setMessage(`Account created for ${result.data.register.username}.`);
-      setPassword("");
+      const loginQuery = `
+        mutation Login($username: String!, $password: String!) {
+          login(username: $username, password: $password) {
+            user {
+              id
+              username
+            }
+            token
+          }
+        }
+      `;
+
+      const loginResponse = await fetch("/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: loginQuery,
+          variables: { username, password },
+        }),
+      });
+
+      if (!loginResponse.ok) {
+        throw new Error(`Server error (${loginResponse.status}).`);
+      }
+
+      const loginResult = (await loginResponse.json()) as LoginResponse;
+
+      if (loginResult.errors?.length) {
+        throw new Error(loginResult.errors[0].message);
+      }
+
+      if (!loginResult.data?.login) {
+        throw new Error("Account was created, but login failed.");
+      }
+
+      const { user, token } = loginResult.data.login;
+
+      sessionStorage.setItem("user", JSON.stringify(user));
+      sessionStorage.setItem("token", token);
+
+      navigate("/profile");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Something went wrong.",

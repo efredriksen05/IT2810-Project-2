@@ -4,11 +4,13 @@ import { CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function Hero() {
+  const isLoggedIn = Boolean(sessionStorage.getItem("token"));
+
   return (
     <section className="relative mx-auto flex min-h-152 max-w-350 items-center justify-between gap-12 px-10 py-16 pt-30">
       <Link
-        to="/login"
-        aria-label="Open login"
+        to={isLoggedIn ? "/profile" : "/login"}
+        aria-label={isLoggedIn ? "Open profile" : "Open login"}
         className="absolute left-10 top-15 text-gray-300 hover:text-gray-500"
       >
         <CircleUserRound size={34} strokeWidth={1.5} />

@@ -337,7 +337,7 @@ export default function ProfilePage() {
           onCreated={() => setRefreshGalleries((prev) => prev + 1)}
         />
       )}
-      <div className="mt-6 ml-20">
+      <div className="mt-6 mb-16 ml-20">
         {isLoading ? (
           <p>Loading galleries...</p>
         ) : galleries.length === 0 ? (

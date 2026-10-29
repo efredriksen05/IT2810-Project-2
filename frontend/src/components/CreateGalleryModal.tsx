@@ -1,5 +1,6 @@
 import { LucideX } from "lucide-react";
 import { useState } from "react";
+import { useAuthStore } from "../store/authStore";
 
 type CreateGalleryModalProps = {
   onClose: () => void;
@@ -13,6 +14,8 @@ export default function CreateGalleryModal({
   const [title, setTitle] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState("");
+
+  const token = useAuthStore((state) => state.token);
 
   async function handleCreateGallery() {
     if (!title.trim() || isCreating) return;
@@ -32,8 +35,6 @@ export default function CreateGalleryModal({
   `;
 
     try {
-      const token = sessionStorage.getItem("token");
-
       const response = await fetch("/graphql", {
         method: "POST",
         headers: {

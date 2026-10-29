@@ -7,6 +7,12 @@ export const typeDefs = `#graphql
     date_start: Int
     date_end: Int
     image_url: String
+    medium: String
+    dimensions: String
+    country: String
+    city: String
+    culture: String
+    period: String
   }
 
   type ArtworkPage {
@@ -43,6 +49,7 @@ export const typeDefs = `#graphql
   }
 
   type Query {
+    artwork(id: Int!): Artwork
     hello: String!
     me: User!
 

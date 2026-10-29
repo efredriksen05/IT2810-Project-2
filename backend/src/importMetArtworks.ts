@@ -21,6 +21,12 @@ type MetArtwork = {
   objectEndDate: number;
   primaryImageSmall: string;
   isPublicDomain: boolean;
+  medium: string;
+  dimensions: string;
+  country: string;
+  city: string;
+  culture: string;
+  period: string;
 };
 
 async function importArtworks() {
@@ -83,6 +89,12 @@ async function importArtworks() {
               date_display: artwork.objectDate,
               ...normalizeArtworkDates(artwork),
               image_url: artwork.primaryImageSmall,
+              medium: artwork.medium,
+              dimensions: artwork.dimensions,
+              country: artwork.country,
+              city: artwork.city,
+              culture: artwork.culture,
+              period: artwork.period, 
             },
           },
           { upsert: true },

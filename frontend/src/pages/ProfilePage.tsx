@@ -279,7 +279,7 @@ export default function ProfilePage() {
       <button
         type="button"
         onClick={handleLogout}
-        className="absolute right-4 top-4 z-20 p-2 hover:text-gray-500"
+        className="absolute right-4 top-4 z-20 cursor-pointer p-2 hover:text-gray-500"
       >
         Log out
       </button>

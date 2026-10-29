@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Gallery } from "../types/Gallery";
 import CreateGalleryModal from "../components/CreateGalleryModal";
 import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
+import { Link, useNavigate } from "react-router-dom";
 
 const coverColors = [
   "#F3CA34", // Yellow
@@ -16,6 +17,8 @@ const coverColors = [
 ];
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
+
   const [coverColor] = useState(() => {
     const randomIndex = Math.floor(Math.random() * coverColors.length);
     return coverColors[randomIndex];
@@ -258,8 +261,29 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   }
 
+  function handleLogout() {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/");
+  }
+
   return (
     <div className="profile">
+      <Link
+        to="/"
+        className="absolute left-4 top-4 z-20 p-2 hover:text-gray-500"
+      >
+        ← Back
+      </Link>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="absolute right-4 top-4 z-20 p-2 hover:text-gray-500"
+      >
+        Log out
+      </button>
+
       <div
         className="group cover relative h-50 w-full"
         style={{
@@ -278,15 +302,20 @@ export default function ProfilePage() {
           )
         )}
 
-        <label className="absolute top-4 right-4 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100">
+        <label
+          htmlFor="cover-image-input"
+          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100"
+        >
           Change
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleCoverImageChange}
-            className="hidden"
-          />
         </label>
+
+        <input
+          id="cover-image-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleCoverImageChange}
+          className="hidden"
+        />
       </div>
       <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
         <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300">

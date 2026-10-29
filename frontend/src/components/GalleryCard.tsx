@@ -33,7 +33,7 @@ export default function GalleryCard({
           ))}
         </div>
       ) : (
-        <div className="grid h-40 grid-cols-2 grid-rows-2 overflow-hidden rounded-xl">
+        <div className="grid h-40 grid-cols-[1.6fr_1fr] grid-rows-2 overflow-hidden rounded-xl">
           <img
             src={imageUrls[0]}
             alt=""

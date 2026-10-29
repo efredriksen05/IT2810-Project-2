@@ -74,6 +74,7 @@ export const typeDefs = `#graphql
     register(username: String!, password: String!): User!
     login(username: String!, password: String!): AuthPayload!
     createGallery(title: String!): Gallery!
+    addArtworkToGallery(galleryId: ID!, artworkId: Int!): Gallery!
     updateProfileImage(image: String!): User!
     updateCoverImage(image: String!): User!
   }

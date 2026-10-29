@@ -1,5 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useArtwork } from "../hooks/useArtwork";
+import { useState } from "react";
+import AddToGalleryModal from "../components/AddToGalleryModal";
 
 // ChatGPT was used to assist with the implementation of this page.
 export default function ArtworkDetailPage() {
@@ -7,6 +9,7 @@ export default function ArtworkDetailPage() {
   const artworkId = Number(id);
 
   const { artwork, loading, error } = useArtwork(artworkId);
+  const [showGalleryModal, setShowGalleryModal] = useState(false);
 
   if (loading) {
     return (
@@ -51,6 +54,7 @@ export default function ArtworkDetailPage() {
             <button
               type="button"
               aria-label="Add artwork to gallery"
+              onClick={() => setShowGalleryModal(true)}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition hover:border-gray-500 hover:text-black"
             >
               <span className="-translate-y-0.75">+</span>
@@ -164,6 +168,13 @@ export default function ArtworkDetailPage() {
           )}
         </div>
       </section>
+
+      {showGalleryModal && (
+        <AddToGalleryModal
+          artworkId={artwork.id}
+          onClose={() => setShowGalleryModal(false)}
+        />
+      )}
     </section>
   );
 }

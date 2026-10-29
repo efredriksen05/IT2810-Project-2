@@ -349,7 +349,7 @@ export default function ProfilePage() {
                 key={gallery.id}
                 title={gallery.title}
                 artworkCount={gallery.artworkIds.length}
-                imageUrl={galleryCoverImages[gallery.id] ?? ""}
+                imageUrls={galleryCoverImages[gallery.id] ?? []}
               />
             ))}
           </div>

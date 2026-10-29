@@ -11,63 +11,67 @@ type ArtworkResponse = {
 };
 
 export function useGalleryCoverImages(galleries: Gallery[]) {
-  const [coverImages, setCoverImages] = useState<Record<string, string>>({});
+  const [coverImages, setCoverImages] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
     async function fetchCoverImages() {
-      const images: Record<string, string> = {};
+      const images: Record<string, string[]> = {};
 
       await Promise.all(
         galleries.map(async (gallery) => {
-          const firstArtworkId = gallery.artworkIds[0];
+          const artworkIds = gallery.artworkIds.slice(0, 3);
 
-          if (!firstArtworkId) {
+          if (artworkIds.length === 0) {
             return;
           }
 
-          const query = `
-            query GetArtwork($id: Int!) {
-              artwork(id: $id) {
-                image_url
+          const galleryImages = await Promise.all(
+            artworkIds.map(async (artworkId) => {
+              const query = `
+                query GetArtwork($id: Int!) {
+                  artwork(id: $id) {
+                    image_url
+                  }
+                }
+              `;
+
+              try {
+                const response = await fetch("/graphql", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    query,
+                    variables: { id: artworkId },
+                  }),
+                });
+
+                if (!response.ok) {
+                  throw new Error("Could not fetch gallery cover image");
+                }
+
+                const result = (await response.json()) as ArtworkResponse;
+
+                if (result.errors?.length) {
+                  throw new Error(result.errors[0].message);
+                }
+
+                return result.data?.artwork?.image_url ?? null;
+              } catch (error) {
+                console.error(
+                  `Could not fetch artwork ${artworkId}:`,
+                  error,
+                );
+
+                return null;
               }
-            }
-          `;
+            }),
+          );
 
-          try {
-            const response = await fetch("/graphql", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                query,
-                variables: {
-                  id: firstArtworkId,
-                },
-              }),
-            });
-
-            if (!response.ok) {
-              throw new Error("Could not fetch gallery cover image");
-            }
-
-            const result = (await response.json()) as ArtworkResponse;
-
-            if (result.errors?.length) {
-              throw new Error(result.errors[0].message);
-            }
-
-            const imageUrl = result.data?.artwork?.image_url;
-
-            if (imageUrl) {
-              images[gallery.id] = imageUrl;
-            }
-          } catch (error) {
-            console.error(
-              `Could not fetch cover image for gallery ${gallery.id}:`,
-              error,
-            );
-          }
+          images[gallery.id] = galleryImages.filter(
+            (imageUrl): imageUrl is string => Boolean(imageUrl),
+          );
         }),
       );
 

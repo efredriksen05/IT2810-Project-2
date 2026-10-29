@@ -4,6 +4,7 @@ import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Gallery } from "../types/Gallery";
 import CreateGalleryModal from "../components/CreateGalleryModal";
+import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
 
 const coverColors = [
   "#F3CA34", // Yellow
@@ -27,6 +28,7 @@ export default function ProfilePage() {
   const storedUser = sessionStorage.getItem("user");
 
   const [galleries, setGalleries] = useState<Gallery[]>([]);
+  const galleryCoverImages = useGalleryCoverImages(galleries);
   const [isLoading, setIsLoading] = useState(true); // Galleries
   const [isLoadingImages, setIsLoadingImages] = useState(true);
   const [refreshGalleries, setRefreshGalleries] = useState(0);
@@ -347,7 +349,7 @@ export default function ProfilePage() {
                 key={gallery.id}
                 title={gallery.title}
                 artworkCount={gallery.artworkIds.length}
-                imageUrl=""
+                imageUrl={galleryCoverImages[gallery.id] ?? ""}
               />
             ))}
           </div>

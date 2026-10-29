@@ -11,7 +11,7 @@ export default function GalleryCard({
 }: GalleryCardProps) {
   return (
     <div className="w-64">
-      {artworkCount === 0 ? (
+      {artworkCount === 0 || !imageUrl ? (
         <div className="h-40 w-full rounded-xl bg-gray-200 flex items-center justify-center">
           <span className="text-gray-500">No image yet</span>
         </div>

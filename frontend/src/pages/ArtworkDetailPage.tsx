@@ -1,0 +1,169 @@
+import { Link, useParams } from "react-router-dom";
+import { useArtwork } from "../hooks/useArtwork";
+
+// ChatGPT was used to assist with the implementation of this page.
+export default function ArtworkDetailPage() {
+  const { id } = useParams();
+  const artworkId = Number(id);
+
+  const { artwork, loading, error } = useArtwork(artworkId);
+
+  if (loading) {
+    return (
+      <p role="status" className="p-8">
+        Loading artwork...
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <p role="alert" className="p-8">
+        Error: {error}
+      </p>
+    );
+  }
+
+  if (!artwork) {
+    return <p className="p-8">Artwork not found.</p>;
+  }
+
+  const artist = artwork.artist_display?.trim() || "Unknown artist";
+  const place = [artwork.city, artwork.country].filter(Boolean).join(", ");
+
+  return (
+    <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
+      <Link
+        to="/"
+        className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
+      >
+        ← Back
+      </Link>
+
+      <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-20">
+        {/* Artwork information */}
+        <div className="mt-14 lg:mt-0">
+          <div className="flex items-center gap-5">
+            <h1 className="font-serif text-5xl leading-tight sm:text-6xl">
+              {artwork.title}
+            </h1>
+
+            <button
+              type="button"
+              aria-label="Add artwork to gallery"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition hover:border-gray-500 hover:text-black"
+            >
+              <span className="-translate-y-0.75">+</span>
+            </button>
+          </div>
+
+          <div className="mt-6 flex items-center gap-20 text-sm text-gray-500 sm:text-base">
+            <p>{artist}</p>
+
+            {artwork.date_display && (
+              <p className="shrink-0">{artwork.date_display}</p>
+            )}
+          </div>
+
+          <section className="mt-16 hidden lg:block">
+            <h2 className="font-serif text-3xl">Details</h2>
+
+            <div className="mt-4 border-t border-gray-300">
+              {artwork.medium && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Medium</p>
+                  <p className="text-gray-500">{artwork.medium}</p>
+                </div>
+              )}
+
+              {place && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Place</p>
+                  <p className="text-gray-500">{place}</p>
+                </div>
+              )}
+
+              {artwork.culture && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Culture</p>
+                  <p className="text-gray-500">{artwork.culture}</p>
+                </div>
+              )}
+
+              {artwork.period && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Period</p>
+                  <p className="text-gray-500">{artwork.period}</p>
+                </div>
+              )}
+
+              {artwork.dimensions && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Dimensions</p>
+                  <p className="text-gray-500">{artwork.dimensions}</p>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* Artwork image */}
+        <div className="flex justify-center lg:justify-end">
+          {artwork.image_url ? (
+            <img
+              src={artwork.image_url}
+              alt={`${artwork.title} by ${artist}`}
+              className="h-auto max-h-107.5 w-full max-w-xl object-contain"
+            />
+          ) : (
+            <div className="flex aspect-4/3 w-full max-w-xl items-center justify-center bg-gray-100 text-gray-500">
+              Image unavailable
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Details */}
+      <section className="mt-16 lg:hidden">
+        <h2 className="font-serif text-3xl">Details</h2>
+
+        <div className="mt-4 border-t border-gray-300">
+          {artwork.medium && (
+            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
+              <p className="font-medium">Medium</p>
+              <p className="text-gray-500">{artwork.medium}</p>
+            </div>
+          )}
+
+          {place && (
+            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
+              <p className="font-medium">Place</p>
+              <p className="text-gray-500">{place}</p>
+            </div>
+          )}
+
+          {artwork.culture && (
+            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
+              <p className="font-medium">Culture</p>
+              <p className="text-gray-500">{artwork.culture}</p>
+            </div>
+          )}
+
+          {artwork.period && (
+            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
+              <p className="font-medium">Period</p>
+              <p className="text-gray-500">{artwork.period}</p>
+            </div>
+          )}
+
+          {artwork.dimensions && (
+            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
+              <p className="font-medium">Dimensions</p>
+              <p className="text-gray-500">{artwork.dimensions}</p>
+            </div>
+          )}
+        </div>
+      </section>
+    </section>
+  );
+}

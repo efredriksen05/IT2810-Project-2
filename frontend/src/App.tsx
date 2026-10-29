@@ -4,6 +4,7 @@ import HomePage from "./pages/HomePage";
 import Login from "./pages/LoginPage";
 import CreateAccount from "./pages/CreateAccountPage";
 import ProfilePage from "./pages/ProfilePage";
+import ArtworkDetailPage from "./pages/ArtworkDetailPage";
 import Footer from "./components/Footer";
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/create-account" element={<CreateAccount />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/artworks/:id" element={<ArtworkDetailPage />} />
         </Routes>
       </main>
       {showFooter && <Footer />}

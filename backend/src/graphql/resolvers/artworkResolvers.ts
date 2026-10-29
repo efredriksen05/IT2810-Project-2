@@ -75,6 +75,12 @@ export function createArtworkResolvers(db: Db) {
       return artists.map((artist) => artist.name);
     },
 
+    artwork: async (_: unknown, { id }: { id: number }) => {
+      const collection = db.collection("met_artworks");
+
+      return await collection.findOne({ id });
+    },
+
     artworks: async (
       _: unknown,
       {

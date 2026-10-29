@@ -2,9 +2,10 @@ import heroImageBack from "../assets/hero2.png";
 import heroImageFront from "../assets/hero1.png";
 import { CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuthStore } from "../store/authStore";
 
 function Hero() {
-  const isLoggedIn = Boolean(sessionStorage.getItem("token"));
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
 
   return (
     <section className="relative mx-auto flex min-h-152 max-w-350 items-center justify-between gap-12 px-10 py-16 pt-30">

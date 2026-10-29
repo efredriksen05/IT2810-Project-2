@@ -52,8 +52,8 @@ export default function ArtworkDetailPage() {
               type="button"
               aria-label="Add artwork to gallery"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition hover:border-gray-500 hover:text-black"
-              >
-                <span className="-translate-y-0.75">+</span>
+            >
+              <span className="-translate-y-0.75">+</span>
             </button>
           </div>
 
@@ -64,6 +64,47 @@ export default function ArtworkDetailPage() {
               <p className="shrink-0">{artwork.date_display}</p>
             )}
           </div>
+
+          <section className="mt-16 hidden lg:block">
+            <h2 className="font-serif text-3xl">Details</h2>
+
+            <div className="mt-4 border-t border-gray-300">
+              {artwork.medium && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Medium</p>
+                  <p className="text-gray-500">{artwork.medium}</p>
+                </div>
+              )}
+
+              {place && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Place</p>
+                  <p className="text-gray-500">{place}</p>
+                </div>
+              )}
+
+              {artwork.culture && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Culture</p>
+                  <p className="text-gray-500">{artwork.culture}</p>
+                </div>
+              )}
+
+              {artwork.period && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Period</p>
+                  <p className="text-gray-500">{artwork.period}</p>
+                </div>
+              )}
+
+              {artwork.dimensions && (
+                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
+                  <p className="font-medium">Dimensions</p>
+                  <p className="text-gray-500">{artwork.dimensions}</p>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
 
         {/* Artwork image */}
@@ -83,7 +124,7 @@ export default function ArtworkDetailPage() {
       </div>
 
       {/* Details */}
-      <section className="mt-16 lg:mt-20">
+      <section className="mt-16 lg:hidden">
         <h2 className="font-serif text-3xl">Details</h2>
 
         <div className="mt-4 border-t border-gray-300">

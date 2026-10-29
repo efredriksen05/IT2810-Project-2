@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useArtwork } from "../hooks/useArtwork";
 
-// ChatGBT was used to generate this page
+// ChatGPT was used to assist with the implementation of this page.
 export default function ArtworkDetailPage() {
   const { id } = useParams();
   const artworkId = Number(id);

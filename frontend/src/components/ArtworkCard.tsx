@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { Artwork } from "../types/Artwork";
 import "./ArtworkCard.css";
 
@@ -29,18 +30,20 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
 
   return (
     <article className="artwork-card">
-      {artwork.image_url ? (
-        <ArtworkImage
-          key={artwork.image_url}
-          src={artwork.image_url}
-          alt={artwork.image_url || `${artwork.title} by ${artist}`}
-        />
-      ) : (
-        <div className="artwork-card__placeholder">Image unavailable</div>
-      )}
+      <Link to={`/artworks/${artwork.id}`}>
+        {artwork.image_url ? (
+          <ArtworkImage
+            key={artwork.image_url}
+            src={artwork.image_url}
+            alt={artwork.image_url || `${artwork.title} by ${artist}`}
+          />
+        ) : (
+          <div className="artwork-card__placeholder">Image unavailable</div>
+        )}
 
-      <h3 className="artwork-card__title">{artwork.title}</h3>
-      <p className="artwork-card__artist">{artist}</p>
+        <h3 className="artwork-card__title">{artwork.title}</h3>
+        <p className="artwork-card__artist">{artist}</p>
+      </Link>
     </article>
   );
 }

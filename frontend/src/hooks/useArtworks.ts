@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import type { Artwork } from "../types/Artwork";
+import type { ArtworkSort } from "../types/ArtworkSort";
 
-export function useArtworks(page: number, pageSize = 12) {
+export function useArtworks(
+  page: number,
+  pageSize = 12,
+  search = "",
+  artist = "",
+  sort?: ArtworkSort,
+) {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState("");
@@ -23,8 +30,20 @@ export function useArtworks(page: number, pageSize = 12) {
           signal: controller.signal,
           body: JSON.stringify({
             query: `
-              query GetArtworks($limit: Int!, $offset: Int!) {
-                artworks(limit: $limit, offset: $offset) {
+              query GetArtworks(
+                $limit: Int!
+                $offset: Int!
+                $search: String
+                $artist: String
+                $sort: ArtworkSort
+              ) {
+                artworks(
+                  limit: $limit
+                  offset: $offset
+                  search: $search
+                  artist: $artist
+                  sort: $sort
+                ) {
                   totalCount
                   artworks {
                     id
@@ -38,6 +57,9 @@ export function useArtworks(page: number, pageSize = 12) {
             variables: {
               limit: pageSize,
               offset: (page - 1) * pageSize,
+              search,
+              artist,
+              sort,
             },
           }),
         });
@@ -68,7 +90,7 @@ export function useArtworks(page: number, pageSize = 12) {
     fetchArtworks();
 
     return () => controller.abort();
-  }, [page, pageSize]);
+  }, [page, pageSize, search, artist, sort]);
 
   return { artworks, totalCount, loading, error };
 }

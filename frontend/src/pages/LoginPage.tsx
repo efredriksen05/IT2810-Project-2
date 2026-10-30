@@ -1,12 +1,22 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
+import type { User } from "../types/User";
+import { useAuthStore } from "../store/authStore";
 
 type LoginResponse = {
-  data?: { login?: { id: string; username: string } };
-  errors?: Array<{ message: string }>;
+  data?: {
+    login: {
+      user: User;
+      token: string;
+    };
+  };
+  errors?: { message: string }[];
 };
 
 function Login() {
+  const navigate = useNavigate();
+  const setAuth = useAuthStore((state) => state.setAuth);
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -20,8 +30,11 @@ function Login() {
     const query = `
       mutation Login($username: String!, $password: String!) {
         login(username: $username, password: $password) {
-          id
-          username
+          user {
+            id
+            username
+          }
+          token
         }
       }
     `;
@@ -45,8 +58,11 @@ function Login() {
         throw new Error("The server did not return a user.");
       }
 
-      setMessage(`Welcome back, ${result.data.login.username}.`);
-      setPassword("");
+      const { user, token } = result.data.login;
+
+      setAuth(user, token);
+
+      navigate("/profile");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Something went wrong.",

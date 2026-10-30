@@ -59,10 +59,7 @@ export function useGalleryCoverImages(galleries: Gallery[]) {
 
                 return result.data?.artwork?.image_url ?? null;
               } catch (error) {
-                console.error(
-                  `Could not fetch artwork ${artworkId}:`,
-                  error,
-                );
+                console.error(`Could not fetch artwork ${artworkId}:`, error);
 
                 return null;
               }

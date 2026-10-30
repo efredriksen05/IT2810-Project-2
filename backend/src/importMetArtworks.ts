@@ -94,7 +94,7 @@ async function importArtworks() {
               country: artwork.country,
               city: artwork.city,
               culture: artwork.culture,
-              period: artwork.period, 
+              period: artwork.period,
             },
           },
           { upsert: true },

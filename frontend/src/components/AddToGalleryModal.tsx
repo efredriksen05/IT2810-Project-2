@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Gallery } from "../types/Gallery";
+import { useAuthStore } from "../store/authStore";
 
 type AddToGalleryModalProps = {
   artworkId: number;
@@ -28,6 +29,8 @@ export default function AddToGalleryModal({
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
 
+  const token = useAuthStore((state) => state.token);
+
   useEffect(() => {
     async function fetchGalleries() {
       const query = `
@@ -42,8 +45,6 @@ export default function AddToGalleryModal({
       `;
 
       try {
-        const token = sessionStorage.getItem("token");
-
         const response = await fetch("/graphql", {
           method: "POST",
           headers: {
@@ -74,7 +75,7 @@ export default function AddToGalleryModal({
     }
 
     void fetchGalleries();
-  }, []);
+  }, [token]);
 
   async function handleAddToGallery(galleryId: string) {
     const mutation = `
@@ -92,8 +93,6 @@ export default function AddToGalleryModal({
 
     try {
       setMessage("");
-
-      const token = sessionStorage.getItem("token");
 
       const response = await fetch("/graphql", {
         method: "POST",

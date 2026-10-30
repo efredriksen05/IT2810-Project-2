@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import type { User } from "../types/User";
+import { useAuthStore } from "../store/authStore";
 
 type LoginResponse = {
   data?: {
@@ -14,6 +15,7 @@ type LoginResponse = {
 
 function Login() {
   const navigate = useNavigate();
+  const setAuth = useAuthStore((state) => state.setAuth);
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -58,8 +60,7 @@ function Login() {
 
       const { user, token } = result.data.login;
 
-      sessionStorage.setItem("user", JSON.stringify(user));
-      sessionStorage.setItem("token", token);
+      setAuth(user, token);
 
       navigate("/profile");
     } catch (error) {

@@ -1,4 +1,3 @@
-import type { User } from "../types/User";
 import GalleryCard from "../components/GalleryCard";
 import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -6,6 +5,7 @@ import type { Gallery } from "../types/Gallery";
 import CreateGalleryModal from "../components/CreateGalleryModal";
 import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuthStore } from "../store/authStore";
 
 const coverColors = [
   "#F3CA34", // Yellow
@@ -19,6 +19,10 @@ const coverColors = [
 export default function ProfilePage() {
   const navigate = useNavigate();
 
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
+  const logout = useAuthStore((state) => state.logout);
+
   const [coverColor] = useState(() => {
     const randomIndex = Math.floor(Math.random() * coverColors.length);
     return coverColors[randomIndex];
@@ -27,8 +31,6 @@ export default function ProfilePage() {
 
   const [showCreateGallery, setShowCreateGallery] = useState(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
-
-  const storedUser = sessionStorage.getItem("user");
 
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const galleryCoverImages = useGalleryCoverImages(galleries);
@@ -48,8 +50,6 @@ export default function ProfilePage() {
     `;
 
       try {
-        const token = sessionStorage.getItem("token");
-
         const response = await fetch("/graphql", {
           method: "POST",
           headers: {
@@ -79,7 +79,7 @@ export default function ProfilePage() {
     }
 
     void fetchProfileImage();
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     async function fetchGalleries() {
@@ -95,8 +95,6 @@ export default function ProfilePage() {
     `;
 
       try {
-        const token = sessionStorage.getItem("token");
-
         const response = await fetch("/graphql", {
           method: "POST",
           headers: {
@@ -125,9 +123,7 @@ export default function ProfilePage() {
     }
 
     void fetchGalleries();
-  }, [refreshGalleries]);
-
-  const user: User | null = storedUser ? JSON.parse(storedUser) : null;
+  }, [refreshGalleries, token]);
 
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -160,8 +156,6 @@ export default function ProfilePage() {
     `;
 
       try {
-        const token = sessionStorage.getItem("token");
-
         const response = await fetch("/graphql", {
           method: "POST",
           headers: {
@@ -227,8 +221,6 @@ export default function ProfilePage() {
     `;
 
       try {
-        const token = sessionStorage.getItem("token");
-
         const response = await fetch("/graphql", {
           method: "POST",
           headers: {
@@ -262,8 +254,7 @@ export default function ProfilePage() {
   }
 
   function handleLogout() {
-    sessionStorage.removeItem("user");
-    sessionStorage.removeItem("token");
+    logout();
     navigate("/");
   }
 

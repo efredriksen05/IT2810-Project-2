@@ -42,7 +42,7 @@ export default function CreateAccount() {
     `;
 
     try {
-      const response = await fetch("/graphql", {
+      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, variables: { username, password } }),
@@ -72,7 +72,7 @@ export default function CreateAccount() {
         }
       `;
 
-      const loginResponse = await fetch("/graphql", {
+      const loginResponse = await fetch(`${import.meta.env.BASE_URL}graphql`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

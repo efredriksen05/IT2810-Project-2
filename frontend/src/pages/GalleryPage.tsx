@@ -13,10 +13,10 @@ export default function GalleryPage() {
   const totalPages = Math.ceil((gallery?.totalCount ?? 0) / pageSize);
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8">
+    <section className="relative w-full px-4 pb-12 pt-24 sm:px-8 lg:px-16">
       <Link
         to="/profile"
-        className="inline-block text-gray-700 underline focus-visible:outline-2"
+        className="absolute left-4 top-4 inline-block p-2 text-gray-700 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         ← Back to profile
       </Link>
@@ -32,19 +32,26 @@ export default function GalleryPage() {
       ) : !gallery ? (
         <h1 className="mt-6 text-3xl">Gallery not found</h1>
       ) : (
-        <div className="mt-6">
-          <h1 className="break-words font-serif text-4xl">{gallery.title}</h1>
-          <p className="mt-2 text-gray-600">
-            {gallery.totalCount}{" "}
-            {gallery.totalCount === 1 ? "artwork" : "artworks"}
-          </p>
+        <div>
+          <header className="mb-8 flex flex-col gap-3 border-b border-gray-300 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+            <h1 className="min-w-0 break-words font-serif text-4xl font-normal leading-tight sm:text-5xl">
+              {gallery.title}
+            </h1>
+
+            <p className="shrink-0 text-sm text-gray-600 sm:pb-1 sm:text-base">
+              {gallery.totalCount}{" "}
+              {gallery.totalCount === 1 ? "artwork" : "artworks"}
+            </p>
+          </header>
           {gallery.totalCount === 0 ? (
             <p className="mt-8 text-gray-600">
               This gallery has no artworks yet.
             </p>
           ) : (
             <>
-              <ArtworkGrid artworks={gallery.artworks} />
+              <div className="[&_.artwork-grid]:!mx-0">
+                <ArtworkGrid artworks={gallery.artworks} />
+              </div>
 
               {totalPages > 1 && (
                 <Pagination

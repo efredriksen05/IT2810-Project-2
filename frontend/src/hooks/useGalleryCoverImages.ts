@@ -36,16 +36,19 @@ export function useGalleryCoverImages(galleries: Gallery[]) {
               `;
 
               try {
-                const response = await fetch("/graphql", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
+                const response = await fetch(
+                  `${import.meta.env.BASE_URL}graphql`,
+                  {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      query,
+                      variables: { id: artworkId },
+                    }),
                   },
-                  body: JSON.stringify({
-                    query,
-                    variables: { id: artworkId },
-                  }),
-                });
+                );
 
                 if (!response.ok) {
                   throw new Error("Could not fetch gallery cover image");

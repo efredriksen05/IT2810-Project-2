@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
@@ -14,6 +14,9 @@ export default function HomePage() {
   const [artist, setArtist] = useState("");
   const [sort, setSort] = useState<ArtworkSort | undefined>(undefined);
   const [showLoading, setShowLoading] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [paginationVisible, setPaginationVisible] = useState(false);
+  const paginationRef = useRef<HTMLDivElement>(null);
 
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
@@ -33,6 +36,22 @@ export default function HomePage() {
       window.clearTimeout(timer);
     };
   }, [loading]);
+
+  useEffect(() => {
+    const pagination = paginationRef.current;
+    if (!pagination || typeof IntersectionObserver === "undefined") {
+      setPaginationVisible(false);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setPaginationVisible(entry.isIntersecting),
+      { rootMargin: "0px 0px 96px 0px" },
+    );
+    observer.observe(pagination);
+
+    return () => observer.disconnect();
+  }, [totalCount, error]);
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
   function handleSearch(value: string) {
@@ -70,7 +89,10 @@ export default function HomePage() {
     <main>
       <Hero />
 
-      <section aria-label="Artworks">
+      <section
+        className={`mx-3 lg:mx-8${showFilters ? " lg:grid lg:grid-cols-[minmax(230px,285px)_minmax(0,1fr)] lg:gap-x-6" : ""}`}
+        aria-label="Artworks"
+      >
         <CatalogueControls
           onSearch={handleSearch}
           artist={artist}
@@ -79,30 +101,34 @@ export default function HomePage() {
           onSortChange={handleSortChange}
           totalCount={totalCount}
           onReset={handleReset}
+          showFilters={showFilters}
+          onToggleFilters={() => setShowFilters((current) => !current)}
+          paginationVisible={paginationVisible}
         />
-        {error && <p role="alert">Error: {error}</p>}
+        <div className="min-h-6 text-sm text-gray-600 lg:col-start-2 lg:row-start-2">
+          {error && <p role="alert">Error: {error}</p>}
+          <p role="status">{loading && showLoading ? "Loading artworks..." : ""}</p>
+        </div>
 
-        <p role="status" className="mx-8 min-h-6 text-sm text-gray-600">
-          {loading && showLoading ? "Loading artworks..." : ""}
-        </p>
-
-        <div aria-busy={loading}>
+        <div className="min-w-0 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0" aria-busy={loading}>
           {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
 
           {!loading && !error && artworks.length === 0 && (
-            <p className="mx-8 my-8 text-gray-600">
+            <p className="my-8 text-gray-600">
               No artworks match your search and filters. Try changing your
               selections or use Clear all.
             </p>
           )}
         </div>
 
-        {!error && (
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-          />
+        {!error && totalPages > 1 && (
+          <div ref={paginationRef} className="lg:col-start-2 lg:row-start-4">
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </div>
         )}
       </section>
     </main>

@@ -66,10 +66,6 @@ export default function CatalogueControls({
     };
   }, [artistSearchInput, showFilters]);
 
-  useEffect(() => {
-    if (paginationVisible) setMobileSearchOpen(false);
-  }, [paginationVisible]);
-
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(searchInput);
@@ -81,6 +77,10 @@ export default function CatalogueControls({
     setArtistSearchInput("");
     setArtistSearch("");
     onReset();
+  }
+
+  if (paginationVisible && mobileSearchOpen) {
+    setMobileSearchOpen(false);
   }
 
   // AI was primary used here to get the styling we wanted for the filter options.

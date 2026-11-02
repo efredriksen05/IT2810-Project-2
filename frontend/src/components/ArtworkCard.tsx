@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { Artwork } from "../types/Artwork";
 import "./ArtworkCard.css";
 
@@ -27,10 +27,11 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
 
 export default function ArtworkCard({ artwork }: ArtworkCardProps) {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
+  const location = useLocation();
 
   return (
     <article className="artwork-card">
-      <Link to={`/artworks/${artwork.id}`}>
+      <Link to={`/artworks/${artwork.id}`} state={{ from: location.pathname }}>
         {artwork.image_url ? (
           <ArtworkImage
             key={artwork.image_url}

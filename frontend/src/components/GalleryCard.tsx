@@ -1,16 +1,23 @@
+import { Link } from "react-router-dom";
+
 type GalleryCardProps = {
+  id: string;
   title: string;
   artworkCount: number;
   imageUrls: string[];
 };
 
 export default function GalleryCard({
+  id,
   title,
   artworkCount,
   imageUrls,
 }: GalleryCardProps) {
   return (
-    <div className="w-64">
+    <Link
+      to={`/galleries/${id}`}
+      className="block w-64 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700"
+    >
       {imageUrls.length === 0 ? (
         <div className="flex h-40 w-full items-center justify-center rounded-xl bg-gray-200">
           <span className="text-gray-500">No image yet</span>
@@ -59,6 +66,6 @@ export default function GalleryCard({
       <p className="text-sm text-gray-700">
         {artworkCount} {artworkCount === 1 ? "artwork" : "artworks"}
       </p>
-    </div>
+    </Link>
   );
 }

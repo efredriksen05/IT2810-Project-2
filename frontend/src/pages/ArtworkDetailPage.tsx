@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { useArtwork } from "../hooks/useArtwork";
 import { useState } from "react";
 import AddToGalleryModal from "../components/AddToGalleryModal";
@@ -10,6 +10,12 @@ export default function ArtworkDetailPage() {
 
   const { artwork, loading, error } = useArtwork(artworkId);
   const [showGalleryModal, setShowGalleryModal] = useState(false);
+
+  const location = useLocation();
+  const from = location.state?.from;
+
+  const backTo =
+    typeof from === "string" && from.startsWith("/galleries/") ? from : "/";
 
   if (loading) {
     return (
@@ -37,7 +43,7 @@ export default function ArtworkDetailPage() {
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
       <Link
-        to="/"
+        to={backTo}
         className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
       >
         ← Back

@@ -12,6 +12,7 @@ export function createResolvers(db: Db) {
       hello: () => "Hello from Artex backend!",
       ...createArtworkResolvers(db),
       myGalleries: galleryResolvers.myGalleries,
+      gallery: galleryResolvers.gallery,
       me: userResolvers.me,
     },
 

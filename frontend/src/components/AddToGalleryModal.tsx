@@ -94,7 +94,7 @@ export default function AddToGalleryModal({
     try {
       setMessage("");
 
-      const response = await fetch("/graphql", {
+      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

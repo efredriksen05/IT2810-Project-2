@@ -67,7 +67,7 @@ export default function GalleryPage() {
       )}
 
       {loading ? (
-        <p role="status" className="mt-6">
+        <p role="status" aria-label="Gallery loading" className="mt-6">
           Loading gallery...
         </p>
       ) : error ? (

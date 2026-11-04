@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import GalleryPage from "../pages/GalleryPage";
 import { useGallery } from "../hooks/useGallery";
@@ -479,5 +479,61 @@ describe("GalleryPage", () => {
     expect(
       screen.queryByRole("button", { name: "Next" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("clears the success message after six seconds", async () => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout"],
+    });
+
+    try {
+      mockedUseGallery.mockReturnValue({
+        gallery: {
+          id: "test-gallery",
+          title: "My gallery",
+          totalCount: 1,
+          artworks: [{ id: 1, title: "Test artwork" }],
+        },
+        loading: false,
+        error: "",
+      });
+
+      mockRemoveArtwork.mockResolvedValue({
+        id: "test-gallery",
+        userId: "owner",
+        title: "My gallery",
+        artworkIds: [],
+      });
+
+      renderGalleryPage();
+
+      fireEvent.click(screen.getByRole("button", { name: "Edit gallery" }));
+
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: "Remove Test artwork from this gallery",
+          }),
+        );
+      });
+
+      const message = '"Test artwork" was removed from this gallery.';
+
+      expect(screen.getByText(message)).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(5999);
+      });
+
+      expect(screen.getByText(message)).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+
+      expect(screen.queryByText(message)).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

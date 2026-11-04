@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { useGallery } from "../hooks/useGallery";
 import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
 import type { Artwork } from "../types/Artwork";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Trash2 } from "lucide-react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Pagination from "../components/Pagination";
@@ -30,6 +30,16 @@ export default function GalleryPage() {
   } = useRemoveArtworkFromGallery();
   const totalPages = Math.ceil((gallery?.totalCount ?? 0) / pageSize);
 
+  useEffect(() => {
+    if (!successMessage) return;
+
+    const timer = window.setTimeout(() => {
+      setSuccessMessage("");
+    }, 6000);
+
+    return () => window.clearTimeout(timer);
+  }, [successMessage]);
+
   async function handleRemove(artwork: Artwork) {
     setSuccessMessage("");
 
@@ -56,9 +66,18 @@ export default function GalleryPage() {
         ← Back to profile
       </Link>
 
-      <p role="status" className="my-4 text-sm text-gray-700">
-        {successMessage}
-      </p>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
+      >
+        {successMessage && (
+          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg">
+            {successMessage}
+          </p>
+        )}
+      </div>
 
       {removeError && (
         <p role="alert" className="my-4 text-sm text-red-700">

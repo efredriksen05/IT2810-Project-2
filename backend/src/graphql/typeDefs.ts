@@ -39,6 +39,13 @@ export const typeDefs = `#graphql
     artworkIds: [Int!]!
   }
 
+  type GalleryPage {
+    id: ID!
+    title: String!
+    artworks: [Artwork!]!
+    totalCount: Int!
+  }
+
   enum ArtworkSort {
     TITLE_ASC
     TITLE_DESC
@@ -68,6 +75,12 @@ export const typeDefs = `#graphql
     ): [String!]!
 
     myGalleries: [Gallery!]!
+    
+    gallery(
+      id: ID!
+      limit: Int!
+      offset: Int!
+    ): GalleryPage
   }
 
   type Mutation {

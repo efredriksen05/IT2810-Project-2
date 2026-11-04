@@ -367,6 +367,7 @@ export default function ProfilePage() {
             {galleries.map((gallery) => (
               <GalleryCard
                 key={gallery.id}
+                id={gallery.id}
                 title={gallery.title}
                 artworkCount={gallery.artworkIds.length}
                 imageUrls={galleryCoverImages[gallery.id] ?? []}

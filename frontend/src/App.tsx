@@ -5,6 +5,7 @@ import Login from "./pages/LoginPage";
 import CreateAccount from "./pages/CreateAccountPage";
 import ProfilePage from "./pages/ProfilePage";
 import ArtworkDetailPage from "./pages/ArtworkDetailPage";
+import GalleryPage from "./pages/GalleryPage";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -25,6 +26,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/galleries/:id"
+            element={
+              <ProtectedRoute>
+                <GalleryPage />
               </ProtectedRoute>
             }
           />

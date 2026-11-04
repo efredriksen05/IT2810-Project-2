@@ -8,6 +8,54 @@ type Context = {
 
 export function createGalleryResolvers(db: Db) {
   return {
+    gallery: async (
+      _parent: unknown,
+      { id, limit, offset }: { id: string; limit: number; offset: number },
+      context: Context,
+    ) => {
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      if (limit < 1 || limit > 100 || offset < 0) {
+        throw new GraphQLError("Invalid pagination parameters");
+      }
+
+      if (!ObjectId.isValid(id)) {
+        return null;
+      }
+
+      const gallery = await db.collection("galleries").findOne({
+        _id: new ObjectId(id),
+        userId: new ObjectId(context.userId),
+      });
+
+      if (!gallery) {
+        return null;
+      }
+
+      const collection = db.collection("met_artworks");
+      const filter = {
+        id: { $in: gallery.artworkIds ?? [] },
+      };
+
+      const [artworks, totalCount] = await Promise.all([
+        collection
+          .find(filter)
+          .sort({ id: 1 })
+          .skip(offset)
+          .limit(limit)
+          .toArray(),
+        collection.countDocuments(filter),
+      ]);
+
+      return {
+        id: gallery._id.toString(),
+        title: gallery.title,
+        artworks,
+        totalCount,
+      };
+    },
     myGalleries: async (_parent: unknown, _args: unknown, context: Context) => {
       if (!context.userId || !ObjectId.isValid(context.userId)) {
         throw new GraphQLError("You must be logged in");

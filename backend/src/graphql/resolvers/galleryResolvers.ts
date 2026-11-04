@@ -108,6 +108,52 @@ export function createGalleryResolvers(db: Db) {
       };
     },
 
+    removeArtworkFromGallery: async (
+      _parent: unknown,
+      args: { galleryId: string; artworkId: number },
+      context: Context,
+    ) => {
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      if (!ObjectId.isValid(args.galleryId)) {
+        throw new GraphQLError("Invalid gallery");
+      }
+
+      const collection = db.collection<{
+        userId: ObjectId;
+        title: string;
+        artworkIds: number[];
+      }>("galleries");
+
+      const gallery = await collection.findOneAndUpdate(
+        {
+          _id: new ObjectId(args.galleryId),
+          userId: new ObjectId(context.userId),
+        },
+        {
+          $pull: {
+            artworkIds: args.artworkId,
+          },
+        },
+        {
+          returnDocument: "after",
+        },
+      );
+
+      if (!gallery) {
+        throw new GraphQLError("Gallery not found");
+      }
+
+      return {
+        id: gallery._id.toString(),
+        userId: gallery.userId.toString(),
+        title: gallery.title,
+        artworkIds: gallery.artworkIds,
+      };
+    },
+
     addArtworkToGallery: async (
       _parent: unknown,
       args: { galleryId: string; artworkId: number },

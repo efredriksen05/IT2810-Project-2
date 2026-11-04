@@ -9,7 +9,12 @@ type GalleryResponse = {
   errors?: { message: string }[];
 };
 
-export function useGallery(id: string, page: number, pageSize = 12) {
+export function useGallery(
+  id: string,
+  page: number,
+  pageSize = 12,
+  refreshKey = 0,
+) {
   const token = useAuthStore((state) => state.token);
 
   const [gallery, setGallery] = useState<GalleryPage | null>(null);
@@ -91,7 +96,7 @@ export function useGallery(id: string, page: number, pageSize = 12) {
     void fetchGallery();
 
     return () => controller.abort();
-  }, [id, page, pageSize, token]);
+  }, [id, page, pageSize, token, refreshKey]);
 
   return { gallery, loading, error };
 }

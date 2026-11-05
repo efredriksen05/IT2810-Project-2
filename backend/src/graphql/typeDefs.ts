@@ -20,6 +20,19 @@ export const typeDefs = `#graphql
     totalCount: Int!
   }
 
+  type ArtworkFilterOption {
+    value: String!
+    count: Int!
+  }
+
+  type ArtworkFilterOptions {
+    artists: [ArtworkFilterOption!]!
+    countries: [ArtworkFilterOption!]!
+    cultures: [ArtworkFilterOption!]!
+    artPeriods: [ArtworkFilterOption!]!
+    periods: [ArtworkFilterOption!]!
+  }
+
   type User {
     id: ID!
     username: String!
@@ -94,6 +107,18 @@ export const typeDefs = `#graphql
     countries: [String!]!
     cultures: [String!]!
     artPeriods: [String!]!
+
+    artworkFilterOptions(
+      search: String
+      artistSearch: String
+      artists: [String!]
+      countries: [String!]
+      cultures: [String!]
+      artPeriods: [String!]
+      period: ArtworkPeriod
+      dateFrom: Int
+      dateTo: Int
+    ): ArtworkFilterOptions!
 
     myGalleries: [Gallery!]!
     

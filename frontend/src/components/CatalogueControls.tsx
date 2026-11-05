@@ -1,8 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useArtists } from "../hooks/useArtists";
-import { useCountries } from "../hooks/useCountries";
-import { useArtworkOptions } from "../hooks/useArtworkOptions";
+import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
 import Select from "react-select";
 import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
@@ -57,6 +55,17 @@ const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
   { value: "CENTURY_19", label: "1800s" },
   { value: "CENTURY_20_PLUS", label: "1900 and later" },
 ];
+
+function toFacetOptions(options: ArtworkFacetOption[]) {
+  return options.map(({ value, count }) => ({ value, label: `${value} (${count})` }));
+}
+
+function selectedFacetOptions(values: string[], options: ArtworkFacetOption[]) {
+  return values.map((value) => {
+    const option = options.find((candidate) => candidate.value === value);
+    return { value, label: option ? `${value} (${option.count})` : value };
+  });
+}
 
 export default function CatalogueControls({
   search,
@@ -115,26 +124,25 @@ export default function CatalogueControls({
     });
   }
 
-  const {
-    artists: artistOptions,
-    loading: artistsLoading,
-    error: artistsError,
-  } = useArtists(artistSearch, showFilters);
-  const {
-    countries,
-    loading: countriesLoading,
-    error: countriesError,
-  } = useCountries(showFilters);
-  const {
-    options: cultures,
-    loading: culturesLoading,
-    error: culturesError,
-  } = useArtworkOptions("cultures", showFilters && openSections.has("culture"));
-  const {
-    options: artPeriods,
-    loading: artPeriodsLoading,
-    error: artPeriodsError,
-  } = useArtworkOptions("artPeriods", showFilters && openSections.has("artPeriod"));
+  const { options: facets, loading: facetsLoading, error: facetsError } = useArtworkFacets({
+    search,
+    artistSearch,
+    artists: selectedArtists,
+    countries: selectedCountries,
+    cultures: selectedCultures,
+    artPeriods: selectedArtPeriods,
+    period,
+    dateFrom,
+    dateTo,
+  }, showFilters);
+
+  const availablePeriodValues = new Set(facets.periods.map(({ value }) => value));
+  const availablePeriodOptions = periodOptions
+    .filter((option) => !option.value || availablePeriodValues.has(option.value) || option.value === period)
+    .map((option) => {
+      const facet = facets.periods.find(({ value }) => value === option.value);
+      return facet ? { ...option, label: `${option.label} (${facet.count})` } : option;
+    });
 
   useEffect(() => {
     if (!showFilters) return;
@@ -321,15 +329,16 @@ export default function CatalogueControls({
                   inputId="culture-filter"
                   instanceId="culture-filter"
                   className="w-full text-sm"
-                  options={cultures.map((name) => ({ value: name, label: name }))}
-                  value={selectedCultures.map((name) => ({ value: name, label: name }))}
+                  options={toFacetOptions(facets.cultures)}
+                  value={selectedFacetOptions(selectedCultures, facets.cultures)}
                   onChange={(options) => onCultureChange(options.map((option) => option.value))}
                   isMulti
                   isClearable
-                  isLoading={culturesLoading}
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
                   placeholder="Search or select a culture..."
-                  loadingMessage={() => "Loading cultures..."}
-                  noOptionsMessage={() => culturesLoading ? "Loading cultures..." : "No cultures found"}
+                  loadingMessage={() => "Updating available cultures..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available cultures..." : "No cultures with matching artworks"}
                   styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
                   theme={(theme) => ({
                     ...theme,
@@ -337,9 +346,9 @@ export default function CatalogueControls({
                     colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
                   })}
                 />
-                {culturesError && (
+                {facetsError && (
                   <p role="alert" className="mt-2 text-sm text-red-700">
-                    Could not load cultures: {culturesError}
+                    Could not load filter options: {facetsError}
                   </p>
                 )}
               </div>
@@ -362,15 +371,16 @@ export default function CatalogueControls({
                   inputId="art-period-filter"
                   instanceId="art-period-filter"
                   className="w-full text-sm"
-                  options={artPeriods.map((name) => ({ value: name, label: name }))}
-                  value={selectedArtPeriods.map((name) => ({ value: name, label: name }))}
+                  options={toFacetOptions(facets.artPeriods)}
+                  value={selectedFacetOptions(selectedArtPeriods, facets.artPeriods)}
                   onChange={(options) => onArtPeriodChange(options.map((option) => option.value))}
                   isMulti
                   isClearable
-                  isLoading={artPeriodsLoading}
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
                   placeholder="Search or select an art period..."
-                  loadingMessage={() => "Loading art periods..."}
-                  noOptionsMessage={() => artPeriodsLoading ? "Loading art periods..." : "No art periods found"}
+                  loadingMessage={() => "Updating available art periods..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available art periods..." : "No art periods with matching artworks"}
                   styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
                   theme={(theme) => ({
                     ...theme,
@@ -378,9 +388,9 @@ export default function CatalogueControls({
                     colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
                   })}
                 />
-                {artPeriodsError && (
+                {facetsError && (
                   <p role="alert" className="mt-2 text-sm text-red-700">
-                    Could not load art periods: {artPeriodsError}
+                    Could not load filter options: {facetsError}
                   </p>
                 )}
               </div>
@@ -403,15 +413,16 @@ export default function CatalogueControls({
                   inputId="country-filter"
                   instanceId="country-filter"
                   className="w-full text-sm"
-                  options={countries.map((name) => ({ value: name, label: name }))}
-                  value={selectedCountries.map((name) => ({ value: name, label: name }))}
+                  options={toFacetOptions(facets.countries)}
+                  value={selectedFacetOptions(selectedCountries, facets.countries)}
                   onChange={(options) => onCountryChange(options.map((option) => option.value))}
                   isMulti
                   isClearable
-                  isLoading={countriesLoading}
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
                   placeholder="Search or select a country..."
-                  loadingMessage={() => "Loading countries..."}
-                  noOptionsMessage={() => countriesLoading ? "Loading countries..." : "No countries found"}
+                  loadingMessage={() => "Updating available countries..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available countries..." : "No countries with matching artworks"}
                   styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
                   theme={(theme) => ({
                     ...theme,
@@ -419,9 +430,9 @@ export default function CatalogueControls({
                     colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
                   })}
                 />
-                {countriesError && (
+                {facetsError && (
                   <p role="alert" className="mt-2 text-sm text-red-700">
-                    Could not load countries: {countriesError}
+                    Could not load filter options: {facetsError}
                   </p>
                 )}
               </div>
@@ -444,10 +455,12 @@ export default function CatalogueControls({
                   inputId="artwork-period"
                   instanceId="artwork-period"
                   className="w-full text-sm"
-                  options={periodOptions}
-                  value={periodOptions.find((option) => option.value === (period ?? ""))}
+                  options={availablePeriodOptions}
+                  value={availablePeriodOptions.find((option) => option.value === (period ?? ""))
+                    ?? periodOptions.find((option) => option.value === (period ?? ""))}
                   onChange={(option) => onPeriodChange(option?.value || undefined)}
                   isSearchable={false}
+                  isDisabled={facetsLoading}
                   styles={{
                     menu: (base) => ({ ...base, zIndex: 10 }),
                   }}
@@ -596,23 +609,24 @@ export default function CatalogueControls({
                       primary75: "#d8d0ca",
                     },
                   })}
-                  options={artistOptions.map((name) => ({ value: name, label: name }))}
-                  value={selectedArtists.map((name) => ({ value: name, label: name }))}
+                  options={toFacetOptions(facets.artists)}
+                  value={selectedFacetOptions(selectedArtists, facets.artists)}
                   onChange={(options) => onArtistChange(options.map((option) => option.value))}
                   inputValue={artistSearchInput}
                   onInputChange={(value) => setArtistSearchInput(value)}
                   isMulti
                   isClearable
-                  isLoading={artistsLoading}
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
                   filterOption={null}
                   placeholder="Search or select an artist..."
-                  loadingMessage={() => "Loading artists..."}
-                  noOptionsMessage={() => artistsLoading ? "Loading artists..." : "No matching artists"}
+                  loadingMessage={() => "Updating available artists..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available artists..." : "No artists with matching artworks"}
                 />
 
-                {artistsError && (
+                {facetsError && (
                   <p role="alert" className="mt-2 text-sm text-red-700">
-                    Could not load artists: {artistsError}
+                    Could not load filter options: {facetsError}
                   </p>
                 )}
               </div>

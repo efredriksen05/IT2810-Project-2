@@ -2,6 +2,7 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useArtists } from "../hooks/useArtists";
 import { useCountries } from "../hooks/useCountries";
+import { useArtworkOptions } from "../hooks/useArtworkOptions";
 import Select from "react-select";
 import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
@@ -14,6 +15,10 @@ type CatalogueControlsProps = {
   onArtistChange: (value: string) => void;
   country: string;
   onCountryChange: (value: string) => void;
+  culture: string;
+  onCultureChange: (value: string) => void;
+  artPeriod: string;
+  onArtPeriodChange: (value: string) => void;
   sort: ArtworkSort | undefined;
   onSortChange: (value: ArtworkSort | undefined) => void;
   period: ArtworkPeriod | undefined;
@@ -30,7 +35,7 @@ type CatalogueControlsProps = {
   paginationVisible: boolean;
 };
 
-type FilterSection = "sort" | "artists" | "period" | "country";
+type FilterSection = "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
 
 const sortOptions: {
   value: ArtworkSort | "";
@@ -60,6 +65,10 @@ export default function CatalogueControls({
   onArtistChange,
   country,
   onCountryChange,
+  culture,
+  onCultureChange,
+  artPeriod,
+  onArtPeriodChange,
   sort,
   onSortChange,
   period,
@@ -116,6 +125,16 @@ export default function CatalogueControls({
     loading: countriesLoading,
     error: countriesError,
   } = useCountries(showFilters);
+  const {
+    options: cultures,
+    loading: culturesLoading,
+    error: culturesError,
+  } = useArtworkOptions("cultures", showFilters && openSections.has("culture"));
+  const {
+    options: artPeriods,
+    loading: artPeriodsLoading,
+    error: artPeriodsError,
+  } = useArtworkOptions("artPeriods", showFilters && openSections.has("artPeriod"));
 
   useEffect(() => {
     if (!showFilters) return;
@@ -282,6 +301,86 @@ export default function CatalogueControls({
                   })}
                 />
 
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSections.has("culture")}
+              onClick={() => toggleSection("culture")}
+            >
+              <span>Culture</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("culture") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSections.has("culture") && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="culture-filter" className="text-xs text-[#80766f]">Culture</label>
+                <Select
+                  inputId="culture-filter"
+                  instanceId="culture-filter"
+                  className="w-full text-sm"
+                  options={cultures.map((name) => ({ value: name, label: name }))}
+                  value={culture ? { value: culture, label: culture } : null}
+                  onChange={(option) => onCultureChange(option?.value ?? "")}
+                  isClearable
+                  isLoading={culturesLoading}
+                  placeholder="Search or select a culture..."
+                  loadingMessage={() => "Loading cultures..."}
+                  noOptionsMessage={() => culturesLoading ? "Loading cultures..." : "No cultures found"}
+                  styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                {culturesError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not load cultures: {culturesError}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSections.has("artPeriod")}
+              onClick={() => toggleSection("artPeriod")}
+            >
+              <span>Art periods</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artPeriod") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSections.has("artPeriod") && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="art-period-filter" className="text-xs text-[#80766f]">Art period</label>
+                <Select
+                  inputId="art-period-filter"
+                  instanceId="art-period-filter"
+                  className="w-full text-sm"
+                  options={artPeriods.map((name) => ({ value: name, label: name }))}
+                  value={artPeriod ? { value: artPeriod, label: artPeriod } : null}
+                  onChange={(option) => onArtPeriodChange(option?.value ?? "")}
+                  isClearable
+                  isLoading={artPeriodsLoading}
+                  placeholder="Search or select an art period..."
+                  loadingMessage={() => "Loading art periods..."}
+                  noOptionsMessage={() => artPeriodsLoading ? "Loading art periods..." : "No art periods found"}
+                  styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                {artPeriodsError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not load art periods: {artPeriodsError}
+                  </p>
+                )}
               </div>
             )}
           </section>

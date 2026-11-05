@@ -20,6 +20,8 @@ export default function HomePage() {
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [artist, setArtist] = useState(() => searchParams.get("artist") ?? "");
   const [country, setCountry] = useState(() => searchParams.get("country") ?? "");
+  const [culture, setCulture] = useState(() => searchParams.get("culture") ?? "");
+  const [artPeriod, setArtPeriod] = useState(() => searchParams.get("artPeriod") ?? "");
   const [sort, setSort] = useState<ArtworkSort | undefined>(() => {
     const value = searchParams.get("sort");
     return ["TITLE_ASC", "TITLE_DESC", "ARTIST_ASC", "ARTIST_DESC", "YEAR_ASC", "YEAR_DESC"].includes(value ?? "")
@@ -60,6 +62,8 @@ export default function HomePage() {
     search,
     artist,
     country,
+    culture,
+    artPeriod,
     sort,
     period,
     dateFrom,
@@ -150,6 +154,20 @@ export default function HomePage() {
     updateQuery({ country: value, page: undefined });
   }
 
+  function handleCultureChange(value: string) {
+    setShowLoading(false);
+    setCulture(value);
+    setPage(1);
+    updateQuery({ culture: value, page: undefined });
+  }
+
+  function handleArtPeriodChange(value: string) {
+    setShowLoading(false);
+    setArtPeriod(value);
+    setPage(1);
+    updateQuery({ artPeriod: value, page: undefined });
+  }
+
   function handleSortChange(value: ArtworkSort | undefined) {
     setShowLoading(false);
     setSort(value);
@@ -186,6 +204,8 @@ export default function HomePage() {
     setSearch("");
     setArtist("");
     setCountry("");
+    setCulture("");
+    setArtPeriod("");
     setSort(undefined);
     setPeriod(undefined);
     setDateFrom(undefined);
@@ -215,6 +235,10 @@ export default function HomePage() {
           onArtistChange={handleArtistChange}
           country={country}
           onCountryChange={handleCountryChange}
+          culture={culture}
+          onCultureChange={handleCultureChange}
+          artPeriod={artPeriod}
+          onArtPeriodChange={handleArtPeriodChange}
           sort={sort}
           onSortChange={handleSortChange}
           period={period}

@@ -9,6 +9,8 @@ export function useArtworks(
   search = "",
   artist = "",
   country = "",
+  culture = "",
+  artPeriod = "",
   sort?: ArtworkSort,
   period?: ArtworkPeriod,
   dateFrom?: number,
@@ -41,6 +43,8 @@ export function useArtworks(
                 $search: String
                 $artist: String
                 $country: String
+                $culture: String
+                $artPeriod: String
                 $sort: ArtworkSort
                 $period: ArtworkPeriod
                 $dateFrom: Int
@@ -52,6 +56,8 @@ export function useArtworks(
                   search: $search
                   artist: $artist
                   country: $country
+                  culture: $culture
+                  artPeriod: $artPeriod
                   sort: $sort
                   period: $period
                   dateFrom: $dateFrom
@@ -73,6 +79,8 @@ export function useArtworks(
               search,
               artist,
               country,
+              culture,
+              artPeriod,
               sort,
               period,
               dateFrom,
@@ -107,7 +115,7 @@ export function useArtworks(
     fetchArtworks();
 
     return () => controller.abort();
-  }, [page, pageSize, search, artist, country, sort, period, dateFrom, dateTo]);
+  }, [page, pageSize, search, artist, country, culture, artPeriod, sort, period, dateFrom, dateTo]);
 
   return { artworks, totalCount, loading, error };
 }

@@ -16,8 +16,24 @@ type ArtworkPeriod =
   | "CENTURY_20_PLUS"
   | null;
 
+async function distinctArtworkValues(db: Db, field: "culture" | "period") {
+  const values = await db.collection("met_artworks").aggregate<{ name: string }>([
+    { $match: { [field]: { $type: "string" } } },
+    { $project: { name: { $trim: { input: `$${field}` } } } },
+    { $match: { name: { $regex: "\\S" } } },
+    { $group: { _id: "$name" } },
+    { $sort: { _id: 1 } },
+    { $project: { _id: 0, name: "$_id" } },
+  ]).toArray();
+
+  return values.map(({ name }) => name);
+}
+
 export function createArtworkResolvers(db: Db) {
   return {
+    cultures: () => distinctArtworkValues(db, "culture"),
+    artPeriods: () => distinctArtworkValues(db, "period"),
+
     countries: async () => {
       const countries = await db.collection("met_artworks").aggregate<{ name: string }>([
         { $match: { country: { $type: "string" } } },
@@ -109,6 +125,8 @@ export function createArtworkResolvers(db: Db) {
         search,
         artist,
         country,
+        culture,
+        artPeriod,
         sort,
         period,
         dateFrom,
@@ -119,6 +137,8 @@ export function createArtworkResolvers(db: Db) {
         search?: string | null;
         artist?: string | null;
         country?: string | null;
+        culture?: string | null;
+        artPeriod?: string | null;
         sort?: ArtworkSort;
         period?: ArtworkPeriod;
         dateFrom?: number | null;
@@ -215,6 +235,26 @@ export function createArtworkResolvers(db: Db) {
                   $eq: [
                     { $trim: { input: { $ifNull: ["$country", ""] } } },
                     country,
+                  ],
+                },
+              }]
+            : []),
+          ...(culture
+            ? [{
+                $expr: {
+                  $eq: [
+                    { $trim: { input: { $ifNull: ["$culture", ""] } } },
+                    culture,
+                  ],
+                },
+              }]
+            : []),
+          ...(artPeriod
+            ? [{
+                $expr: {
+                  $eq: [
+                    { $trim: { input: { $ifNull: ["$period", ""] } } },
+                    artPeriod,
                   ],
                 },
               }]

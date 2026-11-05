@@ -72,12 +72,21 @@ export default function CatalogueControls({
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
   const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
+  const [draftFrom, setDraftFrom] = useState(dateFrom ?? minYear);
+  const [draftTo, setDraftTo] = useState(dateTo ?? maxYear);
 
-  const rangeStart = dateFrom ?? minYear;
-  const rangeEnd = dateTo ?? maxYear;
+  useEffect(() => {
+    setDraftFrom(dateFrom ?? minYear);
+    setDraftTo(dateTo ?? maxYear);
+  }, [dateFrom, dateTo, minYear, maxYear, period]);
+
+  const rangeStart = draftFrom;
+  const rangeEnd = draftTo;
   const rangeSpan = maxYear - minYear;
   const rangeStartPercent = ((rangeStart - minYear) / rangeSpan) * 100;
   const rangeEndPercent = ((rangeEnd - minYear) / rangeSpan) * 100;
+  const hasUnappliedDateRange =
+    rangeStart !== (dateFrom ?? minYear) || rangeEnd !== (dateTo ?? maxYear);
 
   const {
     artists,
@@ -107,6 +116,8 @@ export default function CatalogueControls({
     setSearchInput("");
     setArtistSearchInput("");
     setArtistSearch("");
+    setDraftFrom(minYear);
+    setDraftTo(maxYear);
     onReset();
   }
 
@@ -291,13 +302,13 @@ export default function CatalogueControls({
                           inputMode="numeric"
                           aria-label="From year"
                           min={minYear}
-                          max={dateTo ?? maxYear}
-                          value={dateFrom ?? minYear}
+                          max={draftTo}
+                          value={draftFrom}
                           onChange={(event) => {
                             const value = event.currentTarget.valueAsNumber;
                             if (!Number.isFinite(value)) return;
-                            const from = Math.max(minYear, Math.min(value, dateTo ?? maxYear));
-                            onDateRangeChange(from <= minYear ? undefined : from, dateTo);
+                            const from = Math.max(minYear, Math.min(value, draftTo));
+                            setDraftFrom(from);
                           }}
                           className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f]"
                         />
@@ -310,14 +321,14 @@ export default function CatalogueControls({
                           type="number"
                           inputMode="numeric"
                           aria-label="To year"
-                          min={dateFrom ?? minYear}
+                          min={draftFrom}
                           max={maxYear}
-                          value={dateTo ?? maxYear}
+                          value={draftTo}
                           onChange={(event) => {
                             const value = event.currentTarget.valueAsNumber;
                             if (!Number.isFinite(value)) return;
-                            const to = Math.min(maxYear, Math.max(value, dateFrom ?? minYear));
-                            onDateRangeChange(dateFrom, to >= maxYear ? undefined : to);
+                            const to = Math.min(maxYear, Math.max(value, draftFrom));
+                            setDraftTo(to);
                           }}
                           className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f]"
                         />
@@ -342,7 +353,7 @@ export default function CatalogueControls({
                       onPointerDown={() => setActiveRangeThumb("from")}
                       onChange={(event) => {
                         const from = Math.min(Number(event.currentTarget.value), rangeEnd);
-                        onDateRangeChange(from <= minYear ? undefined : from, dateTo);
+                        setDraftFrom(from);
                       }}
                       className={`year-range__input ${activeRangeThumb === "from" ? "year-range__input--active" : ""}`}
                     />
@@ -357,15 +368,32 @@ export default function CatalogueControls({
                       onPointerDown={() => setActiveRangeThumb("to")}
                       onChange={(event) => {
                         const to = Math.max(Number(event.currentTarget.value), rangeStart);
-                        onDateRangeChange(dateFrom, to >= maxYear ? undefined : to);
+                        setDraftTo(to);
                       }}
                       className={`year-range__input ${activeRangeThumb === "to" ? "year-range__input--active" : ""}`}
                     />
                   </div>
-                  {(dateFrom !== undefined || dateTo !== undefined) && (
+                  <p className="mb-0 mt-2 text-[0.7rem] leading-relaxed text-[#80766f]">Artworks with date ranges are included when they overlap your selection.</p>
+                  {hasUnappliedDateRange && (
                     <button
                       type="button"
-                      onClick={() => onDateRangeChange(undefined, undefined)}
+                      onClick={() => onDateRangeChange(
+                        rangeStart <= minYear ? undefined : rangeStart,
+                        rangeEnd >= maxYear ? undefined : rangeEnd,
+                      )}
+                      className="mt-3 w-full cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-2.5 text-sm text-white hover:bg-[#6f655f]"
+                    >
+                      Apply date range
+                    </button>
+                  )}
+                  {(dateFrom !== undefined || dateTo !== undefined || hasUnappliedDateRange) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftFrom(minYear);
+                        setDraftTo(maxYear);
+                        onDateRangeChange(undefined, undefined);
+                      }}
                       className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624]"
                     >
                       Clear date range

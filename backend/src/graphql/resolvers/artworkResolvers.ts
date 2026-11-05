@@ -9,6 +9,13 @@ type ArtworkSort =
   | "YEAR_DESC"
   | null;
 
+type ArtworkPeriod =
+  | "BEFORE_1500"
+  | "YEARS_1500_1799"
+  | "CENTURY_19"
+  | "CENTURY_20_PLUS"
+  | null;
+
 export function createArtworkResolvers(db: Db) {
   return {
     artists: async (
@@ -89,12 +96,18 @@ export function createArtworkResolvers(db: Db) {
         search,
         artist,
         sort,
+        period,
+        dateFrom,
+        dateTo,
       }: {
         limit: number;
         offset: number;
         search?: string | null;
         artist?: string | null;
         sort?: ArtworkSort;
+        period?: ArtworkPeriod;
+        dateFrom?: number | null;
+        dateTo?: number | null;
       },
     ) => {
       if (limit < 1 || limit > 100 || offset < 0) {
@@ -128,9 +141,62 @@ export function createArtworkResolvers(db: Db) {
           }
         : {};
 
+      const periodFilter = (() => {
+        switch (period) {
+          case "BEFORE_1500":
+            return { date_start: { $lte: 1499 } };
+          case "YEARS_1500_1799":
+            return { $expr: { $and: [
+              { $isNumber: "$date_start" },
+              { $lte: ["$date_start", 1799] },
+              { $gte: [{ $cond: [{ $isNumber: "$date_end" }, "$date_end", "$date_start"] }, 1500] },
+            ] } };
+          case "CENTURY_19":
+            return { $expr: { $and: [
+              { $isNumber: "$date_start" },
+              { $lte: ["$date_start", 1899] },
+              { $gte: [{ $cond: [{ $isNumber: "$date_end" }, "$date_end", "$date_start"] }, 1800] },
+            ] } };
+          case "CENTURY_20_PLUS":
+            return { $expr: { $and: [
+              { $isNumber: "$date_start" },
+              { $gte: [{ $cond: [{ $isNumber: "$date_end" }, "$date_end", "$date_start"] }, 1900] },
+            ] } };
+          default:
+            return {};
+        }
+      })();
+
+      const dateRangeFilter = (() => {
+        const conditions = [
+          { $isNumber: "$date_start" },
+          ...(typeof dateTo === "number" ? [{ $lte: ["$date_start", dateTo] }] : []),
+          ...(typeof dateFrom === "number"
+            ? [{
+                $gte: [
+                  {
+                    $cond: [
+                      { $isNumber: "$date_end" },
+                      "$date_end",
+                      "$date_start",
+                    ],
+                  },
+                  dateFrom,
+                ],
+              }]
+            : []),
+        ];
+
+        return conditions.length > 1 ? { $expr: { $and: conditions } } : {};
+      })();
+
       const filter = {
-        ...searchFilter,
-        ...(artist ? { artist_display: artist } : {}),
+        $and: [
+          searchFilter,
+          ...(artist ? [{ artist_display: artist }] : []),
+          periodFilter,
+          dateRangeFilter,
+        ],
       };
 
       let sortOrder: Record<string, 1 | -1>;

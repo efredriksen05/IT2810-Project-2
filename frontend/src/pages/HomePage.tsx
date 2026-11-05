@@ -5,14 +5,20 @@ import Pagination from "../components/Pagination";
 import { useArtworks } from "../hooks/useArtworks";
 import CatalogueControls from "../components/CatalogueControls";
 import type { ArtworkSort } from "../types/ArtworkSort";
+import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 
 const PAGE_SIZE = 12;
+const MIN_ARTWORK_YEAR = -8000;
+const MAX_ARTWORK_YEAR = new Date().getFullYear();
 
 export default function HomePage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [artist, setArtist] = useState("");
   const [sort, setSort] = useState<ArtworkSort | undefined>(undefined);
+  const [period, setPeriod] = useState<ArtworkPeriod | undefined>(undefined);
+  const [dateFrom, setDateFrom] = useState<number | undefined>(undefined);
+  const [dateTo, setDateTo] = useState<number | undefined>(undefined);
   const [showLoading, setShowLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [paginationVisible, setPaginationVisible] = useState(false);
@@ -24,6 +30,9 @@ export default function HomePage() {
     search,
     artist,
     sort,
+    period,
+    dateFrom,
+    dateTo,
   );
   useEffect(() => {
     if (!loading) return;
@@ -72,6 +81,22 @@ export default function HomePage() {
     setPage(1);
   }
 
+  function handlePeriodChange(value: ArtworkPeriod | undefined) {
+    setShowLoading(false);
+    setPeriod(value);
+    setDateFrom(undefined);
+    setDateTo(undefined);
+    setPage(1);
+  }
+
+  function handleDateRangeChange(from: number | undefined, to: number | undefined) {
+    setShowLoading(false);
+    setDateFrom(from);
+    setDateTo(to);
+    setPeriod(undefined);
+    setPage(1);
+  }
+
   function handlePageChange(value: number) {
     setShowLoading(false);
     setPage(value);
@@ -82,6 +107,9 @@ export default function HomePage() {
     setSearch("");
     setArtist("");
     setSort(undefined);
+    setPeriod(undefined);
+    setDateFrom(undefined);
+    setDateTo(undefined);
     setPage(1);
   }
 
@@ -99,6 +127,13 @@ export default function HomePage() {
           onArtistChange={handleArtistChange}
           sort={sort}
           onSortChange={handleSortChange}
+          period={period}
+          onPeriodChange={handlePeriodChange}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDateRangeChange={handleDateRangeChange}
+          minYear={MIN_ARTWORK_YEAR}
+          maxYear={MAX_ARTWORK_YEAR}
           totalCount={totalCount}
           onReset={handleReset}
           showFilters={showFilters}

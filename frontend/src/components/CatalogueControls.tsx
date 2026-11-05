@@ -2,7 +2,9 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useArtists } from "../hooks/useArtists";
 import Select from "react-select";
+import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
+import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 
 type CatalogueControlsProps = {
   onSearch: (value: string) => void;
@@ -10,6 +12,13 @@ type CatalogueControlsProps = {
   onArtistChange: (value: string) => void;
   sort: ArtworkSort | undefined;
   onSortChange: (value: ArtworkSort | undefined) => void;
+  period: ArtworkPeriod | undefined;
+  onPeriodChange: (value: ArtworkPeriod | undefined) => void;
+  dateFrom: number | undefined;
+  dateTo: number | undefined;
+  onDateRangeChange: (from: number | undefined, to: number | undefined) => void;
+  minYear: number;
+  maxYear: number;
   totalCount: number;
   onReset: () => void;
   showFilters: boolean;
@@ -30,12 +39,27 @@ const sortOptions: {
     { value: "YEAR_DESC", label: "Year: newest first" },
   ];
 
+const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
+  { value: "", label: "Any time" },
+  { value: "BEFORE_1500", label: "Before 1500" },
+  { value: "YEARS_1500_1799", label: "1500–1799" },
+  { value: "CENTURY_19", label: "1800s" },
+  { value: "CENTURY_20_PLUS", label: "1900 and later" },
+];
+
 export default function CatalogueControls({
   onSearch,
   artist,
   onArtistChange,
   sort,
   onSortChange,
+  period,
+  onPeriodChange,
+  dateFrom,
+  dateTo,
+  onDateRangeChange,
+  minYear,
+  maxYear,
   totalCount,
   onReset,
   showFilters,
@@ -44,9 +68,16 @@ export default function CatalogueControls({
 }: CatalogueControlsProps) {
   const [searchInput, setSearchInput] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [openSection, setOpenSection] = useState<"sort" | "artists" | null>(null);
+  const [openSection, setOpenSection] = useState<"sort" | "artists" | "period" | null>(null);
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
+  const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
+
+  const rangeStart = dateFrom ?? minYear;
+  const rangeEnd = dateTo ?? maxYear;
+  const rangeSpan = maxYear - minYear;
+  const rangeStartPercent = ((rangeStart - minYear) / rangeSpan) * 100;
+  const rangeEndPercent = ((rangeEnd - minYear) / rangeSpan) * 100;
 
   const {
     artists,
@@ -215,6 +246,132 @@ export default function CatalogueControls({
                     colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
                   })}
                 />
+
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSection === "period"}
+              onClick={() => setOpenSection(openSection === "period" ? null : "period")}
+            >
+              <span>Time travel</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "period" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSection === "period" && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="artwork-period" className="text-xs text-[#80766f]">Made in</label>
+                <Select
+                  inputId="artwork-period"
+                  instanceId="artwork-period"
+                  className="w-full text-sm"
+                  options={periodOptions}
+                  value={periodOptions.find((option) => option.value === (period ?? ""))}
+                  onChange={(option) => onPeriodChange(option?.value || undefined)}
+                  isSearchable={false}
+                  styles={{
+                    menu: (base) => ({ ...base, zIndex: 10 }),
+                  }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                <div className="mt-3 border-t border-[#eeeae7] pt-3">
+                  <p className="mb-2 text-xs text-[#80766f]">Or choose an exact range</p>
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                    <label className="grid min-w-0 gap-1.5 text-xs text-[#514943]">
+                      <span className="flex items-center justify-between gap-2">
+                        <span>From</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          aria-label="From year"
+                          min={minYear}
+                          max={dateTo ?? maxYear}
+                          value={dateFrom ?? minYear}
+                          onChange={(event) => {
+                            const value = event.currentTarget.valueAsNumber;
+                            if (!Number.isFinite(value)) return;
+                            const from = Math.max(minYear, Math.min(value, dateTo ?? maxYear));
+                            onDateRangeChange(from <= minYear ? undefined : from, dateTo);
+                          }}
+                          className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f]"
+                        />
+                      </span>
+                    </label>
+                    <label className="grid min-w-0 gap-1.5 text-xs text-[#514943]">
+                      <span className="flex items-center justify-between gap-2">
+                        <span>To</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          aria-label="To year"
+                          min={dateFrom ?? minYear}
+                          max={maxYear}
+                          value={dateTo ?? maxYear}
+                          onChange={(event) => {
+                            const value = event.currentTarget.valueAsNumber;
+                            if (!Number.isFinite(value)) return;
+                            const to = Math.min(maxYear, Math.max(value, dateFrom ?? minYear));
+                            onDateRangeChange(dateFrom, to >= maxYear ? undefined : to);
+                          }}
+                          className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f]"
+                        />
+                      </span>
+                    </label>
+                  </div>
+                  <div className="year-range mt-4" aria-label="Select an artwork date range">
+                    <div className="year-range__track" aria-hidden="true">
+                      <span
+                        className="year-range__selected"
+                        style={{ left: `${rangeStartPercent}%`, width: `${rangeEndPercent - rangeStartPercent}%` }}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      aria-label="From year slider"
+                      min={minYear}
+                      max={maxYear}
+                      step={1}
+                      value={rangeStart}
+                      onFocus={() => setActiveRangeThumb("from")}
+                      onPointerDown={() => setActiveRangeThumb("from")}
+                      onChange={(event) => {
+                        const from = Math.min(Number(event.currentTarget.value), rangeEnd);
+                        onDateRangeChange(from <= minYear ? undefined : from, dateTo);
+                      }}
+                      className={`year-range__input ${activeRangeThumb === "from" ? "year-range__input--active" : ""}`}
+                    />
+                    <input
+                      type="range"
+                      aria-label="To year slider"
+                      min={minYear}
+                      max={maxYear}
+                      step={1}
+                      value={rangeEnd}
+                      onFocus={() => setActiveRangeThumb("to")}
+                      onPointerDown={() => setActiveRangeThumb("to")}
+                      onChange={(event) => {
+                        const to = Math.max(Number(event.currentTarget.value), rangeStart);
+                        onDateRangeChange(dateFrom, to >= maxYear ? undefined : to);
+                      }}
+                      className={`year-range__input ${activeRangeThumb === "to" ? "year-range__input--active" : ""}`}
+                    />
+                  </div>
+                  {(dateFrom !== undefined || dateTo !== undefined) && (
+                    <button
+                      type="button"
+                      onClick={() => onDateRangeChange(undefined, undefined)}
+                      className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624]"
+                    >
+                      Clear date range
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </section>

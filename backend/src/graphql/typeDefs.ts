@@ -55,6 +55,13 @@ export const typeDefs = `#graphql
     YEAR_DESC
   }
 
+  enum ArtworkPeriod {
+    BEFORE_1500
+    YEARS_1500_1799
+    CENTURY_19
+    CENTURY_20_PLUS
+  }
+
   type Query {
     artwork(id: Int!): Artwork
     hello: String!
@@ -66,6 +73,9 @@ export const typeDefs = `#graphql
       search: String
       artist: String
       sort: ArtworkSort
+      period: ArtworkPeriod
+      dateFrom: Int
+      dateTo: Int
     ): ArtworkPage!
 
     artists(

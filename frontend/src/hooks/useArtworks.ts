@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Artwork } from "../types/Artwork";
 import type { ArtworkSort } from "../types/ArtworkSort";
+import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 
 export function useArtworks(
   page: number,
@@ -8,6 +9,9 @@ export function useArtworks(
   search = "",
   artist = "",
   sort?: ArtworkSort,
+  period?: ArtworkPeriod,
+  dateFrom?: number,
+  dateTo?: number,
 ) {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -36,6 +40,9 @@ export function useArtworks(
                 $search: String
                 $artist: String
                 $sort: ArtworkSort
+                $period: ArtworkPeriod
+                $dateFrom: Int
+                $dateTo: Int
               ) {
                 artworks(
                   limit: $limit
@@ -43,6 +50,9 @@ export function useArtworks(
                   search: $search
                   artist: $artist
                   sort: $sort
+                  period: $period
+                  dateFrom: $dateFrom
+                  dateTo: $dateTo
                 ) {
                   totalCount
                   artworks {
@@ -60,6 +70,9 @@ export function useArtworks(
               search,
               artist,
               sort,
+              period,
+              dateFrom,
+              dateTo,
             },
           }),
         });
@@ -90,7 +103,7 @@ export function useArtworks(
     fetchArtworks();
 
     return () => controller.abort();
-  }, [page, pageSize, search, artist, sort]);
+  }, [page, pageSize, search, artist, sort, period, dateFrom, dateTo]);
 
   return { artworks, totalCount, loading, error };
 }

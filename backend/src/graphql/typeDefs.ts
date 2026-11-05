@@ -72,9 +72,13 @@ export const typeDefs = `#graphql
       offset: Int!
       search: String
       artist: String
+      artists: [String!]
       country: String
+      countries: [String!]
       culture: String
+      cultures: [String!]
       artPeriod: String
+      artPeriods: [String!]
       sort: ArtworkSort
       period: ArtworkPeriod
       dateFrom: Int

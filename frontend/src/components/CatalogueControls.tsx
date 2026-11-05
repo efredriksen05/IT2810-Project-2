@@ -11,14 +11,14 @@ import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 type CatalogueControlsProps = {
   search: string;
   onSearch: (value: string) => void;
-  artist: string;
-  onArtistChange: (value: string) => void;
-  country: string;
-  onCountryChange: (value: string) => void;
-  culture: string;
-  onCultureChange: (value: string) => void;
-  artPeriod: string;
-  onArtPeriodChange: (value: string) => void;
+  artists: string[];
+  onArtistChange: (value: string[]) => void;
+  countries: string[];
+  onCountryChange: (value: string[]) => void;
+  cultures: string[];
+  onCultureChange: (value: string[]) => void;
+  artPeriods: string[];
+  onArtPeriodChange: (value: string[]) => void;
   sort: ArtworkSort | undefined;
   onSortChange: (value: ArtworkSort | undefined) => void;
   period: ArtworkPeriod | undefined;
@@ -61,13 +61,13 @@ const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
 export default function CatalogueControls({
   search,
   onSearch,
-  artist,
+  artists: selectedArtists,
   onArtistChange,
-  country,
+  countries: selectedCountries,
   onCountryChange,
-  culture,
+  cultures: selectedCultures,
   onCultureChange,
-  artPeriod,
+  artPeriods: selectedArtPeriods,
   onArtPeriodChange,
   sort,
   onSortChange,
@@ -116,7 +116,7 @@ export default function CatalogueControls({
   }
 
   const {
-    artists,
+    artists: artistOptions,
     loading: artistsLoading,
     error: artistsError,
   } = useArtists(artistSearch, showFilters);
@@ -322,8 +322,9 @@ export default function CatalogueControls({
                   instanceId="culture-filter"
                   className="w-full text-sm"
                   options={cultures.map((name) => ({ value: name, label: name }))}
-                  value={culture ? { value: culture, label: culture } : null}
-                  onChange={(option) => onCultureChange(option?.value ?? "")}
+                  value={selectedCultures.map((name) => ({ value: name, label: name }))}
+                  onChange={(options) => onCultureChange(options.map((option) => option.value))}
+                  isMulti
                   isClearable
                   isLoading={culturesLoading}
                   placeholder="Search or select a culture..."
@@ -362,8 +363,9 @@ export default function CatalogueControls({
                   instanceId="art-period-filter"
                   className="w-full text-sm"
                   options={artPeriods.map((name) => ({ value: name, label: name }))}
-                  value={artPeriod ? { value: artPeriod, label: artPeriod } : null}
-                  onChange={(option) => onArtPeriodChange(option?.value ?? "")}
+                  value={selectedArtPeriods.map((name) => ({ value: name, label: name }))}
+                  onChange={(options) => onArtPeriodChange(options.map((option) => option.value))}
+                  isMulti
                   isClearable
                   isLoading={artPeriodsLoading}
                   placeholder="Search or select an art period..."
@@ -402,8 +404,9 @@ export default function CatalogueControls({
                   instanceId="country-filter"
                   className="w-full text-sm"
                   options={countries.map((name) => ({ value: name, label: name }))}
-                  value={country ? { value: country, label: country } : null}
-                  onChange={(option) => onCountryChange(option?.value ?? "")}
+                  value={selectedCountries.map((name) => ({ value: name, label: name }))}
+                  onChange={(options) => onCountryChange(options.map((option) => option.value))}
+                  isMulti
                   isClearable
                   isLoading={countriesLoading}
                   placeholder="Search or select a country..."
@@ -593,11 +596,12 @@ export default function CatalogueControls({
                       primary75: "#d8d0ca",
                     },
                   })}
-                  options={artists.map((name) => ({ value: name, label: name }))}
-                  value={artist ? { value: artist, label: artist } : null}
-                  onChange={(option) => onArtistChange(option?.value ?? "")}
+                  options={artistOptions.map((name) => ({ value: name, label: name }))}
+                  value={selectedArtists.map((name) => ({ value: name, label: name }))}
+                  onChange={(options) => onArtistChange(options.map((option) => option.value))}
                   inputValue={artistSearchInput}
                   onInputChange={(value) => setArtistSearchInput(value)}
+                  isMulti
                   isClearable
                   isLoading={artistsLoading}
                   filterOption={null}

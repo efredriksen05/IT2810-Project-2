@@ -18,10 +18,10 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [page, setPage] = useState(() => Math.max(1, Number(searchParams.get("page")) || 1));
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
-  const [artist, setArtist] = useState(() => searchParams.get("artist") ?? "");
-  const [country, setCountry] = useState(() => searchParams.get("country") ?? "");
-  const [culture, setCulture] = useState(() => searchParams.get("culture") ?? "");
-  const [artPeriod, setArtPeriod] = useState(() => searchParams.get("artPeriod") ?? "");
+  const [artists, setArtists] = useState(() => searchParams.getAll("artist"));
+  const [countries, setCountries] = useState(() => searchParams.getAll("country"));
+  const [cultures, setCultures] = useState(() => searchParams.getAll("culture"));
+  const [artPeriods, setArtPeriods] = useState(() => searchParams.getAll("artPeriod"));
   const [sort, setSort] = useState<ArtworkSort | undefined>(() => {
     const value = searchParams.get("sort");
     return ["TITLE_ASC", "TITLE_DESC", "ARTIST_ASC", "ARTIST_DESC", "YEAR_ASC", "YEAR_DESC"].includes(value ?? "")
@@ -47,11 +47,15 @@ export default function HomePage() {
   const [paginationVisible, setPaginationVisible] = useState(false);
   const paginationRef = useRef<HTMLDivElement>(null);
 
-  function updateQuery(values: Record<string, string | undefined>) {
+  function updateQuery(values: Record<string, string | string[] | undefined>) {
     const next = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(values)) {
-      if (value) next.set(key, value);
-      else next.delete(key);
+      next.delete(key);
+      if (Array.isArray(value)) {
+        for (const item of value) next.append(key, item);
+      } else if (value) {
+        next.set(key, value);
+      }
     }
     setSearchParams(next, { replace: true });
   }
@@ -60,10 +64,10 @@ export default function HomePage() {
     page,
     PAGE_SIZE,
     search,
-    artist,
-    country,
-    culture,
-    artPeriod,
+    artists,
+    countries,
+    cultures,
+    artPeriods,
     sort,
     period,
     dateFrom,
@@ -140,30 +144,30 @@ export default function HomePage() {
     updateQuery({ search: nextSearch, page: undefined });
   }
 
-  function handleArtistChange(value: string) {
+  function handleArtistChange(value: string[]) {
     setShowLoading(false);
-    setArtist(value);
+    setArtists(value);
     setPage(1);
     updateQuery({ artist: value, page: undefined });
   }
 
-  function handleCountryChange(value: string) {
+  function handleCountryChange(value: string[]) {
     setShowLoading(false);
-    setCountry(value);
+    setCountries(value);
     setPage(1);
     updateQuery({ country: value, page: undefined });
   }
 
-  function handleCultureChange(value: string) {
+  function handleCultureChange(value: string[]) {
     setShowLoading(false);
-    setCulture(value);
+    setCultures(value);
     setPage(1);
     updateQuery({ culture: value, page: undefined });
   }
 
-  function handleArtPeriodChange(value: string) {
+  function handleArtPeriodChange(value: string[]) {
     setShowLoading(false);
-    setArtPeriod(value);
+    setArtPeriods(value);
     setPage(1);
     updateQuery({ artPeriod: value, page: undefined });
   }
@@ -202,10 +206,10 @@ export default function HomePage() {
   function handleReset() {
     setShowLoading(false);
     setSearch("");
-    setArtist("");
-    setCountry("");
-    setCulture("");
-    setArtPeriod("");
+    setArtists([]);
+    setCountries([]);
+    setCultures([]);
+    setArtPeriods([]);
     setSort(undefined);
     setPeriod(undefined);
     setDateFrom(undefined);
@@ -231,13 +235,13 @@ export default function HomePage() {
         <CatalogueControls
           search={search}
           onSearch={handleSearch}
-          artist={artist}
+          artists={artists}
           onArtistChange={handleArtistChange}
-          country={country}
+          countries={countries}
           onCountryChange={handleCountryChange}
-          culture={culture}
+          cultures={cultures}
           onCultureChange={handleCultureChange}
-          artPeriod={artPeriod}
+          artPeriods={artPeriods}
           onArtPeriodChange={handleArtPeriodChange}
           sort={sort}
           onSortChange={handleSortChange}

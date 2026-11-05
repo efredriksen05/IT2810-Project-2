@@ -7,10 +7,10 @@ export function useArtworks(
   page: number,
   pageSize = 12,
   search = "",
-  artist = "",
-  country = "",
-  culture = "",
-  artPeriod = "",
+  artists: string[] = [],
+  countries: string[] = [],
+  cultures: string[] = [],
+  artPeriods: string[] = [],
   sort?: ArtworkSort,
   period?: ArtworkPeriod,
   dateFrom?: number,
@@ -41,10 +41,10 @@ export function useArtworks(
                 $limit: Int!
                 $offset: Int!
                 $search: String
-                $artist: String
-                $country: String
-                $culture: String
-                $artPeriod: String
+                $artists: [String!]
+                $countries: [String!]
+                $cultures: [String!]
+                $artPeriods: [String!]
                 $sort: ArtworkSort
                 $period: ArtworkPeriod
                 $dateFrom: Int
@@ -54,10 +54,10 @@ export function useArtworks(
                   limit: $limit
                   offset: $offset
                   search: $search
-                  artist: $artist
-                  country: $country
-                  culture: $culture
-                  artPeriod: $artPeriod
+                  artists: $artists
+                  countries: $countries
+                  cultures: $cultures
+                  artPeriods: $artPeriods
                   sort: $sort
                   period: $period
                   dateFrom: $dateFrom
@@ -77,10 +77,10 @@ export function useArtworks(
               limit: pageSize,
               offset: (page - 1) * pageSize,
               search,
-              artist,
-              country,
-              culture,
-              artPeriod,
+              artists,
+              countries,
+              cultures,
+              artPeriods,
               sort,
               period,
               dateFrom,
@@ -115,7 +115,7 @@ export function useArtworks(
     fetchArtworks();
 
     return () => controller.abort();
-  }, [page, pageSize, search, artist, country, culture, artPeriod, sort, period, dateFrom, dateTo]);
+  }, [page, pageSize, search, artists, countries, cultures, artPeriods, sort, period, dateFrom, dateTo]);
 
   return { artworks, totalCount, loading, error };
 }

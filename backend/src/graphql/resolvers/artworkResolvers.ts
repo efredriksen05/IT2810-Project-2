@@ -124,9 +124,13 @@ export function createArtworkResolvers(db: Db) {
         offset,
         search,
         artist,
+        artists,
         country,
+        countries,
         culture,
+        cultures,
         artPeriod,
+        artPeriods,
         sort,
         period,
         dateFrom,
@@ -136,9 +140,13 @@ export function createArtworkResolvers(db: Db) {
         offset: number;
         search?: string | null;
         artist?: string | null;
+        artists?: string[] | null;
         country?: string | null;
+        countries?: string[] | null;
         culture?: string | null;
+        cultures?: string[] | null;
         artPeriod?: string | null;
+        artPeriods?: string[] | null;
         sort?: ArtworkSort;
         period?: ArtworkPeriod;
         dateFrom?: number | null;
@@ -229,32 +237,33 @@ export function createArtworkResolvers(db: Db) {
         $and: [
           searchFilter,
           ...(artist ? [{ artist_display: artist }] : []),
-          ...(country
+          ...(artists?.length ? [{ artist_display: { $in: artists } }] : []),
+          ...(country || countries?.length
             ? [{
                 $expr: {
-                  $eq: [
+                  $in: [
                     { $trim: { input: { $ifNull: ["$country", ""] } } },
-                    country,
+                    countries?.length ? countries : [country],
                   ],
                 },
               }]
             : []),
-          ...(culture
+          ...(culture || cultures?.length
             ? [{
                 $expr: {
-                  $eq: [
+                  $in: [
                     { $trim: { input: { $ifNull: ["$culture", ""] } } },
-                    culture,
+                    cultures?.length ? cultures : [culture],
                   ],
                 },
               }]
             : []),
-          ...(artPeriod
+          ...(artPeriod || artPeriods?.length
             ? [{
                 $expr: {
-                  $eq: [
+                  $in: [
                     { $trim: { input: { $ifNull: ["$period", ""] } } },
-                    artPeriod,
+                    artPeriods?.length ? artPeriods : [artPeriod],
                   ],
                 },
               }]

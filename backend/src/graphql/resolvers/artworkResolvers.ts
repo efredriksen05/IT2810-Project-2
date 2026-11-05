@@ -18,6 +18,19 @@ type ArtworkPeriod =
 
 export function createArtworkResolvers(db: Db) {
   return {
+    countries: async () => {
+      const countries = await db.collection("met_artworks").aggregate<{ name: string }>([
+        { $match: { country: { $type: "string" } } },
+        { $project: { name: { $trim: { input: "$country" } } } },
+        { $match: { name: { $regex: "\\S" } } },
+        { $group: { _id: "$name" } },
+        { $sort: { _id: 1 } },
+        { $project: { _id: 0, name: "$_id" } },
+      ]).toArray();
+
+      return countries.map(({ name }) => name);
+    },
+
     artists: async (
       _: unknown,
       {
@@ -95,6 +108,7 @@ export function createArtworkResolvers(db: Db) {
         offset,
         search,
         artist,
+        country,
         sort,
         period,
         dateFrom,
@@ -104,6 +118,7 @@ export function createArtworkResolvers(db: Db) {
         offset: number;
         search?: string | null;
         artist?: string | null;
+        country?: string | null;
         sort?: ArtworkSort;
         period?: ArtworkPeriod;
         dateFrom?: number | null;
@@ -194,6 +209,16 @@ export function createArtworkResolvers(db: Db) {
         $and: [
           searchFilter,
           ...(artist ? [{ artist_display: artist }] : []),
+          ...(country
+            ? [{
+                $expr: {
+                  $eq: [
+                    { $trim: { input: { $ifNull: ["$country", ""] } } },
+                    country,
+                  ],
+                },
+              }]
+            : []),
           periodFilter,
           dateRangeFilter,
         ],

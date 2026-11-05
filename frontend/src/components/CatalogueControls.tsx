@@ -1,6 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useArtists } from "../hooks/useArtists";
+import { useCountries } from "../hooks/useCountries";
 import Select from "react-select";
 import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
@@ -10,6 +11,8 @@ type CatalogueControlsProps = {
   onSearch: (value: string) => void;
   artist: string;
   onArtistChange: (value: string) => void;
+  country: string;
+  onCountryChange: (value: string) => void;
   sort: ArtworkSort | undefined;
   onSortChange: (value: ArtworkSort | undefined) => void;
   period: ArtworkPeriod | undefined;
@@ -51,6 +54,8 @@ export default function CatalogueControls({
   onSearch,
   artist,
   onArtistChange,
+  country,
+  onCountryChange,
   sort,
   onSortChange,
   period,
@@ -68,7 +73,7 @@ export default function CatalogueControls({
 }: CatalogueControlsProps) {
   const [searchInput, setSearchInput] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [openSection, setOpenSection] = useState<"sort" | "artists" | "period" | null>(null);
+  const [openSection, setOpenSection] = useState<"sort" | "artists" | "period" | "country" | null>(null);
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
   const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
@@ -93,6 +98,11 @@ export default function CatalogueControls({
     loading: artistsLoading,
     error: artistsError,
   } = useArtists(artistSearch, showFilters);
+  const {
+    countries,
+    loading: countriesLoading,
+    error: countriesError,
+  } = useCountries(showFilters);
 
   useEffect(() => {
     if (!showFilters) return;
@@ -258,6 +268,46 @@ export default function CatalogueControls({
                   })}
                 />
 
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSection === "country"}
+              onClick={() => setOpenSection(openSection === "country" ? null : "country")}
+            >
+              <span>Around the world</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "country" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSection === "country" && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="country-filter" className="text-xs text-[#80766f]">Country</label>
+                <Select
+                  inputId="country-filter"
+                  instanceId="country-filter"
+                  className="w-full text-sm"
+                  options={countries.map((name) => ({ value: name, label: name }))}
+                  value={country ? { value: country, label: country } : null}
+                  onChange={(option) => onCountryChange(option?.value ?? "")}
+                  isClearable
+                  isLoading={countriesLoading}
+                  placeholder="Search or select a country..."
+                  loadingMessage={() => "Loading countries..."}
+                  noOptionsMessage={() => countriesLoading ? "Loading countries..." : "No countries found"}
+                  styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                {countriesError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not load countries: {countriesError}
+                  </p>
+                )}
               </div>
             )}
           </section>

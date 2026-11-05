@@ -15,6 +15,7 @@ export default function HomePage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [artist, setArtist] = useState("");
+  const [country, setCountry] = useState("");
   const [sort, setSort] = useState<ArtworkSort | undefined>(undefined);
   const [period, setPeriod] = useState<ArtworkPeriod | undefined>(undefined);
   const [dateFrom, setDateFrom] = useState<number | undefined>(undefined);
@@ -29,6 +30,7 @@ export default function HomePage() {
     PAGE_SIZE,
     search,
     artist,
+    country,
     sort,
     period,
     dateFrom,
@@ -75,6 +77,12 @@ export default function HomePage() {
     setPage(1);
   }
 
+  function handleCountryChange(value: string) {
+    setShowLoading(false);
+    setCountry(value);
+    setPage(1);
+  }
+
   function handleSortChange(value: ArtworkSort | undefined) {
     setShowLoading(false);
     setSort(value);
@@ -106,6 +114,7 @@ export default function HomePage() {
     setShowLoading(false);
     setSearch("");
     setArtist("");
+    setCountry("");
     setSort(undefined);
     setPeriod(undefined);
     setDateFrom(undefined);
@@ -125,6 +134,8 @@ export default function HomePage() {
           onSearch={handleSearch}
           artist={artist}
           onArtistChange={handleArtistChange}
+          country={country}
+          onCountryChange={handleCountryChange}
           sort={sort}
           onSortChange={handleSortChange}
           period={period}

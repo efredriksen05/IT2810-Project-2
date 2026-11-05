@@ -72,6 +72,7 @@ export const typeDefs = `#graphql
       offset: Int!
       search: String
       artist: String
+      country: String
       sort: ArtworkSort
       period: ArtworkPeriod
       dateFrom: Int
@@ -83,6 +84,8 @@ export const typeDefs = `#graphql
       offset: Int!
       search: String
     ): [String!]!
+
+    countries: [String!]!
 
     myGalleries: [Gallery!]!
     

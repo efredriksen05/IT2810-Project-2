@@ -8,6 +8,7 @@ import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 
 type CatalogueControlsProps = {
+  search: string;
   onSearch: (value: string) => void;
   artist: string;
   onArtistChange: (value: string) => void;
@@ -28,6 +29,8 @@ type CatalogueControlsProps = {
   onToggleFilters: () => void;
   paginationVisible: boolean;
 };
+
+type FilterSection = "sort" | "artists" | "period" | "country";
 
 const sortOptions: {
   value: ArtworkSort | "";
@@ -51,6 +54,7 @@ const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
 ];
 
 export default function CatalogueControls({
+  search,
   onSearch,
   artist,
   onArtistChange,
@@ -71,9 +75,9 @@ export default function CatalogueControls({
   onToggleFilters,
   paginationVisible,
 }: CatalogueControlsProps) {
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useState(search);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [openSection, setOpenSection] = useState<"sort" | "artists" | "period" | "country" | null>(null);
+  const [openSections, setOpenSections] = useState<Set<FilterSection>>(() => new Set());
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
   const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
@@ -92,6 +96,15 @@ export default function CatalogueControls({
   const rangeEndPercent = ((rangeEnd - minYear) / rangeSpan) * 100;
   const hasUnappliedDateRange =
     rangeStart !== (dateFrom ?? minYear) || rangeEnd !== (dateTo ?? maxYear);
+
+  function toggleSection(section: FilterSection) {
+    setOpenSections((current) => {
+      const next = new Set(current);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
+  }
 
   const {
     artists,
@@ -227,17 +240,18 @@ export default function CatalogueControls({
           </button>
         </form>
       )}
-      {showFilters && (
-        <button
-          className="fixed inset-0 z-50 block h-full w-full cursor-pointer border-0 bg-black/40 lg:hidden"
-          onClick={onToggleFilters}
-          aria-label="Close filters"
-        />
-      )}
+      <button
+        className={`fixed inset-0 z-50 block h-full w-full border-0 bg-black/40 lg:hidden ${showFilters ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        onClick={onToggleFilters}
+        aria-label="Close filters"
+        aria-hidden={!showFilters}
+        tabIndex={-1}
+      />
       <aside
         id="catalogue-filters"
-        hidden={!showFilters}
-        className={`${showFilters ? "flex" : "hidden"} fixed inset-y-0 left-0 z-[51] w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] lg:static lg:col-start-1 lg:row-start-2 lg:row-span-4 lg:z-auto lg:w-auto lg:self-stretch lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none`}
+        aria-hidden={!showFilters}
+        inert={!showFilters}
+        className={`fixed inset-y-0 left-0 z-[51] flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] transition-none lg:static lg:col-start-1 lg:row-start-2 lg:row-span-4 lg:z-auto lg:w-auto lg:min-w-0 lg:self-stretch lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
         aria-label="Artwork filters"
       >
         <div className="flex-1">
@@ -245,12 +259,12 @@ export default function CatalogueControls({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
-              aria-expanded={openSection === "sort"}
-              onClick={() => setOpenSection(openSection === "sort" ? null : "sort")}
+              aria-expanded={openSections.has("sort")}
+              onClick={() => toggleSection("sort")}
             >
-              <span>Sort</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "sort" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Sort</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("sort") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
             </button>
-            {openSection === "sort" && (
+            {openSections.has("sort") && (
               <div className="grid gap-2 pb-4 pt-0.5">
                 <label htmlFor="artwork-sort" className="text-xs text-[#80766f]">Sort by</label>
                 <Select
@@ -276,12 +290,12 @@ export default function CatalogueControls({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
-              aria-expanded={openSection === "country"}
-              onClick={() => setOpenSection(openSection === "country" ? null : "country")}
+              aria-expanded={openSections.has("country")}
+              onClick={() => toggleSection("country")}
             >
-              <span>Around the world</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "country" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Around the world</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("country") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
             </button>
-            {openSection === "country" && (
+            {openSections.has("country") && (
               <div className="grid gap-2 pb-4 pt-0.5">
                 <label htmlFor="country-filter" className="text-xs text-[#80766f]">Country</label>
                 <Select
@@ -316,12 +330,12 @@ export default function CatalogueControls({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
-              aria-expanded={openSection === "period"}
-              onClick={() => setOpenSection(openSection === "period" ? null : "period")}
+              aria-expanded={openSections.has("period")}
+              onClick={() => toggleSection("period")}
             >
-              <span>Time travel</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "period" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Time travel</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("period") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
             </button>
-            {openSection === "period" && (
+            {openSections.has("period") && (
               <div className="grid gap-2 pb-4 pt-0.5">
                 <label htmlFor="artwork-period" className="text-xs text-[#80766f]">Made in</label>
                 <Select
@@ -423,7 +437,6 @@ export default function CatalogueControls({
                       className={`year-range__input ${activeRangeThumb === "to" ? "year-range__input--active" : ""}`}
                     />
                   </div>
-                  <p className="mb-0 mt-2 text-[0.7rem] leading-relaxed text-[#80766f]">Artworks with date ranges are included when they overlap your selection.</p>
                   {hasUnappliedDateRange && (
                     <button
                       type="button"
@@ -458,12 +471,12 @@ export default function CatalogueControls({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
-              aria-expanded={openSection === "artists"}
-              onClick={() => setOpenSection(openSection === "artists" ? null : "artists")}
+              aria-expanded={openSections.has("artists")}
+              onClick={() => toggleSection("artists")}
             >
-              <span>Artists</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "artists" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Artists</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artists") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
             </button>
-            {openSection === "artists" && (
+            {openSections.has("artists") && (
               <div className="grid gap-2 pb-4 pt-0.5">
                 <label htmlFor="artist-filter" className="text-xs text-[#80766f]">Artist</label>
                 <Select

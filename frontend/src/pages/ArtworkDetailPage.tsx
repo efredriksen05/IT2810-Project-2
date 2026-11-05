@@ -13,9 +13,12 @@ export default function ArtworkDetailPage() {
 
   const location = useLocation();
   const from = location.state?.from;
+  const scrollY = location.state?.scrollY;
 
   const backTo =
-    typeof from === "string" && from.startsWith("/galleries/") ? from : "/";
+    typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+      ? from
+      : "/";
 
   if (loading) {
     return (
@@ -44,6 +47,7 @@ export default function ArtworkDetailPage() {
     <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
       <Link
         to={backTo}
+        state={typeof scrollY === "number" ? { restoreScrollY: scrollY } : undefined}
         className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
       >
         ← Back

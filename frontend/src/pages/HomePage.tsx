@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
@@ -12,18 +13,46 @@ const MIN_ARTWORK_YEAR = -8000;
 const MAX_ARTWORK_YEAR = new Date().getFullYear();
 
 export default function HomePage() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [artist, setArtist] = useState("");
-  const [country, setCountry] = useState("");
-  const [sort, setSort] = useState<ArtworkSort | undefined>(undefined);
-  const [period, setPeriod] = useState<ArtworkPeriod | undefined>(undefined);
-  const [dateFrom, setDateFrom] = useState<number | undefined>(undefined);
-  const [dateTo, setDateTo] = useState<number | undefined>(undefined);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [page, setPage] = useState(() => Math.max(1, Number(searchParams.get("page")) || 1));
+  const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
+  const [artist, setArtist] = useState(() => searchParams.get("artist") ?? "");
+  const [country, setCountry] = useState(() => searchParams.get("country") ?? "");
+  const [sort, setSort] = useState<ArtworkSort | undefined>(() => {
+    const value = searchParams.get("sort");
+    return ["TITLE_ASC", "TITLE_DESC", "ARTIST_ASC", "ARTIST_DESC", "YEAR_ASC", "YEAR_DESC"].includes(value ?? "")
+      ? (value as ArtworkSort)
+      : undefined;
+  });
+  const [period, setPeriod] = useState<ArtworkPeriod | undefined>(() => {
+    const value = searchParams.get("period");
+    return ["BEFORE_1500", "YEARS_1500_1799", "CENTURY_19", "CENTURY_20_PLUS"].includes(value ?? "")
+      ? (value as ArtworkPeriod)
+      : undefined;
+  });
+  const [dateFrom, setDateFrom] = useState<number | undefined>(() => {
+    const value = Number(searchParams.get("dateFrom"));
+    return searchParams.has("dateFrom") && Number.isFinite(value) ? value : undefined;
+  });
+  const [dateTo, setDateTo] = useState<number | undefined>(() => {
+    const value = Number(searchParams.get("dateTo"));
+    return searchParams.has("dateTo") && Number.isFinite(value) ? value : undefined;
+  });
   const [showLoading, setShowLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [paginationVisible, setPaginationVisible] = useState(false);
   const paginationRef = useRef<HTMLDivElement>(null);
+
+  function updateQuery(values: Record<string, string | undefined>) {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setSearchParams(next, { replace: true });
+  }
 
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
@@ -64,29 +93,68 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, [totalCount, error]);
 
+  // Made with help from AI.
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  useEffect(() => {
+    if (loading) return;
+
+    let returnScrollY = location.state?.restoreScrollY;
+    if (typeof returnScrollY !== "number") {
+      try {
+        const savedPosition = sessionStorage.getItem("catalogue-return");
+        if (savedPosition) {
+          const parsed = JSON.parse(savedPosition) as { url?: string; scrollY?: number };
+          if (`${location.pathname}${location.search}` === parsed.url) {
+            returnScrollY = parsed.scrollY;
+          }
+          sessionStorage.removeItem("catalogue-return");
+        }
+      } catch {
+      }
+    } else {
+      try {
+        sessionStorage.removeItem("catalogue-return");
+      } catch {
+      }
+    }
+
+    if (typeof returnScrollY !== "number") return;
+
+    window.requestAnimationFrame(() => {
+      window.scrollTo(0, returnScrollY);
+    });
+    if (location.state?.restoreScrollY !== undefined) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [loading, location.key, location.pathname, location.search, location.state, navigate]);
+
   function handleSearch(value: string) {
     setShowLoading(false);
-    setSearch(value.trim());
+    const nextSearch = value.trim();
+    setSearch(nextSearch);
     setPage(1);
+    updateQuery({ search: nextSearch, page: undefined });
   }
 
   function handleArtistChange(value: string) {
     setShowLoading(false);
     setArtist(value);
     setPage(1);
+    updateQuery({ artist: value, page: undefined });
   }
 
   function handleCountryChange(value: string) {
     setShowLoading(false);
     setCountry(value);
     setPage(1);
+    updateQuery({ country: value, page: undefined });
   }
 
   function handleSortChange(value: ArtworkSort | undefined) {
     setShowLoading(false);
     setSort(value);
     setPage(1);
+    updateQuery({ sort: value, page: undefined });
   }
 
   function handlePeriodChange(value: ArtworkPeriod | undefined) {
@@ -95,6 +163,7 @@ export default function HomePage() {
     setDateFrom(undefined);
     setDateTo(undefined);
     setPage(1);
+    updateQuery({ period: value, dateFrom: undefined, dateTo: undefined, page: undefined });
   }
 
   function handleDateRangeChange(from: number | undefined, to: number | undefined) {
@@ -103,11 +172,13 @@ export default function HomePage() {
     setDateTo(to);
     setPeriod(undefined);
     setPage(1);
+    updateQuery({ period: undefined, dateFrom: from === undefined ? undefined : String(from), dateTo: to === undefined ? undefined : String(to), page: undefined });
   }
 
   function handlePageChange(value: number) {
     setShowLoading(false);
     setPage(value);
+    updateQuery({ page: value === 1 ? undefined : String(value) });
   }
 
   function handleReset() {
@@ -120,6 +191,7 @@ export default function HomePage() {
     setDateFrom(undefined);
     setDateTo(undefined);
     setPage(1);
+    setSearchParams({}, { replace: true });
   }
 
   return (
@@ -127,10 +199,17 @@ export default function HomePage() {
       <Hero />
 
       <section
-        className={`mx-3 lg:mx-8${showFilters ? " lg:grid lg:grid-cols-[minmax(230px,285px)_minmax(0,1fr)] lg:gap-x-6" : ""}`}
+        className="mx-3 lg:mx-8 lg:grid lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
+        style={{
+          gridTemplateColumns: showFilters
+            ? "285px minmax(0, 1fr)"
+            : "0px minmax(0, 1fr)",
+          columnGap: showFilters ? "1.5rem" : "0rem",
+        }}
         aria-label="Artworks"
       >
         <CatalogueControls
+          search={search}
           onSearch={handleSearch}
           artist={artist}
           onArtistChange={handleArtistChange}

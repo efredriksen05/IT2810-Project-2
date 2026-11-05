@@ -29,9 +29,24 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
   const location = useLocation();
 
+// Made with AI help.
+  function rememberCataloguePosition() {
+    try {
+      sessionStorage.setItem("catalogue-return", JSON.stringify({
+        url: `${location.pathname}${location.search}`,
+        scrollY: window.scrollY,
+      }));
+    } catch {
+    }
+  }
+
   return (
     <article className="artwork-card">
-      <Link to={`/artworks/${artwork.id}`} state={{ from: location.pathname }}>
+      <Link
+        to={`/artworks/${artwork.id}`}
+        state={{ from: `${location.pathname}${location.search}`, scrollY: window.scrollY }}
+        onClick={rememberCataloguePosition}
+      >
         {artwork.image_url ? (
           <ArtworkImage
             key={artwork.image_url}

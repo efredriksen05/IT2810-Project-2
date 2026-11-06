@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
-import { CircleUserRound, Search, SlidersHorizontal } from "lucide-react";
+import { CircleUserRound, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
 import { useThemeStore } from "../store/themeStore";
@@ -8,6 +8,25 @@ import Select, { type Theme } from "react-select";
 import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
+
+function ThemeToggleButton({ className }: { className: string }) {
+  const isDarkMode = useThemeStore((state) => state.isDarkMode);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const label = isDarkMode ? "Switch to light theme" : "Switch to dark theme";
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={label}
+      aria-pressed={isDarkMode}
+      title={label}
+      className={className}
+    >
+      {isDarkMode ? <Sun size={21} strokeWidth={1.5} /> : <Moon size={21} strokeWidth={1.5} />}
+    </button>
+  );
+}
 
 type CatalogueControlsProps = {
   search: string;
@@ -291,6 +310,7 @@ export default function CatalogueControls({
         >
           <CircleUserRound size={25} strokeWidth={1.5} aria-hidden="true" />
         </Link>
+        <ThemeToggleButton className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-[#80766f] transition-colors hover:bg-[#f4f1ee] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#c0b5aa] dark:hover:bg-white/10 dark:hover:text-white" />
 
         <form role="search" onSubmit={handleSubmit} className="ml-auto flex min-w-0 flex-1 lg:max-w-[27rem]">
           <label htmlFor="artwork-search" className="sr-only">
@@ -343,6 +363,7 @@ export default function CatalogueControls({
         >
           <Search size={21} aria-hidden="true" />
         </button>
+        <ThemeToggleButton className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#f3f0ea]" />
       </div>
       {mobileSearchOpen && !paginationVisible && (
         <form

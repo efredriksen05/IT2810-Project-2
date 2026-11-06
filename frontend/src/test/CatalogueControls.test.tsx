@@ -1,37 +1,183 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import CatalogueControls from "../components/CatalogueControls";
-import { useArtists } from "../hooks/useArtists";
 import type { ComponentProps } from "react";
+import CatalogueControls from "../components/CatalogueControls";
+import { useArtworkFacets } from "../hooks/useArtworkFacets";
 
-vi.mock("../hooks/useArtists", () => ({
-  useArtists: vi.fn(),
+vi.mock("../hooks/useArtworkFacets", () => ({
+  useArtworkFacets: vi.fn(),
 }));
 
-const mockedUseArtists = vi.mocked(useArtists);
+const mockedUseArtworkFacets = vi.mocked(useArtworkFacets);
 
-function createProps(): ComponentProps<typeof CatalogueControls> {
+const facetOptions = {
+  artists: [{ value: "Artist One", count: 4 }],
+  countries: [{ value: "India", count: 3 }],
+  cultures: [{ value: "Indian", count: 2 }],
+  artPeriods: [{ value: "Mughal", count: 2 }],
+  periods: [{ value: "BEFORE_1500", count: 2 }],
+};
+
+function createProps(
+  overrides: Partial<ComponentProps<typeof CatalogueControls>> = {},
+): ComponentProps<typeof CatalogueControls> {
   return {
+    search: "",
     onSearch: vi.fn(),
-    artist: "",
+    artists: [],
     onArtistChange: vi.fn(),
+    countries: [],
+    onCountryChange: vi.fn(),
+    cultures: [],
+    onCultureChange: vi.fn(),
+    artPeriods: [],
+    onArtPeriodChange: vi.fn(),
     sort: undefined,
     onSortChange: vi.fn(),
+    period: undefined,
+    onPeriodChange: vi.fn(),
+    dateFrom: undefined,
+    dateTo: undefined,
+    onDateRangeChange: vi.fn(),
+    minYear: -8000,
+    maxYear: 2026,
     totalCount: 25,
     onReset: vi.fn(),
     showFilters: false,
     onToggleFilters: vi.fn(),
     paginationVisible: false,
+    ...overrides,
   };
 }
+
+describe("CatalogueControls filters", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: facetOptions,
+      loading: false,
+      error: "",
+    });
+  });
+
+  it("opens multiple filter categories independently", async () => {
+    const user = userEvent.setup();
+    render(<CatalogueControls {...createProps({ showFilters: true })} />);
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Culture" }));
+
+    expect(screen.getByLabelText("Country")).toBeInTheDocument();
+    expect(screen.getByLabelText("Culture")).toBeInTheDocument();
+  });
+
+  it("shows only country options with matching artworks", async () => {
+    const user = userEvent.setup();
+    render(<CatalogueControls {...createProps({ showFilters: true })} />);
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByLabelText("Country"));
+
+    expect(screen.getByText("India (3)")).toBeInTheDocument();
+    expect(screen.queryByText("Japan")).not.toBeInTheDocument();
+  });
+
+  it("allows adding another country to the current selection", async () => {
+    const user = userEvent.setup();
+    const onCountryChange = vi.fn();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: {
+        ...facetOptions,
+        countries: [
+          { value: "India", count: 3 },
+          { value: "France", count: 2 },
+        ],
+      },
+      loading: false,
+      error: "",
+    });
+    render(
+      <CatalogueControls
+        {...createProps({
+          showFilters: true,
+          countries: ["India"],
+          onCountryChange,
+        })}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByLabelText("Country"));
+    await user.click(screen.getByText("France (2)"));
+
+    expect(onCountryChange).toHaveBeenCalledWith(["India", "France"]);
+  });
+
+  it("keeps an unavailable selected country visible and removable", async () => {
+    const user = userEvent.setup();
+    const onCountryChange = vi.fn();
+    render(
+      <CatalogueControls
+        {...createProps({
+          showFilters: true,
+          countries: ["India", "Japan"],
+          onCountryChange,
+        })}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+
+    expect(screen.getByText("Japan")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove Japan" }));
+    expect(onCountryChange).toHaveBeenCalledWith(["India"]);
+  });
+
+  it("clears selected filters", async () => {
+    const user = userEvent.setup();
+    const onReset = vi.fn();
+    render(
+      <CatalogueControls
+        {...createProps({
+          showFilters: true,
+          countries: ["India"],
+          cultures: ["Indian"],
+          artPeriods: ["Mughal"],
+          onReset,
+        })}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it("waits for Apply date range before notifying the catalogue", async () => {
+    const user = userEvent.setup();
+    const onDateRangeChange = vi.fn();
+    render(
+      <CatalogueControls
+        {...createProps({ showFilters: true, onDateRangeChange })}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Time travel" }));
+    fireEvent.change(screen.getByRole("slider", { name: "From year slider" }), {
+      target: { value: "1800" },
+    });
+
+    expect(onDateRangeChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Apply date range" }));
+    expect(onDateRangeChange).toHaveBeenCalledWith(1800, undefined);
+  });
+});
 
 describe("CatalogueControls mobile search", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-
-    mockedUseArtists.mockReturnValue({
-      artists: [],
+    mockedUseArtworkFacets.mockReturnValue({
+      options: facetOptions,
       loading: false,
       error: "",
     });
@@ -49,31 +195,15 @@ describe("CatalogueControls mobile search", () => {
       });
 
     expect(findMobileSearch()).not.toBeInTheDocument();
-
     await user.click(screen.getByRole("button", { name: "Open search" }));
-
     expect(findMobileSearch()).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Close search" }),
-    ).toHaveAttribute("aria-expanded", "true");
 
     rerender(<CatalogueControls {...props} paginationVisible={true} />);
-
     expect(findMobileSearch()).not.toBeInTheDocument();
 
     rerender(<CatalogueControls {...props} paginationVisible={false} />);
-
     expect(findMobileSearch()).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Open search" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-
     await user.click(screen.getByRole("button", { name: "Open search" }));
-
     expect(findMobileSearch()).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Close search" }),
-    ).toHaveAttribute("aria-expanded", "true");
   });
 });

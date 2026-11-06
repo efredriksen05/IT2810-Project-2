@@ -1,4 +1,4 @@
-import type { Db, Filter } from "mongodb";
+import type { Db, Document, Filter } from "mongodb";
 
 type ArtworkSort =
   | "TITLE_ASC"
@@ -42,10 +42,10 @@ type ArtworkFacetFilters = {
 
 type ArtworkFacet = "artists" | "countries" | "cultures" | "artPeriods" | "time";
 
-function makeArtworkFilter(filters: ArtworkFacetFilters, omit?: ArtworkFacet): Filter {
+function makeArtworkFilter(filters: ArtworkFacetFilters, omit?: ArtworkFacet): Filter<Document> {
   const searchTerm = filters.search?.trim() ?? "";
   const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts: Filter[] = [];
+  const parts: Filter<Document>[] = [];
 
   if (searchTerm) {
     parts.push({
@@ -131,7 +131,7 @@ function makeArtworkFilter(filters: ArtworkFacetFilters, omit?: ArtworkFacet): F
 async function countFacetOptions(
   db: Db,
   field: "artist_display" | "country" | "culture" | "period",
-  filter: Filter,
+  filter: Filter<Document>,
   search = "",
 ) {
   const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -175,7 +175,7 @@ export function createArtworkResolvers(db: Db) {
       ]);
 
       const timeFilter = makeArtworkFilter(filters, "time");
-      const periodBuckets: [string, Filter][] = [
+      const periodBuckets: [string, Filter<Document>][] = [
         ["BEFORE_1500", { date_start: { $lte: 1499 } }],
         ["YEARS_1500_1799", { $expr: { $and: [
           { $isNumber: "$date_start" },

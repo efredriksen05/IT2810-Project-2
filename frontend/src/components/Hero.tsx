@@ -16,7 +16,7 @@ function Hero({ onExploreClick }: HeroProps) {
       <Link
         to={isLoggedIn ? "/profile" : "/login"}
         aria-label={isLoggedIn ? "Open profile" : "Open login"}
-        className="absolute left-10 top-15 text-gray-300 hover:text-gray-500"
+        className="absolute left-10 top-15 text-gray-300 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-500"
       >
         <CircleUserRound size={34} strokeWidth={1.5} />
       </Link>

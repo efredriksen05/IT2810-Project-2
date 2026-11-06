@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { CircleUserRound, Search, SlidersHorizontal } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
+import { useAuthStore } from "../store/authStore";
 import Select from "react-select";
 import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
@@ -93,6 +95,7 @@ export default function CatalogueControls({
   onToggleFilters,
   paginationVisible,
 }: CatalogueControlsProps) {
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [searchInput, setSearchInput] = useState(search);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<FilterSection>>(() => new Set());
@@ -241,7 +244,7 @@ export default function CatalogueControls({
   // AI was primary used here to get the styling we wanted for the filter options.
   return (
     <div className="contents">
-      <div className="col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] pb-3 pt-[2rem] lg:flex lg:gap-5 lg:pb-4 lg:pt-[9rem]">
+      <div id="catalogue-controls" className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur lg:flex lg:gap-5 lg:px-4 lg:py-4">
         <button
           type="button"
           ref={desktopFilterButtonRef}
@@ -254,7 +257,15 @@ export default function CatalogueControls({
           {showFilters ? "Hide filters" : "Show filters"}
         </button>
 
-        <form role="search" onSubmit={handleSubmit} className="ml-auto flex min-w-32 flex-1 lg:w-full lg:max-w-[27rem] lg:flex-none">
+        <Link
+          to={isLoggedIn ? "/profile" : "/login"}
+          aria-label={isLoggedIn ? "Open profile" : "Open login"}
+          className="inline-flex shrink-0 items-center justify-center rounded-full p-1 text-[#80766f] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
+        >
+          <CircleUserRound size={25} strokeWidth={1.5} aria-hidden="true" />
+        </Link>
+
+        <form role="search" onSubmit={handleSubmit} className="ml-auto flex min-w-0 flex-1 lg:max-w-[27rem]">
           <label htmlFor="artwork-search" className="sr-only">
             Search artworks by title or artist
           </label>
@@ -349,10 +360,10 @@ export default function CatalogueControls({
         aria-hidden={!showFilters}
         inert={!showFilters}
         // Made with AI help.
-        className={`fixed inset-y-0 left-0 z-[51] flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] transition-none lg:static lg:col-start-1 lg:row-start-2 lg:row-span-4 lg:z-auto lg:w-auto lg:min-w-0 lg:self-stretch lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
+        className={`fixed inset-y-0 left-0 z-[51] flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] transition-none lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
         aria-label="Artwork filters"
       >
-        <div className="flex-1">
+        <div className="flex-1 lg:min-h-0 lg:overflow-y-auto">
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
@@ -705,7 +716,7 @@ export default function CatalogueControls({
           </section>
         </div>
 
-        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 py-3 [padding-bottom:max(0.85rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:justify-between lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-4">
+        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 py-3 [padding-bottom:max(0.85rem,env(safe-area-inset-bottom))] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-0 lg:pb-2 lg:pt-4">
           <button type="button" onClick={handleReset} className="flex-1 cursor-pointer border border-[#80766f] bg-transparent px-3 py-3 text-sm text-[#514943] hover:bg-[#f4f1ee] lg:flex-none">Clear all</button>
           <button type="button" onClick={onToggleFilters} className="flex-1 cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden">Close filters</button>
         </div>

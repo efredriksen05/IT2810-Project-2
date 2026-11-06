@@ -48,7 +48,10 @@ export default function HomePage() {
   const paginationRef = useRef<HTMLDivElement>(null);
 
   function handleExploreArtworks() {
-    document.getElementById("artwork-catalogue")?.scrollIntoView({
+    const targetId = window.matchMedia("(min-width: 1024px)").matches
+      ? "catalogue-controls"
+      : "artwork-catalogue";
+    document.getElementById(targetId)?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       block: "start",
     });
@@ -231,7 +234,7 @@ export default function HomePage() {
 
       <section
         id="artwork-catalogue"
-        className="mx-3 lg:mx-8 lg:grid lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
+        className="mx-3 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"

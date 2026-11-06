@@ -53,7 +53,7 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
       <Link
         to={`/artworks/${artwork.id}`}
         className="group block"
-        state={{ from: `${location.pathname}${location.search}`, scrollY: window.scrollY }}
+        state={{ from: `${location.pathname}${location.search}` }}
         onClick={rememberCataloguePosition}
       >
         {artwork.image_url ? (

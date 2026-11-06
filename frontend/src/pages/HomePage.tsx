@@ -130,24 +130,20 @@ export default function HomePage() {
   useEffect(() => {
     if (loading) return;
 
-    let returnScrollY = location.state?.restoreScrollY;
-    if (typeof returnScrollY !== "number") {
-      try {
-        const savedPosition = sessionStorage.getItem("catalogue-return");
-        if (savedPosition) {
-          const parsed = JSON.parse(savedPosition) as { url?: string; scrollY?: number };
-          if (`${location.pathname}${location.search}` === parsed.url) {
-            returnScrollY = parsed.scrollY;
-          }
-          sessionStorage.removeItem("catalogue-return");
+    let returnScrollY: number | undefined;
+    try {
+      const savedPosition = sessionStorage.getItem("catalogue-return");
+      if (savedPosition) {
+        const parsed = JSON.parse(savedPosition) as { url?: string; scrollY?: number };
+        if (`${location.pathname}${location.search}` === parsed.url) {
+          returnScrollY = parsed.scrollY;
         }
-      } catch {
-      }
-    } else {
-      try {
         sessionStorage.removeItem("catalogue-return");
-      } catch {
       }
+    } catch {
+    }
+    if (typeof returnScrollY !== "number") {
+      returnScrollY = location.state?.restoreScrollY;
     }
 
     if (typeof returnScrollY !== "number") return;

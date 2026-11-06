@@ -125,7 +125,7 @@ export default function ArtworkDetailPage() {
             <img
               src={artwork.image_url}
               alt={`${artwork.title} by ${artist}`}
-              className="h-auto max-h-107.5 w-full max-w-xl object-contain"
+              className="h-auto max-h-107.5 w-full max-w-xl bg-[#f5f4f1] object-contain dark:bg-[#302e2a]"
             />
           ) : (
             <div className="flex aspect-4/3 w-full max-w-xl items-center justify-center bg-gray-100 text-gray-500 dark:bg-[#242321] dark:text-gray-400">

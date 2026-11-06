@@ -20,7 +20,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden">
       <img
-        className="artwork-card__image transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+        className="artwork-card__image bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-[#302e2a]"
         src={src}
         alt={alt}
         loading="lazy"

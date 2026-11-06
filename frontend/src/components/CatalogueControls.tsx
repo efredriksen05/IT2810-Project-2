@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
 import Select from "react-select";
@@ -101,11 +101,26 @@ export default function CatalogueControls({
   const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
   const [draftFrom, setDraftFrom] = useState(dateFrom ?? minYear);
   const [draftTo, setDraftTo] = useState(dateTo ?? maxYear);
+  const [isMobileLayout, setIsMobileLayout] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches,
+  );
+  const filterPanelRef = useRef<HTMLElement>(null);
+  const desktopFilterButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileFilterButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileSearchButtonRef = useRef<HTMLButtonElement>(null);
+  const previousShowFilters = useRef(showFilters);
 
   useEffect(() => {
     setDraftFrom(dateFrom ?? minYear);
     setDraftTo(dateTo ?? maxYear);
   }, [dateFrom, dateTo, minYear, maxYear, period]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
+    const updateLayout = () => setIsMobileLayout(mediaQuery.matches);
+    mediaQuery.addEventListener("change", updateLayout);
+    return () => mediaQuery.removeEventListener("change", updateLayout);
+  }, []);
 
   const rangeStart = draftFrom;
   const rangeEnd = draftTo;
@@ -156,6 +171,54 @@ export default function CatalogueControls({
     };
   }, [artistSearchInput, showFilters]);
 
+  useEffect(() => {
+    const wasOpen = previousShowFilters.current;
+    previousShowFilters.current = showFilters;
+    if (isMobileLayout && showFilters && !wasOpen) {
+      filterPanelRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+    } else if (!showFilters && wasOpen) {
+      (isMobileLayout ? mobileFilterButtonRef.current : desktopFilterButtonRef.current)?.focus();
+    }
+  }, [isMobileLayout, showFilters]);
+
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+
+      if (mobileSearchOpen) {
+        setMobileSearchOpen(false);
+        mobileSearchButtonRef.current?.focus();
+      } else if (showFilters) {
+        onToggleFilters();
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [mobileSearchOpen, onToggleFilters, showFilters]);
+
+  function handleFilterPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.key !== "Tab" || !showFilters || !isMobileLayout) return;
+
+    const focusableElements = filterPanelRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    );
+    if (!focusableElements?.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = focusableElements[0];
+    const last = focusableElements[focusableElements.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !filterPanelRef.current?.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !filterPanelRef.current?.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(searchInput);
@@ -181,6 +244,7 @@ export default function CatalogueControls({
       <div className="col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] pb-3 pt-[2rem] lg:flex lg:gap-5 lg:pb-4 lg:pt-[9rem]">
         <button
           type="button"
+          ref={desktopFilterButtonRef}
           onClick={onToggleFilters}
           aria-expanded={showFilters}
           aria-controls="catalogue-filters"
@@ -222,20 +286,22 @@ export default function CatalogueControls({
       >
         <button
           type="button"
+          ref={mobileFilterButtonRef}
           onClick={onToggleFilters}
           aria-expanded={showFilters}
           aria-controls="catalogue-filters"
-          className="inline-flex min-h-12 cursor-pointer items-center gap-2 border-0 bg-white px-4 text-base text-[#80766f] shadow-sm"
+          className="inline-flex min-h-12 cursor-pointer items-center gap-2 border-0 bg-white px-4 text-base text-[#80766f] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
         >
           <SlidersHorizontal size={19} strokeWidth={1.5} aria-hidden="true" />
           Filter
         </button>
         <button
           type="button"
+          ref={mobileSearchButtonRef}
           onClick={() => setMobileSearchOpen((current) => !current)}
           aria-expanded={mobileSearchOpen}
           aria-label={mobileSearchOpen ? "Close search" : "Open search"}
-          className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm"
+          className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
         >
           <Search size={21} aria-hidden="true" />
         </button>
@@ -275,7 +341,11 @@ export default function CatalogueControls({
         tabIndex={-1}
       />
       <aside
+        ref={filterPanelRef}
         id="catalogue-filters"
+        role={showFilters && isMobileLayout ? "dialog" : undefined}
+        aria-modal={showFilters && isMobileLayout ? true : undefined}
+        onKeyDown={handleFilterPanelKeyDown}
         aria-hidden={!showFilters}
         inert={!showFilters}
         // Made with AI help.
@@ -286,7 +356,7 @@ export default function CatalogueControls({
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
               aria-expanded={openSections.has("sort")}
               onClick={() => toggleSection("sort")}
             >
@@ -317,7 +387,7 @@ export default function CatalogueControls({
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
               aria-expanded={openSections.has("culture")}
               onClick={() => toggleSection("culture")}
             >
@@ -359,7 +429,7 @@ export default function CatalogueControls({
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
               aria-expanded={openSections.has("artPeriod")}
               onClick={() => toggleSection("artPeriod")}
             >
@@ -401,7 +471,7 @@ export default function CatalogueControls({
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
               aria-expanded={openSections.has("country")}
               onClick={() => toggleSection("country")}
             >
@@ -443,7 +513,7 @@ export default function CatalogueControls({
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
               aria-expanded={openSections.has("period")}
               onClick={() => toggleSection("period")}
             >
@@ -586,7 +656,7 @@ export default function CatalogueControls({
           <section className="border-b border-[#dedbd8]">
             <button
               type="button"
-              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f]"
               aria-expanded={openSections.has("artists")}
               onClick={() => toggleSection("artists")}
             >

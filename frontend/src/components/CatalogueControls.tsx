@@ -1,21 +1,39 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useArtists } from "../hooks/useArtists";
+import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
 import Select from "react-select";
+import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
+import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 
 type CatalogueControlsProps = {
+  search: string;
   onSearch: (value: string) => void;
-  artist: string;
-  onArtistChange: (value: string) => void;
+  artists: string[];
+  onArtistChange: (value: string[]) => void;
+  countries: string[];
+  onCountryChange: (value: string[]) => void;
+  cultures: string[];
+  onCultureChange: (value: string[]) => void;
+  artPeriods: string[];
+  onArtPeriodChange: (value: string[]) => void;
   sort: ArtworkSort | undefined;
   onSortChange: (value: ArtworkSort | undefined) => void;
+  period: ArtworkPeriod | undefined;
+  onPeriodChange: (value: ArtworkPeriod | undefined) => void;
+  dateFrom: number | undefined;
+  dateTo: number | undefined;
+  onDateRangeChange: (from: number | undefined, to: number | undefined) => void;
+  minYear: number;
+  maxYear: number;
   totalCount: number;
   onReset: () => void;
   showFilters: boolean;
   onToggleFilters: () => void;
   paginationVisible: boolean;
 };
+
+type FilterSection = "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
 
 const sortOptions: {
   value: ArtworkSort | "";
@@ -30,29 +48,101 @@ const sortOptions: {
     { value: "YEAR_DESC", label: "Year: newest first" },
   ];
 
+const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
+  { value: "", label: "Any time" },
+  { value: "BEFORE_1500", label: "Before 1500" },
+  { value: "YEARS_1500_1799", label: "1500–1799" },
+  { value: "CENTURY_19", label: "1800s" },
+  { value: "CENTURY_20_PLUS", label: "1900 and later" },
+];
+
+function toFacetOptions(options: ArtworkFacetOption[]) {
+  return options.map(({ value, count }) => ({ value, label: `${value} (${count})` }));
+}
+
+function selectedFacetOptions(values: string[], options: ArtworkFacetOption[]) {
+  return values.map((value) => {
+    const option = options.find((candidate) => candidate.value === value);
+    return { value, label: option ? `${value} (${option.count})` : value };
+  });
+}
+
 export default function CatalogueControls({
+  search,
   onSearch,
-  artist,
+  artists: selectedArtists,
   onArtistChange,
+  countries: selectedCountries,
+  onCountryChange,
+  cultures: selectedCultures,
+  onCultureChange,
+  artPeriods: selectedArtPeriods,
+  onArtPeriodChange,
   sort,
   onSortChange,
+  period,
+  onPeriodChange,
+  dateFrom,
+  dateTo,
+  onDateRangeChange,
+  minYear,
+  maxYear,
   totalCount,
   onReset,
   showFilters,
   onToggleFilters,
   paginationVisible,
 }: CatalogueControlsProps) {
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useState(search);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [openSection, setOpenSection] = useState<"sort" | "artists" | null>(null);
+  const [openSections, setOpenSections] = useState<Set<FilterSection>>(() => new Set());
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
+  const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
+  const [draftFrom, setDraftFrom] = useState(dateFrom ?? minYear);
+  const [draftTo, setDraftTo] = useState(dateTo ?? maxYear);
 
-  const {
-    artists,
-    loading: artistsLoading,
-    error: artistsError,
-  } = useArtists(artistSearch, showFilters);
+  useEffect(() => {
+    setDraftFrom(dateFrom ?? minYear);
+    setDraftTo(dateTo ?? maxYear);
+  }, [dateFrom, dateTo, minYear, maxYear, period]);
+
+  const rangeStart = draftFrom;
+  const rangeEnd = draftTo;
+  const rangeSpan = maxYear - minYear;
+  const rangeStartPercent = ((rangeStart - minYear) / rangeSpan) * 100;
+  const rangeEndPercent = ((rangeEnd - minYear) / rangeSpan) * 100;
+  const hasUnappliedDateRange =
+    rangeStart !== (dateFrom ?? minYear) || rangeEnd !== (dateTo ?? maxYear);
+
+  function toggleSection(section: FilterSection) {
+    setOpenSections((current) => {
+      const next = new Set(current);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
+  }
+
+  const { options: facets, loading: facetsLoading, error: facetsError } = useArtworkFacets({
+    search,
+    artistSearch,
+    artists: selectedArtists,
+    countries: selectedCountries,
+    cultures: selectedCultures,
+    artPeriods: selectedArtPeriods,
+    period,
+    dateFrom,
+    dateTo,
+  }, showFilters);
+
+  const availablePeriodValues = new Set(facets.periods.map(({ value }) => value));
+  const availablePeriodOptions = periodOptions
+    .filter((option) => !option.value || availablePeriodValues.has(option.value) || option.value === period)
+    .map((option) => {
+      const facet = facets.periods.find(({ value }) => value === option.value);
+      return facet ? { ...option, label: `${option.label} (${facet.count})` } : option;
+    });
 
   useEffect(() => {
     if (!showFilters) return;
@@ -76,6 +166,8 @@ export default function CatalogueControls({
     setSearchInput("");
     setArtistSearchInput("");
     setArtistSearch("");
+    setDraftFrom(minYear);
+    setDraftTo(maxYear);
     onReset();
   }
 
@@ -175,17 +267,18 @@ export default function CatalogueControls({
           </button>
         </form>
       )}
-      {showFilters && (
-        <button
-          className="fixed inset-0 z-50 block h-full w-full cursor-pointer border-0 bg-black/40 lg:hidden"
-          onClick={onToggleFilters}
-          aria-label="Close filters"
-        />
-      )}
+      <button
+        className={`fixed inset-0 z-50 block h-full w-full border-0 bg-black/40 lg:hidden ${showFilters ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        onClick={onToggleFilters}
+        aria-label="Close filters"
+        aria-hidden={!showFilters}
+        tabIndex={-1}
+      />
       <aside
         id="catalogue-filters"
-        hidden={!showFilters}
-        className={`${showFilters ? "flex" : "hidden"} fixed inset-y-0 left-0 z-[51] w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] lg:static lg:col-start-1 lg:row-start-2 lg:row-span-4 lg:z-auto lg:w-auto lg:self-stretch lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none`}
+        aria-hidden={!showFilters}
+        inert={!showFilters}
+        className={`fixed inset-y-0 left-0 z-[51] flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] transition-none lg:static lg:col-start-1 lg:row-start-2 lg:row-span-4 lg:z-auto lg:w-auto lg:min-w-0 lg:self-stretch lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
         aria-label="Artwork filters"
       >
         <div className="flex-1">
@@ -193,12 +286,12 @@ export default function CatalogueControls({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
-              aria-expanded={openSection === "sort"}
-              onClick={() => setOpenSection(openSection === "sort" ? null : "sort")}
+              aria-expanded={openSections.has("sort")}
+              onClick={() => toggleSection("sort")}
             >
-              <span>Sort</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "sort" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Sort</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("sort") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
             </button>
-            {openSection === "sort" && (
+            {openSections.has("sort") && (
               <div className="grid gap-2 pb-4 pt-0.5">
                 <label htmlFor="artwork-sort" className="text-xs text-[#80766f]">Sort by</label>
                 <Select
@@ -215,6 +308,7 @@ export default function CatalogueControls({
                     colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
                   })}
                 />
+
               </div>
             )}
           </section>
@@ -223,12 +317,281 @@ export default function CatalogueControls({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
-              aria-expanded={openSection === "artists"}
-              onClick={() => setOpenSection(openSection === "artists" ? null : "artists")}
+              aria-expanded={openSections.has("culture")}
+              onClick={() => toggleSection("culture")}
             >
-              <span>Artists</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSection === "artists" ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Culture</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("culture") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
             </button>
-            {openSection === "artists" && (
+            {openSections.has("culture") && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="culture-filter" className="text-xs text-[#80766f]">Culture</label>
+                <Select
+                  inputId="culture-filter"
+                  instanceId="culture-filter"
+                  className="w-full text-sm"
+                  options={toFacetOptions(facets.cultures)}
+                  value={selectedFacetOptions(selectedCultures, facets.cultures)}
+                  onChange={(options) => onCultureChange(options.map((option) => option.value))}
+                  isMulti
+                  isClearable
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
+                  placeholder="Search or select a culture..."
+                  loadingMessage={() => "Updating available cultures..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available cultures..." : "No cultures with matching artworks"}
+                  styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                {facetsError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not load filter options: {facetsError}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSections.has("artPeriod")}
+              onClick={() => toggleSection("artPeriod")}
+            >
+              <span>Art periods</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artPeriod") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSections.has("artPeriod") && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="art-period-filter" className="text-xs text-[#80766f]">Art period</label>
+                <Select
+                  inputId="art-period-filter"
+                  instanceId="art-period-filter"
+                  className="w-full text-sm"
+                  options={toFacetOptions(facets.artPeriods)}
+                  value={selectedFacetOptions(selectedArtPeriods, facets.artPeriods)}
+                  onChange={(options) => onArtPeriodChange(options.map((option) => option.value))}
+                  isMulti
+                  isClearable
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
+                  placeholder="Search or select an art period..."
+                  loadingMessage={() => "Updating available art periods..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available art periods..." : "No art periods with matching artworks"}
+                  styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                {facetsError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not load filter options: {facetsError}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSections.has("country")}
+              onClick={() => toggleSection("country")}
+            >
+              <span>Around the world</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("country") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSections.has("country") && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="country-filter" className="text-xs text-[#80766f]">Country</label>
+                <Select
+                  inputId="country-filter"
+                  instanceId="country-filter"
+                  className="w-full text-sm"
+                  options={toFacetOptions(facets.countries)}
+                  value={selectedFacetOptions(selectedCountries, facets.countries)}
+                  onChange={(options) => onCountryChange(options.map((option) => option.value))}
+                  isMulti
+                  isClearable
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
+                  placeholder="Search or select a country..."
+                  loadingMessage={() => "Updating available countries..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available countries..." : "No countries with matching artworks"}
+                  styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                {facetsError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    Could not load filter options: {facetsError}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSections.has("period")}
+              onClick={() => toggleSection("period")}
+            >
+              <span>Time travel</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("period") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSections.has("period") && (
+              <div className="grid gap-2 pb-4 pt-0.5">
+                <label htmlFor="artwork-period" className="text-xs text-[#80766f]">Made in</label>
+                <Select
+                  inputId="artwork-period"
+                  instanceId="artwork-period"
+                  className="w-full text-sm"
+                  options={availablePeriodOptions}
+                  value={availablePeriodOptions.find((option) => option.value === (period ?? ""))
+                    ?? periodOptions.find((option) => option.value === (period ?? ""))}
+                  onChange={(option) => onPeriodChange(option?.value || undefined)}
+                  isSearchable={false}
+                  isDisabled={facetsLoading}
+                  styles={{
+                    menu: (base) => ({ ...base, zIndex: 10 }),
+                  }}
+                  theme={(theme) => ({
+                    ...theme,
+                    borderRadius: 2,
+                    colors: { ...theme.colors, primary: "#80766f", primary25: "#f4f1ee", primary50: "#e8e3df", primary75: "#d8d0ca" },
+                  })}
+                />
+                <div className="mt-3 border-t border-[#eeeae7] pt-3">
+                  <p className="mb-2 text-xs text-[#80766f]">Or choose an exact range</p>
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                    <label className="grid min-w-0 gap-1.5 text-xs text-[#514943]">
+                      <span className="flex items-center justify-between gap-2">
+                        <span>From</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          aria-label="From year"
+                          min={minYear}
+                          max={draftTo}
+                          value={draftFrom}
+                          onChange={(event) => {
+                            const value = event.currentTarget.valueAsNumber;
+                            if (!Number.isFinite(value)) return;
+                            const from = Math.max(minYear, Math.min(value, draftTo));
+                            setDraftFrom(from);
+                          }}
+                          className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f]"
+                        />
+                      </span>
+                    </label>
+                    <label className="grid min-w-0 gap-1.5 text-xs text-[#514943]">
+                      <span className="flex items-center justify-between gap-2">
+                        <span>To</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          aria-label="To year"
+                          min={draftFrom}
+                          max={maxYear}
+                          value={draftTo}
+                          onChange={(event) => {
+                            const value = event.currentTarget.valueAsNumber;
+                            if (!Number.isFinite(value)) return;
+                            const to = Math.min(maxYear, Math.max(value, draftFrom));
+                            setDraftTo(to);
+                          }}
+                          className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f]"
+                        />
+                      </span>
+                    </label>
+                  </div>
+                  <div className="year-range mt-4" aria-label="Select an artwork date range">
+                    <div className="year-range__track" aria-hidden="true">
+                      <span
+                        className="year-range__selected"
+                        style={{ left: `${rangeStartPercent}%`, width: `${rangeEndPercent - rangeStartPercent}%` }}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      aria-label="From year slider"
+                      min={minYear}
+                      max={maxYear}
+                      step={1}
+                      value={rangeStart}
+                      onFocus={() => setActiveRangeThumb("from")}
+                      onPointerDown={() => setActiveRangeThumb("from")}
+                      onChange={(event) => {
+                        const from = Math.min(Number(event.currentTarget.value), rangeEnd);
+                        setDraftFrom(from);
+                      }}
+                      className={`year-range__input ${activeRangeThumb === "from" ? "year-range__input--active" : ""}`}
+                    />
+                    <input
+                      type="range"
+                      aria-label="To year slider"
+                      min={minYear}
+                      max={maxYear}
+                      step={1}
+                      value={rangeEnd}
+                      onFocus={() => setActiveRangeThumb("to")}
+                      onPointerDown={() => setActiveRangeThumb("to")}
+                      onChange={(event) => {
+                        const to = Math.max(Number(event.currentTarget.value), rangeStart);
+                        setDraftTo(to);
+                      }}
+                      className={`year-range__input ${activeRangeThumb === "to" ? "year-range__input--active" : ""}`}
+                    />
+                  </div>
+                  {hasUnappliedDateRange && (
+                    <button
+                      type="button"
+                      onClick={() => onDateRangeChange(
+                        rangeStart <= minYear ? undefined : rangeStart,
+                        rangeEnd >= maxYear ? undefined : rangeEnd,
+                      )}
+                      className="mt-3 w-full cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-2.5 text-sm text-white hover:bg-[#6f655f]"
+                    >
+                      Apply date range
+                    </button>
+                  )}
+                  {(dateFrom !== undefined || dateTo !== undefined || hasUnappliedDateRange) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftFrom(minYear);
+                        setDraftTo(maxYear);
+                        onDateRangeChange(undefined, undefined);
+                      }}
+                      className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624]"
+                    >
+                      Clear date range
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="border-b border-[#dedbd8]">
+            <button
+              type="button"
+              className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523]"
+              aria-expanded={openSections.has("artists")}
+              onClick={() => toggleSection("artists")}
+            >
+              <span>Artists</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artists") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+            </button>
+            {openSections.has("artists") && (
               <div className="grid gap-2 pb-4 pt-0.5">
                 <label htmlFor="artist-filter" className="text-xs text-[#80766f]">Artist</label>
                 <Select
@@ -246,22 +609,24 @@ export default function CatalogueControls({
                       primary75: "#d8d0ca",
                     },
                   })}
-                  options={artists.map((name) => ({ value: name, label: name }))}
-                  value={artist ? { value: artist, label: artist } : null}
-                  onChange={(option) => onArtistChange(option?.value ?? "")}
+                  options={toFacetOptions(facets.artists)}
+                  value={selectedFacetOptions(selectedArtists, facets.artists)}
+                  onChange={(options) => onArtistChange(options.map((option) => option.value))}
                   inputValue={artistSearchInput}
                   onInputChange={(value) => setArtistSearchInput(value)}
+                  isMulti
                   isClearable
-                  isLoading={artistsLoading}
+                  isLoading={facetsLoading}
+                  isDisabled={facetsLoading}
                   filterOption={null}
                   placeholder="Search or select an artist..."
-                  loadingMessage={() => "Loading artists..."}
-                  noOptionsMessage={() => artistsLoading ? "Loading artists..." : "No matching artists"}
+                  loadingMessage={() => "Updating available artists..."}
+                  noOptionsMessage={() => facetsLoading ? "Updating available artists..." : "No artists with matching artworks"}
                 />
 
-                {artistsError && (
+                {facetsError && (
                   <p role="alert" className="mt-2 text-sm text-red-700">
-                    Could not load artists: {artistsError}
+                    Could not load filter options: {facetsError}
                   </p>
                 )}
               </div>

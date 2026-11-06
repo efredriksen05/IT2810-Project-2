@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
 import type { Artwork } from "../types/Artwork";
 import type { ArtworkSort } from "../types/ArtworkSort";
+import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 
 export function useArtworks(
   page: number,
   pageSize = 12,
   search = "",
-  artist = "",
+  artists: string[] = [],
+  countries: string[] = [],
+  cultures: string[] = [],
+  artPeriods: string[] = [],
   sort?: ArtworkSort,
+  period?: ArtworkPeriod,
+  dateFrom?: number,
+  dateTo?: number,
 ) {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -34,15 +41,27 @@ export function useArtworks(
                 $limit: Int!
                 $offset: Int!
                 $search: String
-                $artist: String
+                $artists: [String!]
+                $countries: [String!]
+                $cultures: [String!]
+                $artPeriods: [String!]
                 $sort: ArtworkSort
+                $period: ArtworkPeriod
+                $dateFrom: Int
+                $dateTo: Int
               ) {
                 artworks(
                   limit: $limit
                   offset: $offset
                   search: $search
-                  artist: $artist
+                  artists: $artists
+                  countries: $countries
+                  cultures: $cultures
+                  artPeriods: $artPeriods
                   sort: $sort
+                  period: $period
+                  dateFrom: $dateFrom
+                  dateTo: $dateTo
                 ) {
                   totalCount
                   artworks {
@@ -58,8 +77,14 @@ export function useArtworks(
               limit: pageSize,
               offset: (page - 1) * pageSize,
               search,
-              artist,
+              artists,
+              countries,
+              cultures,
+              artPeriods,
               sort,
+              period,
+              dateFrom,
+              dateTo,
             },
           }),
         });
@@ -90,7 +115,7 @@ export function useArtworks(
     fetchArtworks();
 
     return () => controller.abort();
-  }, [page, pageSize, search, artist, sort]);
+  }, [page, pageSize, search, artists, countries, cultures, artPeriods, sort, period, dateFrom, dateTo]);
 
   return { artworks, totalCount, loading, error };
 }

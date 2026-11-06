@@ -20,6 +20,19 @@ export const typeDefs = `#graphql
     totalCount: Int!
   }
 
+  type ArtworkFilterOption {
+    value: String!
+    count: Int!
+  }
+
+  type ArtworkFilterOptions {
+    artists: [ArtworkFilterOption!]!
+    countries: [ArtworkFilterOption!]!
+    cultures: [ArtworkFilterOption!]!
+    artPeriods: [ArtworkFilterOption!]!
+    periods: [ArtworkFilterOption!]!
+  }
+
   type User {
     id: ID!
     username: String!
@@ -55,6 +68,13 @@ export const typeDefs = `#graphql
     YEAR_DESC
   }
 
+  enum ArtworkPeriod {
+    BEFORE_1500
+    YEARS_1500_1799
+    CENTURY_19
+    CENTURY_20_PLUS
+  }
+
   type Query {
     artwork(id: Int!): Artwork
     hello: String!
@@ -65,7 +85,17 @@ export const typeDefs = `#graphql
       offset: Int!
       search: String
       artist: String
+      artists: [String!]
+      country: String
+      countries: [String!]
+      culture: String
+      cultures: [String!]
+      artPeriod: String
+      artPeriods: [String!]
       sort: ArtworkSort
+      period: ArtworkPeriod
+      dateFrom: Int
+      dateTo: Int
     ): ArtworkPage!
 
     artists(
@@ -73,6 +103,22 @@ export const typeDefs = `#graphql
       offset: Int!
       search: String
     ): [String!]!
+
+    countries: [String!]!
+    cultures: [String!]!
+    artPeriods: [String!]!
+
+    artworkFilterOptions(
+      search: String
+      artistSearch: String
+      artists: [String!]
+      countries: [String!]
+      cultures: [String!]
+      artPeriods: [String!]
+      period: ArtworkPeriod
+      dateFrom: Int
+      dateTo: Int
+    ): ArtworkFilterOptions!
 
     myGalleries: [Gallery!]!
     

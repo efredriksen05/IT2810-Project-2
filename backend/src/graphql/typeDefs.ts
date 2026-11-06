@@ -134,6 +134,7 @@ export const typeDefs = `#graphql
     login(username: String!, password: String!): AuthPayload!
     createGallery(title: String!): Gallery!
     addArtworkToGallery(galleryId: ID!, artworkId: Int!): Gallery!
+    removeArtworkFromGallery(galleryId: ID!, artworkId: Int!): Gallery!
     updateProfileImage(image: String!): User!
     updateCoverImage(image: String!): User!
   }

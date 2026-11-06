@@ -22,6 +22,7 @@ export function createResolvers(db: Db) {
       updateProfileImage: userResolvers.updateProfileImage,
       createGallery: galleryResolvers.createGallery,
       addArtworkToGallery: galleryResolvers.addArtworkToGallery,
+      removeArtworkFromGallery: galleryResolvers.removeArtworkFromGallery,
       updateCoverImage: userResolvers.updateCoverImage,
     },
   };

@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
 import { useArtworks } from "../hooks/useArtworks";
 import CatalogueControls from "../components/CatalogueControls";
+import ThemeToggleButton from "../components/ThemeToggleButton";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
+import { useAuthStore } from "../store/authStore";
 
 const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
@@ -48,6 +51,7 @@ export default function HomePage() {
   const paginationRef = useRef<HTMLDivElement>(null);
   const artworkResultsRef = useRef<HTMLDivElement>(null);
   const shouldScrollToPageRef = useRef(false);
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
 
   function handleExploreArtworks() {
     const targetId = window.matchMedia("(min-width: 1024px)").matches
@@ -241,6 +245,16 @@ export default function HomePage() {
 
   return (
     <main>
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-[#dedbd8] bg-white/95 px-4 shadow-sm backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:hidden">
+        <Link
+          to={isLoggedIn ? "/profile" : "/login"}
+          aria-label={isLoggedIn ? "Open profile" : "Open login"}
+          className="grid h-10 w-10 place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10"
+        >
+          <CircleUserRound size={23} strokeWidth={1.5} aria-hidden="true" />
+        </Link>
+        <ThemeToggleButton className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10" />
+      </div>
       <Hero onExploreClick={handleExploreArtworks} />
 
       <section

@@ -1,32 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
-import { CircleUserRound, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
+import { CircleUserRound, Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
 import { useThemeStore } from "../store/themeStore";
 import { useAuthStore } from "../store/authStore";
+import ThemeToggleButton from "./ThemeToggleButton";
 import Select, { type Theme } from "react-select";
 import "./CatalogueControls.css";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
-
-function ThemeToggleButton({ className }: { className: string }) {
-  const isDarkMode = useThemeStore((state) => state.isDarkMode);
-  const toggleTheme = useThemeStore((state) => state.toggleTheme);
-  const label = isDarkMode ? "Switch to light theme" : "Switch to dark theme";
-
-  return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-label={label}
-      aria-pressed={isDarkMode}
-      title={label}
-      className={className}
-    >
-      {isDarkMode ? <Sun size={21} strokeWidth={1.5} /> : <Moon size={21} strokeWidth={1.5} />}
-    </button>
-  );
-}
 
 type CatalogueControlsProps = {
   search: string;
@@ -140,8 +122,8 @@ export default function CatalogueControls({
   onToggleFilters,
   paginationVisible,
 }: CatalogueControlsProps) {
-  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [searchInput, setSearchInput] = useState(search);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Set<FilterSection>>(() => new Set());
@@ -290,7 +272,7 @@ export default function CatalogueControls({
   // AI was primary used here to get the styling we wanted for the filter options.
   return (
     <div className="contents">
-      <div id="catalogue-controls" className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:flex lg:gap-5 lg:px-4 lg:py-4">
+      <div id="catalogue-controls" className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/90 lg:flex lg:gap-5 lg:px-4 lg:py-4">
         <button
           type="button"
           ref={desktopFilterButtonRef}
@@ -306,9 +288,9 @@ export default function CatalogueControls({
         <Link
           to={isLoggedIn ? "/profile" : "/login"}
           aria-label={isLoggedIn ? "Open profile" : "Open login"}
-          className="inline-flex shrink-0 items-center justify-center rounded-full p-1 text-[#80766f] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#c0b5aa] dark:hover:text-white"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#80766f] transition-colors hover:bg-[#f4f1ee] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#c0b5aa] dark:hover:bg-white/10 dark:hover:text-white"
         >
-          <CircleUserRound size={25} strokeWidth={1.5} aria-hidden="true" />
+          <CircleUserRound size={23} strokeWidth={1.5} aria-hidden="true" />
         </Link>
         <ThemeToggleButton className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-[#80766f] transition-colors hover:bg-[#f4f1ee] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#c0b5aa] dark:hover:bg-white/10 dark:hover:text-white" />
 
@@ -363,7 +345,6 @@ export default function CatalogueControls({
         >
           <Search size={21} aria-hidden="true" />
         </button>
-        <ThemeToggleButton className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#f3f0ea]" />
       </div>
       {mobileSearchOpen && !paginationVisible && (
         <form

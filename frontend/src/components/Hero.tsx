@@ -2,10 +2,11 @@ import heroImageBack from "../assets/hero2.png";
 import heroImageFront from "../assets/hero1.png";
 import darkHeroImageBack from "../assets/hero4.jpg";
 import darkHeroImageFront from "../assets/hero3.jpg";
-import { ArrowDown, CircleUserRound, Moon, Sun } from "lucide-react";
+import { ArrowDown, CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 import { useThemeStore } from "../store/themeStore";
+import ThemeToggleButton from "./ThemeToggleButton";
 
 type HeroProps = {
   onExploreClick: () => void;
@@ -14,29 +15,9 @@ type HeroProps = {
 function Hero({ onExploreClick }: HeroProps) {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
-  const toggleTheme = useThemeStore((state) => state.toggleTheme);
 
   return (
-    <section className="relative mx-auto flex min-h-152 max-w-350 items-center justify-between gap-12 px-10 py-16 pt-30">
-      <Link
-        to={isLoggedIn ? "/profile" : "/login"}
-        aria-label={isLoggedIn ? "Open profile" : "Open login"}
-        className="absolute left-10 top-15 text-gray-300 hover:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-500"
-      >
-        <CircleUserRound size={34} strokeWidth={1.5} />
-      </Link>
-
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={isDarkMode ? "Switch to light theme" : "Switch to dark theme"}
-        aria-pressed={isDarkMode}
-        title={isDarkMode ? "Switch to light theme" : "Switch to dark theme"}
-        className="absolute right-10 top-15 rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white"
-      >
-        {isDarkMode ? <Sun size={26} strokeWidth={1.5} /> : <Moon size={26} strokeWidth={1.5} />}
-      </button>
-
+    <section className="relative mx-auto flex min-h-152 max-w-350 items-center justify-between gap-12 px-10 py-16 pt-20">
       <div className="max-w-xl mx-auto translate-y-0 min-[1100px]:translate-y-30">
         <h1 className="font-serif text-5xl sm:text-6xl leading-tight">Artex</h1>
 
@@ -45,6 +26,28 @@ function Hero({ onExploreClick }: HeroProps) {
           From their renowned icons to lesser known works from every corner of
           the globe.
         </p>
+
+        <div className="mt-8 hidden w-full grid-cols-3 gap-2 sm:gap-3 lg:grid" aria-label="Explore Artex">
+          <Link
+            to={isLoggedIn ? "/profile" : "/login"}
+            aria-label={isLoggedIn ? "Open profile" : "Open login"}
+            className="flex min-h-20 flex-col items-center justify-center gap-2 rounded border border-[#dedbd8] bg-white/60 px-2 py-3 text-center text-xs text-[#514943] transition-colors hover:border-[#aaa19a] hover:bg-[#f7f5f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#22211f]/70 dark:text-[#e6dfd6] dark:hover:border-[#777068] dark:hover:bg-[#302e2a] sm:text-sm"
+          >
+            <CircleUserRound size={22} strokeWidth={1.5} aria-hidden="true" />
+            <span>{isLoggedIn ? "Profile" : "Log in"}</span>
+          </Link>
+
+          <ThemeToggleButton showLabel className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-2 rounded border border-[#dedbd8] bg-white/60 px-2 py-3 text-center text-xs text-[#514943] transition-colors hover:border-[#aaa19a] hover:bg-[#f7f5f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#22211f]/70 dark:text-[#e6dfd6] dark:hover:border-[#777068] dark:hover:bg-[#302e2a] sm:text-sm" />
+
+          <button
+            type="button"
+            onClick={onExploreClick}
+            className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-2 rounded border border-[#dedbd8] bg-white/60 px-2 py-3 text-center text-xs text-[#514943] transition-colors hover:border-[#aaa19a] hover:bg-[#f7f5f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#22211f]/70 dark:text-[#e6dfd6] dark:hover:border-[#777068] dark:hover:bg-[#302e2a] sm:text-sm"
+          >
+            <ArrowDown size={20} strokeWidth={1.5} aria-hidden="true" />
+            <span>Explore art</span>
+          </button>
+        </div>
       </div>
 
       <div className="relative hidden min-h-88 w-full items-center justify-center min-[1000px]:flex min-[1000px]:flex-1 lg:min-h-136 lg:justify-end">
@@ -77,14 +80,6 @@ function Hero({ onExploreClick }: HeroProps) {
         />
       </div>
 
-      <button
-        type="button"
-        onClick={onExploreClick}
-        aria-label="Scroll to filters"
-        className="absolute bottom-5 left-1/2 -translate-x-1/2 animate-pulse rounded-full p-3 text-gray-700 transition-colors hover:bg-gray-100 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 motion-reduce:animate-none dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:outline-gray-300"
-      >
-        <ArrowDown aria-hidden="true" size={25} strokeWidth={1.6} />
-      </button>
     </section>
   );
 }

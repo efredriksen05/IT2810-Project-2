@@ -21,6 +21,8 @@ export function createResolvers(db: Db) {
       register: userResolvers.register,
       updateProfileImage: userResolvers.updateProfileImage,
       createGallery: galleryResolvers.createGallery,
+      renameGallery: galleryResolvers.renameGallery,
+      deleteGallery: galleryResolvers.deleteGallery,
       addArtworkToGallery: galleryResolvers.addArtworkToGallery,
       removeArtworkFromGallery: galleryResolvers.removeArtworkFromGallery,
       updateCoverImage: userResolvers.updateCoverImage,

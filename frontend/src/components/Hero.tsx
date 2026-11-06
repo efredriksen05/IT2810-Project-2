@@ -32,8 +32,8 @@ function Hero({ onExploreClick }: HeroProps) {
       />
       <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black/60 lg:hidden" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto w-full max-w-xl translate-y-0 min-[1100px]:translate-y-30">
-        <h1 className="font-serif text-5xl leading-tight text-white sm:text-6xl lg:text-inherit">Artex</h1>
+      <div className="relative z-10 mx-auto flex w-full max-w-xl flex-1 flex-col justify-center text-left min-[1100px]:translate-y-30 lg:flex-none">
+        <h1 className="w-full font-serif text-5xl leading-tight text-white sm:text-6xl lg:text-inherit">Artex</h1>
 
         <p className="mt-8 font-serif text-base leading-7 text-white/90 sm:text-lg sm:leading-8 lg:text-gray-700 dark:lg:text-gray-300">
           Explore thousands of artworks in the Metropolitan Museum´s collection.

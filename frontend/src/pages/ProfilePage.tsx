@@ -262,7 +262,7 @@ export default function ProfilePage() {
     <div className="profile min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <Link
         to="/"
-        className="absolute left-4 top-4 z-20 p-2 hover:text-gray-500 dark:hover:text-gray-300"
+        className="absolute left-4 top-4 z-20 inline-flex items-center rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
       >
         ← Back
       </Link>
@@ -270,7 +270,7 @@ export default function ProfilePage() {
       <button
         type="button"
         onClick={handleLogout}
-        className="absolute right-4 top-4 z-20 cursor-pointer p-2 hover:text-gray-500 dark:hover:text-gray-300"
+        className="absolute right-4 top-4 z-20 cursor-pointer rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
       >
         Log out
       </button>
@@ -346,7 +346,7 @@ export default function ProfilePage() {
         <button
           type="button"
           onClick={() => setShowCreateGallery(true)}
-          className="rounded-full h-12 w-12 border-gray-200 border-2 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:border-[#504b46] dark:hover:bg-[#302e2a]"
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a]"
         >
           <LucidePlus />
         </button>

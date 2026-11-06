@@ -16,7 +16,7 @@ export default function GalleryPage() {
     <section className="relative w-full px-4 pb-12 pt-24 sm:px-8 lg:px-16">
       <Link
         to="/profile"
-        className="absolute left-4 top-4 inline-block p-2 text-gray-700 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-gray-300 dark:hover:text-white"
+        className="absolute left-4 top-4 inline-flex items-center rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
       >
         ← Back to profile
       </Link>

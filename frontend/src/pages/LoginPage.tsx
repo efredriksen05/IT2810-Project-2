@@ -81,7 +81,7 @@ function Login() {
         <div className="w-full max-w-sm">
           <Link
             to="/"
-            className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500 dark:hover:text-gray-300"
+            className="absolute left-4 top-4 z-10 inline-flex items-center rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
           >
             ← Back
           </Link>

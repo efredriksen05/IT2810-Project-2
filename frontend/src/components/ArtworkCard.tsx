@@ -8,6 +8,7 @@ import "./ArtworkCard.css";
 
 type ArtworkCardProps = {
   artwork: Artwork;
+  showGalleryAction?: boolean;
 };
 
 function ArtworkImage({ src, alt }: { src: string; alt: string }) {
@@ -30,7 +31,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export default function ArtworkCard({ artwork }: ArtworkCardProps) {
+export default function ArtworkCard({ artwork, showGalleryAction = true }: ArtworkCardProps) {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
   const location = useLocation();
   const navigate = useNavigate();
@@ -70,20 +71,22 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
         <p className="artwork-card__artist">{artist}</p>
       </Link>
 
-      <button
-        type="button"
-        aria-label={isLoggedIn ? `Add ${artwork.title} to a gallery` : "Sign in to add this artwork to a gallery"}
-        title={isLoggedIn ? "Add to gallery" : "Sign in to add to a gallery"}
-        onClick={() => {
-          if (isLoggedIn) setShowGalleryModal(true);
-          else navigate("/login");
-        }}
-        className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#5b554e] dark:bg-[#292724]/95 dark:text-gray-200 dark:hover:border-gray-400 dark:hover:bg-[#35322e] dark:hover:text-white"
-      >
-        <Plus size={21} strokeWidth={1.7} aria-hidden="true" />
-      </button>
+      {showGalleryAction && (
+        <button
+          type="button"
+          aria-label={isLoggedIn ? `Add ${artwork.title} to a gallery` : "Sign in to add this artwork to a gallery"}
+          title={isLoggedIn ? "Add to gallery" : "Sign in to add to a gallery"}
+          onClick={() => {
+            if (isLoggedIn) setShowGalleryModal(true);
+            else navigate("/login");
+          }}
+          className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#5b554e] dark:bg-[#292724]/95 dark:text-gray-200 dark:hover:border-gray-400 dark:hover:bg-[#35322e] dark:hover:text-white"
+        >
+          <Plus size={21} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      )}
 
-      {showGalleryModal && (
+      {showGalleryAction && showGalleryModal && (
         <AddToGalleryModal
           artworkId={artwork.id}
           onClose={() => setShowGalleryModal(false)}

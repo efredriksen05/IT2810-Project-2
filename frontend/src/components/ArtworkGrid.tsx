@@ -4,9 +4,10 @@ import "./ArtworkGrid.css";
 
 type ArtworkGridProps = {
   artworks: Artwork[];
+  showGalleryActions?: boolean;
 };
 
-export default function ArtworkGrid({ artworks }: ArtworkGridProps) {
+export default function ArtworkGrid({ artworks, showGalleryActions = true }: ArtworkGridProps) {
   if (artworks.length === 0) {
     return <p>No artworks to display.</p>;
   }
@@ -15,7 +16,7 @@ export default function ArtworkGrid({ artworks }: ArtworkGridProps) {
     <ul className="artwork-grid" aria-label="Artwork results" role="list">
       {artworks.map((artwork) => (
         <li key={artwork.id}>
-          <ArtworkCard artwork={artwork} />
+          <ArtworkCard artwork={artwork} showGalleryAction={showGalleryActions} />
         </li>
       ))}
     </ul>

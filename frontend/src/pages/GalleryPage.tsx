@@ -50,7 +50,7 @@ export default function GalleryPage() {
           ) : (
             <>
               <div className="[&_.artwork-grid]:!mx-0">
-                <ArtworkGrid artworks={gallery.artworks} />
+                <ArtworkGrid artworks={gallery.artworks} showGalleryActions={false} />
               </div>
 
               {totalPages > 1 && (

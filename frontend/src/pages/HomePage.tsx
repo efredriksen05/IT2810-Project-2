@@ -48,6 +48,8 @@ export default function HomePage() {
   const [showLoading, setShowLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [paginationVisible, setPaginationVisible] = useState(false);
+  const [galleryVisible, setGalleryVisible] = useState(false);
+  const catalogueRef = useRef<HTMLElement>(null);
   const paginationRef = useRef<HTMLDivElement>(null);
   const artworkResultsRef = useRef<HTMLDivElement>(null);
   const shouldScrollToPageRef = useRef(false);
@@ -100,6 +102,18 @@ export default function HomePage() {
       window.clearTimeout(timer);
     };
   }, [loading]);
+
+  useEffect(() => {
+    const catalogue = catalogueRef.current;
+    if (!catalogue || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setGalleryVisible(entry.isIntersecting),
+      { threshold: 0.01 },
+    );
+    observer.observe(catalogue);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const pagination = paginationRef.current;
@@ -245,7 +259,7 @@ export default function HomePage() {
 
   return (
     <main>
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-[#dedbd8] bg-white/95 px-4 shadow-sm backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden">
         <Link
           to={isLoggedIn ? "/profile" : "/login"}
           aria-label={isLoggedIn ? "Open profile" : "Open login"}
@@ -258,6 +272,7 @@ export default function HomePage() {
       <Hero onExploreClick={handleExploreArtworks} />
 
       <section
+        ref={catalogueRef}
         id="artwork-catalogue"
         className="mx-3 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
         style={{
@@ -293,6 +308,7 @@ export default function HomePage() {
           showFilters={showFilters}
           onToggleFilters={() => setShowFilters((current) => !current)}
           paginationVisible={paginationVisible}
+          galleryVisible={galleryVisible}
         />
         <div className="min-h-6 text-sm text-gray-600 dark:text-gray-400 lg:col-start-2 lg:row-start-2">
           {error && <p role="alert">Error: {error}</p>}

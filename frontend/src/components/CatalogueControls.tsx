@@ -35,6 +35,7 @@ type CatalogueControlsProps = {
   showFilters: boolean;
   onToggleFilters: () => void;
   paginationVisible: boolean;
+  galleryVisible: boolean;
 };
 
 type FilterSection = "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
@@ -121,6 +122,7 @@ export default function CatalogueControls({
   showFilters,
   onToggleFilters,
   paginationVisible,
+  galleryVisible,
 }: CatalogueControlsProps) {
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
@@ -322,7 +324,7 @@ export default function CatalogueControls({
         </p>
       </div>
       <div
-        className={`fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[#dedbd8] bg-white/95 p-2 shadow-lg backdrop-blur transition duration-200 dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:hidden ${paginationVisible ? "pointer-events-none translate-y-24 opacity-0" : "translate-y-0 opacity-100"}`}
+        className={`fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[#dedbd8] bg-white/95 p-2 shadow-lg backdrop-blur transition duration-200 dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:hidden ${galleryVisible && !paginationVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0"}`}
       >
         <button
           type="button"
@@ -346,7 +348,7 @@ export default function CatalogueControls({
           <Search size={21} aria-hidden="true" />
         </button>
       </div>
-      {mobileSearchOpen && !paginationVisible && (
+      {mobileSearchOpen && galleryVisible && !paginationVisible && (
         <form
           role="search"
           onSubmit={handleSubmit}

@@ -17,11 +17,25 @@ function Hero({ onExploreClick }: HeroProps) {
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
 
   return (
-    <section className="relative mx-auto flex min-h-152 max-w-350 items-center justify-between gap-12 px-10 py-16 pt-20">
-      <div className="max-w-xl mx-auto translate-y-0 min-[1100px]:translate-y-30">
-        <h1 className="font-serif text-5xl sm:text-6xl leading-tight">Artex</h1>
+    <section className="relative mx-auto -mt-14 flex min-h-[100svh] max-w-350 flex-col items-center gap-5 overflow-hidden px-6 pb-8 pt-[5.5rem] lg:mt-0 lg:min-h-152 lg:flex-row lg:justify-between lg:gap-12 lg:overflow-visible lg:px-10 lg:py-16 lg:pt-20">
+      <img
+        src={heroImageFront}
+        alt=""
+        aria-hidden="true"
+        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:hidden ${isDarkMode ? "opacity-0" : "opacity-100"}`}
+      />
+      <img
+        src={darkHeroImageFront}
+        alt=""
+        aria-hidden="true"
+        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:hidden ${isDarkMode ? "opacity-100" : "opacity-0"}`}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black/60 lg:hidden" aria-hidden="true" />
 
-        <p className="mt-8 font-serif text-base leading-7 text-gray-700 dark:text-gray-300 sm:text-lg sm:leading-8">
+      <div className="relative z-10 mx-auto w-full max-w-xl translate-y-0 min-[1100px]:translate-y-30">
+        <h1 className="font-serif text-5xl leading-tight text-white sm:text-6xl lg:text-inherit">Artex</h1>
+
+        <p className="mt-8 font-serif text-base leading-7 text-white/90 sm:text-lg sm:leading-8 lg:text-gray-700 dark:lg:text-gray-300">
           Explore thousands of artworks in the Metropolitan Museum´s collection.
           From their renowned icons to lesser known works from every corner of
           the globe.
@@ -50,7 +64,7 @@ function Hero({ onExploreClick }: HeroProps) {
         </div>
       </div>
 
-      <div className="relative hidden min-h-88 w-full items-center justify-center min-[1000px]:flex min-[1000px]:flex-1 lg:min-h-136 lg:justify-end">
+      <div className="relative hidden min-h-88 w-full items-center justify-center lg:flex lg:min-h-136 lg:flex-1 lg:justify-end">
         <img
           src={heroImageBack}
           alt=""
@@ -79,6 +93,16 @@ function Hero({ onExploreClick }: HeroProps) {
           className={`absolute left-1/2 top-1/2 hidden aspect-[843/1081] w-[72%] min-w-[320px] max-w-xl -translate-x-1/2 -translate-y-1/2 object-cover transition-opacity duration-500 ease-in-out motion-reduce:transition-none min-[1000px]:block ${isDarkMode ? "opacity-100" : "opacity-0"}`}
         />
       </div>
+
+      <button
+        type="button"
+        onClick={onExploreClick}
+        aria-label="Scroll to filters"
+        className="relative z-10 mt-auto inline-flex shrink-0 animate-bounce items-center gap-2 rounded-full px-4 py-2 text-sm text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:animate-none lg:hidden"
+      >
+        <ArrowDown size={19} strokeWidth={1.6} aria-hidden="true" />
+        <span>Explore the collection</span>
+      </button>
 
     </section>
   );

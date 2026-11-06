@@ -46,6 +46,8 @@ export default function HomePage() {
   const [showFilters, setShowFilters] = useState(false);
   const [paginationVisible, setPaginationVisible] = useState(false);
   const paginationRef = useRef<HTMLDivElement>(null);
+  const artworkResultsRef = useRef<HTMLDivElement>(null);
+  const shouldScrollToPageRef = useRef(false);
 
   function handleExploreArtworks() {
     const targetId = window.matchMedia("(min-width: 1024px)").matches
@@ -110,6 +112,18 @@ export default function HomePage() {
 
     return () => observer.disconnect();
   }, [totalCount, error]);
+
+  useEffect(() => {
+    if (!shouldScrollToPageRef.current) return;
+    shouldScrollToPageRef.current = false;
+
+    window.requestAnimationFrame(() => {
+      artworkResultsRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }, [page]);
 
   // Made with help from AI.
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
@@ -209,6 +223,7 @@ export default function HomePage() {
 
   function handlePageChange(value: number) {
     setShowLoading(false);
+    shouldScrollToPageRef.current = value > page;
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
   }
@@ -274,7 +289,7 @@ export default function HomePage() {
           <p role="status">{loading && showLoading ? "Loading artworks..." : ""}</p>
         </div>
 
-        <div className="min-w-0 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0" aria-busy={loading}>
+        <div ref={artworkResultsRef} className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0" aria-busy={loading}>
           {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
 
           {!loading && !error && artworks.length === 0 && (

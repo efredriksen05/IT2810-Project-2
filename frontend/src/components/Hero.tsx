@@ -1,10 +1,14 @@
 import heroImageBack from "../assets/hero2.png";
 import heroImageFront from "../assets/hero1.png";
-import { CircleUserRound } from "lucide-react";
+import { ArrowDown, CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 
-function Hero() {
+type HeroProps = {
+  onExploreClick: () => void;
+};
+
+function Hero({ onExploreClick }: HeroProps) {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
 
   return (
@@ -40,6 +44,15 @@ function Hero() {
           className="absolute left-1/2 top-1/2 hidden w-[72%] max-w-xl -translate-x-1/2 -translate-y-1/2 object-contain min-[1000px]:block min-w-[320px]"
         />
       </div>
+
+      <button
+        type="button"
+        onClick={onExploreClick}
+        aria-label="Scroll to filters"
+        className="absolute bottom-5 left-1/2 -translate-x-1/2 animate-pulse rounded-full p-3 text-gray-700 transition-colors hover:bg-gray-100 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 motion-reduce:animate-none"
+      >
+        <ArrowDown aria-hidden="true" size={25} strokeWidth={1.6} />
+      </button>
     </section>
   );
 }

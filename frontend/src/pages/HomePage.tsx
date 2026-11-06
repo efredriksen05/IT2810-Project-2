@@ -47,6 +47,13 @@ export default function HomePage() {
   const [paginationVisible, setPaginationVisible] = useState(false);
   const paginationRef = useRef<HTMLDivElement>(null);
 
+  function handleExploreArtworks() {
+    document.getElementById("artwork-catalogue")?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
   function updateQuery(values: Record<string, string | string[] | undefined>) {
     const next = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(values)) {
@@ -220,9 +227,10 @@ export default function HomePage() {
 
   return (
     <main>
-      <Hero />
+      <Hero onExploreClick={handleExploreArtworks} />
 
       <section
+        id="artwork-catalogue"
         className="mx-3 lg:mx-8 lg:grid lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
         style={{
           gridTemplateColumns: showFilters

@@ -19,8 +19,8 @@ export default function GalleryCard({
       className="block w-64 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700"
     >
       {imageUrls.length === 0 ? (
-        <div className="flex h-40 w-full items-center justify-center rounded-xl bg-gray-200">
-          <span className="text-gray-500">No image yet</span>
+        <div className="flex h-40 w-full items-center justify-center rounded-xl bg-gray-200 dark:bg-[#302e2a]">
+          <span className="text-gray-500 dark:text-gray-400">No image yet</span>
         </div>
       ) : imageUrls.length === 1 ? (
         <img
@@ -63,7 +63,7 @@ export default function GalleryCard({
 
       <h2 className="mt-3 text-lg font-bold">{title}</h2>
 
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-gray-700 dark:text-gray-300">
         {artworkCount} {artworkCount === 1 ? "artwork" : "artworks"}
       </p>
     </Link>

@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
 import { useArtworks } from "../hooks/useArtworks";
 import CatalogueControls from "../components/CatalogueControls";
+import ThemeToggleButton from "../components/ThemeToggleButton";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
+import { useAuthStore } from "../store/authStore";
 
 const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
@@ -45,7 +48,22 @@ export default function HomePage() {
   const [showLoading, setShowLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [paginationVisible, setPaginationVisible] = useState(false);
+  const [galleryVisible, setGalleryVisible] = useState(false);
+  const catalogueRef = useRef<HTMLElement>(null);
   const paginationRef = useRef<HTMLDivElement>(null);
+  const artworkResultsRef = useRef<HTMLDivElement>(null);
+  const shouldScrollToPageRef = useRef(false);
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
+
+  function handleExploreArtworks() {
+    const targetId = window.matchMedia("(min-width: 1024px)").matches
+      ? "catalogue-controls"
+      : "artwork-catalogue";
+    document.getElementById(targetId)?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+  }
 
   function updateQuery(values: Record<string, string | string[] | undefined>) {
     const next = new URLSearchParams(searchParams);
@@ -86,6 +104,18 @@ export default function HomePage() {
   }, [loading]);
 
   useEffect(() => {
+    const catalogue = catalogueRef.current;
+    if (!catalogue || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setGalleryVisible(entry.isIntersecting),
+      { threshold: 0.01 },
+    );
+    observer.observe(catalogue);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const pagination = paginationRef.current;
     if (!pagination || typeof IntersectionObserver === "undefined") {
       setPaginationVisible(false);
@@ -101,29 +131,37 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, [totalCount, error]);
 
+  useEffect(() => {
+    if (!shouldScrollToPageRef.current) return;
+    shouldScrollToPageRef.current = false;
+
+    window.requestAnimationFrame(() => {
+      artworkResultsRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }, [page]);
+
   // Made with help from AI.
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
   useEffect(() => {
     if (loading) return;
 
-    let returnScrollY = location.state?.restoreScrollY;
-    if (typeof returnScrollY !== "number") {
-      try {
-        const savedPosition = sessionStorage.getItem("catalogue-return");
-        if (savedPosition) {
-          const parsed = JSON.parse(savedPosition) as { url?: string; scrollY?: number };
-          if (`${location.pathname}${location.search}` === parsed.url) {
-            returnScrollY = parsed.scrollY;
-          }
-          sessionStorage.removeItem("catalogue-return");
+    let returnScrollY: number | undefined;
+    try {
+      const savedPosition = sessionStorage.getItem("catalogue-return");
+      if (savedPosition) {
+        const parsed = JSON.parse(savedPosition) as { url?: string; scrollY?: number };
+        if (`${location.pathname}${location.search}` === parsed.url) {
+          returnScrollY = parsed.scrollY;
         }
-      } catch {
-      }
-    } else {
-      try {
         sessionStorage.removeItem("catalogue-return");
-      } catch {
       }
+    } catch {
+    }
+    if (typeof returnScrollY !== "number") {
+      returnScrollY = location.state?.restoreScrollY;
     }
 
     if (typeof returnScrollY !== "number") return;
@@ -199,6 +237,7 @@ export default function HomePage() {
 
   function handlePageChange(value: number) {
     setShowLoading(false);
+    shouldScrollToPageRef.current = value > page;
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
   }
@@ -220,10 +259,22 @@ export default function HomePage() {
 
   return (
     <main>
-      <Hero />
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden">
+        <Link
+          to={isLoggedIn ? "/profile" : "/login"}
+          aria-label={isLoggedIn ? "Open profile" : "Open login"}
+          className="grid h-10 w-10 place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10"
+        >
+          <CircleUserRound size={23} strokeWidth={1.5} aria-hidden="true" />
+        </Link>
+        <ThemeToggleButton className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10" />
+      </div>
+      <Hero onExploreClick={handleExploreArtworks} />
 
       <section
-        className="mx-3 lg:mx-8 lg:grid lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
+        ref={catalogueRef}
+        id="artwork-catalogue"
+        className="mx-3 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"
@@ -257,17 +308,18 @@ export default function HomePage() {
           showFilters={showFilters}
           onToggleFilters={() => setShowFilters((current) => !current)}
           paginationVisible={paginationVisible}
+          galleryVisible={galleryVisible}
         />
-        <div className="min-h-6 text-sm text-gray-600 lg:col-start-2 lg:row-start-2">
+        <div className="min-h-6 text-sm text-gray-600 dark:text-gray-400 lg:col-start-2 lg:row-start-2">
           {error && <p role="alert">Error: {error}</p>}
           <p role="status">{loading && showLoading ? "Loading artworks..." : ""}</p>
         </div>
 
-        <div className="min-w-0 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0" aria-busy={loading}>
+        <div ref={artworkResultsRef} className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0" aria-busy={loading}>
           {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
 
           {!loading && !error && artworks.length === 0 && (
-            <p className="my-8 text-gray-600">
+            <p className="my-8 text-gray-600 dark:text-gray-400">
               No artworks match your search and filters. Try changing your
               selections or use Clear all.
             </p>

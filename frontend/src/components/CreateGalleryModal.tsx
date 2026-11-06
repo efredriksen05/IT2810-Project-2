@@ -71,7 +71,7 @@ export default function CreateGalleryModal({
 
   return (
     <div className="fixed inset-0 z-50 flex text-center items-center justify-center bg-black/50">
-      <div className="relative w-3/4 h-3/4 rounded-2xl bg-white p-8 shadow-xl">
+      <div className="relative w-3/4 h-3/4 rounded-2xl bg-white p-8 shadow-xl dark:bg-[#242321] dark:text-[#f3f0ea]">
         <button
           type="button"
           onClick={onClose}
@@ -95,7 +95,7 @@ export default function CreateGalleryModal({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Enter gallery title"
-          className="w-full rounded-lg border mt-10 border-gray-300 p-3 outline-none focus:border-blue-600"
+          className="w-full rounded-lg border mt-10 border-gray-300 p-3 outline-none focus:border-blue-600 dark:border-[#504b46] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
         />
         <button
           type="button"

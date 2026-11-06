@@ -284,7 +284,7 @@ export default function HomePage() {
           onToggleFilters={() => setShowFilters((current) => !current)}
           paginationVisible={paginationVisible}
         />
-        <div className="min-h-6 text-sm text-gray-600 lg:col-start-2 lg:row-start-2">
+        <div className="min-h-6 text-sm text-gray-600 dark:text-gray-400 lg:col-start-2 lg:row-start-2">
           {error && <p role="alert">Error: {error}</p>}
           <p role="status">{loading && showLoading ? "Loading artworks..." : ""}</p>
         </div>
@@ -293,7 +293,7 @@ export default function HomePage() {
           {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
 
           {!loading && !error && artworks.length === 0 && (
-            <p className="my-8 text-gray-600">
+            <p className="my-8 text-gray-600 dark:text-gray-400">
               No artworks match your search and filters. Try changing your
               selections or use Clear all.
             </p>

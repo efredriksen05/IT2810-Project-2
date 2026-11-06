@@ -14,17 +14,19 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
-    return <div className="artwork-card__placeholder">Image unavailable</div>;
+    return <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">Image unavailable</div>;
   }
 
   return (
-    <img
-      className="artwork-card__image"
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setHasError(true)}
-    />
+    <div className="overflow-hidden">
+      <img
+        className="artwork-card__image transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onError={() => setHasError(true)}
+      />
+    </div>
   );
 }
 
@@ -47,9 +49,10 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
   }
 
   return (
-    <article className="artwork-card relative">
+    <article className="artwork-card relative border-[#dedede] bg-white text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
       <Link
         to={`/artworks/${artwork.id}`}
+        className="group block"
         state={{ from: `${location.pathname}${location.search}`, scrollY: window.scrollY }}
         onClick={rememberCataloguePosition}
       >
@@ -60,7 +63,7 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
             alt={artwork.image_url || `${artwork.title} by ${artist}`}
           />
         ) : (
-          <div className="artwork-card__placeholder">Image unavailable</div>
+          <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">Image unavailable</div>
         )}
 
         <h3 className="artwork-card__title">{artwork.title}</h3>
@@ -75,7 +78,7 @@ export default function ArtworkCard({ artwork }: ArtworkCardProps) {
           if (isLoggedIn) setShowGalleryModal(true);
           else navigate("/login");
         }}
-        className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
+        className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#5b554e] dark:bg-[#292724]/95 dark:text-gray-200 dark:hover:border-gray-400 dark:hover:bg-[#35322e] dark:hover:text-white"
       >
         <Plus size={21} strokeWidth={1.7} aria-hidden="true" />
       </button>

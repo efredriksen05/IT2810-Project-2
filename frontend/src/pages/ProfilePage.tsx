@@ -259,10 +259,10 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="profile">
+    <div className="profile min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <Link
         to="/"
-        className="absolute left-4 top-4 z-20 p-2 hover:text-gray-500"
+        className="absolute left-4 top-4 z-20 p-2 hover:text-gray-500 dark:hover:text-gray-300"
       >
         ← Back
       </Link>
@@ -270,7 +270,7 @@ export default function ProfilePage() {
       <button
         type="button"
         onClick={handleLogout}
-        className="absolute right-4 top-4 z-20 cursor-pointer p-2 hover:text-gray-500"
+        className="absolute right-4 top-4 z-20 cursor-pointer p-2 hover:text-gray-500 dark:hover:text-gray-300"
       >
         Log out
       </button>
@@ -295,7 +295,7 @@ export default function ProfilePage() {
 
         <label
           htmlFor="cover-image-input"
-          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100"
+          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e]"
         >
           Change
         </label>
@@ -309,7 +309,7 @@ export default function ProfilePage() {
         />
       </div>
       <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
-        <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300">
+        <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300 dark:border-[#171615]">
           {isLoadingImages ? (
             <div className="h-full w-full animate-pulse rounded-full bg-gray-300" />
           ) : profileImage ? (
@@ -346,7 +346,7 @@ export default function ProfilePage() {
         <button
           type="button"
           onClick={() => setShowCreateGallery(true)}
-          className="rounded-full h-12 w-12 border-gray-200 border-2 flex items-center justify-center cursor-pointer hover:bg-gray-100"
+          className="rounded-full h-12 w-12 border-gray-200 border-2 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:border-[#504b46] dark:hover:bg-[#302e2a]"
         >
           <LucidePlus />
         </button>
@@ -361,7 +361,7 @@ export default function ProfilePage() {
         {isLoading ? (
           <p>Loading galleries...</p>
         ) : galleries.length === 0 ? (
-          <p className="text-gray-500">No galleries created</p>
+          <p className="text-gray-500 dark:text-gray-400">No galleries created</p>
         ) : (
           <div className="flex flex-wrap gap-6">
             {galleries.map((gallery) => (

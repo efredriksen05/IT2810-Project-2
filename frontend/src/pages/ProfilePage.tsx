@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Gallery } from "../types/Gallery";
 import CreateGalleryModal from "../components/CreateGalleryModal";
 import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 
 const coverColors = [
@@ -18,6 +18,26 @@ const coverColors = [
 
 export default function ProfilePage() {
   const navigate = useNavigate();
+  const { pathname, search, hash, state } = useLocation();
+
+  const [successMessage, setSuccessMessage] = useState<string>(() =>
+    typeof state?.successMessage === "string" ? state.successMessage : "",
+  );
+
+  useEffect(() => {
+    if (!successMessage) return;
+
+    navigate(`${pathname}${search}${hash}`, {
+      replace: true,
+      state: null,
+    });
+
+    const timer = window.setTimeout(() => {
+      setSuccessMessage("");
+    }, 6000);
+
+    return () => window.clearTimeout(timer);
+  }, [successMessage, navigate, pathname, search, hash]);
 
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
@@ -260,6 +280,18 @@ export default function ProfilePage() {
 
   return (
     <div className="profile min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
+      >
+        {successMessage && (
+          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
+            {successMessage}
+          </p>
+        )}
+      </div>
       <Link
         to="/"
         className="absolute left-4 top-4 z-20 inline-flex items-center rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
@@ -362,7 +394,9 @@ export default function ProfilePage() {
         {isLoading ? (
           <p>Loading galleries...</p>
         ) : galleries.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400">No galleries created</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            No galleries created
+          </p>
         ) : (
           <div className="flex flex-wrap gap-6">
             {galleries.map((gallery) => (

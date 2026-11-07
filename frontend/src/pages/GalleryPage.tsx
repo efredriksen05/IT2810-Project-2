@@ -1,7 +1,9 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useGallery } from "../hooks/useGallery";
 import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
 import { useRenameGallery } from "../hooks/useRenameGallery";
+import { useDeleteGallery } from "../hooks/useDeleteGallery";
+import DeleteGalleryDialog from "../components/DeleteGalleryDialog";
 import type { Artwork } from "../types/Artwork";
 import { useState, useEffect } from "react";
 import { Trash2, Pencil } from "lucide-react";
@@ -10,6 +12,10 @@ import Pagination from "../components/Pagination";
 
 export default function GalleryPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
   const [page, setPage] = useState(1);
   const pageSize = 12;
 
@@ -72,6 +78,17 @@ export default function GalleryPage() {
     setTitleInput(updatedGallery.title);
     setRefreshKey((current) => current + 1);
     setSuccessMessage("Gallery name updated.");
+  }
+
+  async function handleDeleteGallery() {
+    const deletedId = await deleteGallery(id);
+
+    if (!deletedId) return;
+
+    navigate("/profile", {
+      replace: true,
+      state: { successMessage: "Gallery deleted." },
+    });
   }
 
   async function handleRemove(artwork: Artwork) {
@@ -229,10 +246,21 @@ export default function GalleryPage() {
           </header>
 
           {isEditing && (
-            <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
-              Removing an artwork saves immediately and only removes it from
-              this gallery.
-            </p>
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Removing an artwork saves immediately and only removes it from
+                this gallery.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setShowDeleteDialog(true)}
+                disabled={renaming || removingId !== null}
+                className="min-h-11 shrink-0 cursor-pointer self-start rounded border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+              >
+                Delete gallery
+              </button>
+            </div>
           )}
 
           {gallery.totalCount === 0 ? (
@@ -278,6 +306,15 @@ export default function GalleryPage() {
             </>
           )}
         </div>
+      )}
+      {showDeleteDialog && gallery && (
+        <DeleteGalleryDialog
+          title={gallery.title}
+          deleting={deleting}
+          error={deleteError}
+          onCancel={() => setShowDeleteDialog(false)}
+          onConfirm={() => void handleDeleteGallery()}
+        />
       )}
     </section>
   );

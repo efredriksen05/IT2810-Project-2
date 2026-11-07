@@ -1,9 +1,10 @@
 import { Link, useParams } from "react-router-dom";
 import { useGallery } from "../hooks/useGallery";
 import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
+import { useRenameGallery } from "../hooks/useRenameGallery";
 import type { Artwork } from "../types/Artwork";
 import { useState, useEffect } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, Pencil } from "lucide-react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Pagination from "../components/Pagination";
 
@@ -15,6 +16,10 @@ export default function GalleryPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [successMessage, setSuccessMessage] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [titleInput, setTitleInput] = useState("");
+  const [isRenaming, setIsRenaming] = useState(false);
+
+  const { renameGallery, renaming, error: renameError } = useRenameGallery();
 
   const { gallery, loading, error } = useGallery(
     id,
@@ -39,6 +44,35 @@ export default function GalleryPage() {
 
     return () => window.clearTimeout(timer);
   }, [successMessage]);
+
+  function handleToggleEditing() {
+    setIsRenaming(false);
+    setIsEditing((current) => !current);
+  }
+
+  function handleStartRenaming() {
+    if (!gallery) return;
+
+    setTitleInput(gallery.title);
+    setIsRenaming(true);
+  }
+
+  function handleCancelRenaming() {
+    setIsRenaming(false);
+  }
+
+  async function handleRename() {
+    setSuccessMessage("");
+
+    const updatedGallery = await renameGallery(id, titleInput);
+
+    if (!updatedGallery) return;
+    setIsRenaming(false);
+
+    setTitleInput(updatedGallery.title);
+    setRefreshKey((current) => current + 1);
+    setSuccessMessage("Gallery name updated.");
+  }
 
   async function handleRemove(artwork: Artwork) {
     setSuccessMessage("");
@@ -98,9 +132,83 @@ export default function GalleryPage() {
       ) : (
         <div>
           <header className="mb-8 flex flex-col gap-3 border-b border-gray-300 pb-6 dark:border-[#504b46] sm:flex-row sm:items-end sm:justify-between sm:gap-8">
-            <h1 className="min-w-0 break-words font-serif text-4xl font-normal leading-tight sm:text-5xl">
-              {gallery.title}
-            </h1>
+            <div className="min-w-0 flex-1">
+              {isRenaming ? (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void handleRename();
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && !renaming) {
+                      event.preventDefault();
+                      handleCancelRenaming();
+                    }
+                  }}
+                  className="flex max-w-xl flex-wrap items-center gap-3"
+                >
+                  <label htmlFor="gallery-title" className="sr-only">
+                    Gallery name
+                  </label>
+
+                  <input
+                    ref={(input) => input?.focus()}
+                    id="gallery-title"
+                    name="title"
+                    type="text"
+                    value={titleInput}
+                    onChange={(event) => setTitleInput(event.target.value)}
+                    required
+                    disabled={renaming}
+                    className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={renaming || !titleInput.trim()}
+                    className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-[#302e2a]"
+                  >
+                    {renaming ? "Saving..." : "Save"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCancelRenaming}
+                    disabled={renaming}
+                    className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:hover:bg-[#302e2a]"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <h1 className="min-w-0 break-words font-serif text-4xl font-normal leading-tight sm:text-5xl">
+                    {gallery.title}
+                  </h1>
+
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={handleStartRenaming}
+                      aria-label="Rename gallery"
+                      title="Rename gallery"
+                      className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-300 dark:hover:bg-[#302e2a]"
+                    >
+                      <Pencil size={20} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {isRenaming && renameError && (
+                <p
+                  role="alert"
+                  className="mt-3 text-sm text-red-700 dark:text-red-400"
+                >
+                  Could not rename gallery: {renameError}
+                </p>
+              )}
+            </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-4">
               <p className="shrink-0 text-sm text-gray-600 sm:pb-1 sm:text-base">
@@ -110,7 +218,8 @@ export default function GalleryPage() {
 
               <button
                 type="button"
-                onClick={() => setIsEditing((current) => !current)}
+                onClick={handleToggleEditing}
+                disabled={renaming}
                 aria-pressed={isEditing}
                 className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
               >
@@ -120,9 +229,9 @@ export default function GalleryPage() {
           </header>
 
           {isEditing && (
-            <p className="mb-6 text-sm text-gray-600">
-              Changes are saved immediately. Removing an artwork only removes it
-              from this gallery.
+            <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
+              Removing an artwork saves immediately and only removes it from
+              this gallery.
             </p>
           )}
 

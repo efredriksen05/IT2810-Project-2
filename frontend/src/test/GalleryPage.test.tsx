@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, act, fireEvent } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { render, screen, act, fireEvent, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import GalleryPage from "../pages/GalleryPage";
 import { useGallery } from "../hooks/useGallery";
 import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
+import { useRenameGallery } from "../hooks/useRenameGallery";
+import { useDeleteGallery } from "../hooks/useDeleteGallery";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("../hooks/useGallery", () => ({
@@ -23,11 +25,40 @@ const mockRemoveArtwork =
 
 const mockedUseGallery = vi.mocked(useGallery);
 
+vi.mock("../hooks/useRenameGallery", () => ({
+  useRenameGallery: vi.fn(),
+}));
+
+vi.mock("../hooks/useDeleteGallery", () => ({
+  useDeleteGallery: vi.fn(),
+}));
+
+const mockedUseRenameGallery = vi.mocked(useRenameGallery);
+const mockedUseDeleteGallery = vi.mocked(useDeleteGallery);
+
+const mockRenameGallery =
+  vi.fn<ReturnType<typeof useRenameGallery>["renameGallery"]>();
+
+const mockDeleteGallery =
+  vi.fn<ReturnType<typeof useDeleteGallery>["deleteGallery"]>();
+
+function ProfileDestination() {
+  const location = useLocation();
+
+  return (
+    <div>
+      <h1>Profile page</h1>
+      <p>{location.state?.successMessage}</p>
+    </div>
+  );
+}
+
 function renderGalleryPage() {
   return render(
     <MemoryRouter initialEntries={["/galleries/test-gallery"]}>
       <Routes>
         <Route path="/galleries/:id" element={<GalleryPage />} />
+        <Route path="/profile" element={<ProfileDestination />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -36,6 +67,18 @@ function renderGalleryPage() {
 describe("GalleryPage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+
+    mockedUseRenameGallery.mockReturnValue({
+      renameGallery: mockRenameGallery,
+      renaming: false,
+      error: "",
+    });
+
+    mockedUseDeleteGallery.mockReturnValue({
+      deleteGallery: mockDeleteGallery,
+      deleting: false,
+      error: "",
+    });
 
     mockedUseRemoveArtworkFromGallery.mockReturnValue({
       removeArtwork: mockRemoveArtwork,
@@ -535,5 +578,287 @@ describe("GalleryPage", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("renames the gallery and shows success feedback", async () => {
+    const user = userEvent.setup();
+
+    mockedUseGallery.mockImplementation((...args) => ({
+      gallery: {
+        id: "test-gallery",
+        title: args[3] === 0 ? "My gallery" : "Updated gallery",
+        totalCount: 0,
+        artworks: [],
+      },
+      loading: false,
+      error: "",
+    }));
+
+    mockRenameGallery.mockResolvedValue({
+      id: "test-gallery",
+      userId: "owner",
+      title: "Updated gallery",
+      artworkIds: [],
+    });
+
+    renderGalleryPage();
+
+    expect(
+      screen.queryByRole("textbox", { name: "Gallery name" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Edit gallery" }));
+    await user.click(screen.getByRole("button", { name: "Rename gallery" }));
+
+    const input = screen.getByRole("textbox", { name: "Gallery name" });
+
+    expect(input).toHaveValue("My gallery");
+
+    await user.clear(input);
+    await user.type(input, "Updated gallery");
+    await user.click(screen.getByRole("button", { name: "Save", exact: true }));
+
+    expect(mockRenameGallery).toHaveBeenCalledExactlyOnceWith(
+      "test-gallery",
+      "Updated gallery",
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Updated gallery" }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Gallery name updated.",
+    );
+
+    expect(
+      screen.queryByRole("textbox", { name: "Gallery name" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each(["Cancel", "Escape"])(
+    "cancels renaming with %s without saving",
+    async (action) => {
+      const user = userEvent.setup();
+
+      mockedUseGallery.mockReturnValue({
+        gallery: {
+          id: "test-gallery",
+          title: "My gallery",
+          totalCount: 0,
+          artworks: [],
+        },
+        loading: false,
+        error: "",
+      });
+
+      renderGalleryPage();
+
+      await user.click(screen.getByRole("button", { name: "Edit gallery" }));
+      await user.click(screen.getByRole("button", { name: "Rename gallery" }));
+
+      const input = screen.getByRole("textbox", { name: "Gallery name" });
+
+      await user.clear(input);
+      await user.type(input, "Unsaved name");
+
+      if (action === "Cancel") {
+        await user.click(screen.getByRole("button", { name: "Cancel" }));
+      } else {
+        await user.keyboard("{Escape}");
+      }
+
+      expect(mockRenameGallery).not.toHaveBeenCalled();
+
+      expect(
+        screen.getByRole("heading", { name: "My gallery" }),
+      ).toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("textbox", { name: "Gallery name" }),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Rename gallery" }));
+
+      expect(screen.getByRole("textbox", { name: "Gallery name" })).toHaveValue(
+        "My gallery",
+      );
+    },
+  );
+
+  it("keeps the name editor open and shows an error when renaming fails", async () => {
+    const user = userEvent.setup();
+
+    mockedUseGallery.mockReturnValue({
+      gallery: {
+        id: "test-gallery",
+        title: "My gallery",
+        totalCount: 0,
+        artworks: [],
+      },
+      loading: false,
+      error: "",
+    });
+
+    mockRenameGallery.mockResolvedValue(null);
+
+    mockedUseRenameGallery.mockReturnValue({
+      renameGallery: mockRenameGallery,
+      renaming: false,
+      error: "Network error",
+    });
+
+    renderGalleryPage();
+
+    await user.click(screen.getByRole("button", { name: "Edit gallery" }));
+    await user.click(screen.getByRole("button", { name: "Rename gallery" }));
+
+    const input = screen.getByRole("textbox", { name: "Gallery name" });
+
+    await user.clear(input);
+    await user.type(input, "Updated gallery");
+    await user.click(screen.getByRole("button", { name: "Save", exact: true }));
+
+    expect(mockRenameGallery).toHaveBeenCalledExactlyOnceWith(
+      "test-gallery",
+      "Updated gallery",
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Could not rename gallery: Network error",
+    );
+
+    expect(input).toHaveValue("Updated gallery");
+    expect(input).toBeInTheDocument();
+
+    expect(screen.getByRole("status")).not.toHaveTextContent(
+      "Gallery name updated.",
+    );
+
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12, 0);
+  });
+
+  it("cancels gallery deletion without deleting the gallery", async () => {
+    const user = userEvent.setup();
+
+    mockedUseGallery.mockReturnValue({
+      gallery: {
+        id: "test-gallery",
+        title: "My gallery",
+        totalCount: 0,
+        artworks: [],
+      },
+      loading: false,
+      error: "",
+    });
+
+    renderGalleryPage();
+
+    await user.click(screen.getByRole("button", { name: "Edit gallery" }));
+    await user.click(screen.getByRole("button", { name: "Delete gallery" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Delete gallery?" });
+
+    expect(dialog).toHaveTextContent("My gallery");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    expect(mockDeleteGallery).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(
+      screen.queryByRole("dialog", { name: "Delete gallery?" }),
+    ).not.toBeInTheDocument();
+
+    expect(mockDeleteGallery).not.toHaveBeenCalled();
+
+    expect(
+      screen.getByRole("heading", { name: "My gallery" }),
+    ).toBeInTheDocument();
+  });
+
+  it("deletes the gallery after confirmation and navigates to the profile", async () => {
+    const user = userEvent.setup();
+
+    mockedUseGallery.mockReturnValue({
+      gallery: {
+        id: "test-gallery",
+        title: "My gallery",
+        totalCount: 0,
+        artworks: [],
+      },
+      loading: false,
+      error: "",
+    });
+
+    mockDeleteGallery.mockResolvedValue("test-gallery");
+
+    renderGalleryPage();
+
+    await user.click(screen.getByRole("button", { name: "Edit gallery" }));
+    await user.click(screen.getByRole("button", { name: "Delete gallery" }));
+
+    expect(mockDeleteGallery).not.toHaveBeenCalled();
+
+    const dialog = screen.getByRole("dialog", { name: "Delete gallery?" });
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Delete gallery" }),
+    );
+
+    expect(mockDeleteGallery).toHaveBeenCalledExactlyOnceWith("test-gallery");
+
+    expect(
+      await screen.findByRole("heading", { name: "Profile page" }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("Gallery deleted.")).toBeInTheDocument();
+  });
+
+  it("keeps the gallery and shows an error when deletion fails", async () => {
+    const user = userEvent.setup();
+
+    mockedUseGallery.mockReturnValue({
+      gallery: {
+        id: "test-gallery",
+        title: "My gallery",
+        totalCount: 0,
+        artworks: [],
+      },
+      loading: false,
+      error: "",
+    });
+
+    mockDeleteGallery.mockResolvedValue(null);
+
+    mockedUseDeleteGallery.mockReturnValue({
+      deleteGallery: mockDeleteGallery,
+      deleting: false,
+      error: "Network error",
+    });
+
+    renderGalleryPage();
+
+    await user.click(screen.getByRole("button", { name: "Edit gallery" }));
+    await user.click(screen.getByRole("button", { name: "Delete gallery" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Delete gallery?" });
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Delete gallery" }),
+    );
+
+    expect(mockDeleteGallery).toHaveBeenCalledExactlyOnceWith("test-gallery");
+
+    expect(dialog).toBeInTheDocument();
+
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Could not delete gallery: Network error",
+    );
+
+    expect(
+      screen.queryByRole("heading", { name: "Profile page" }),
+    ).not.toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
   });
 });

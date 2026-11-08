@@ -616,7 +616,7 @@ describe("GalleryPage", () => {
 
     await user.clear(input);
     await user.type(input, "Updated gallery");
-    await user.click(screen.getByRole("button", { name: "Save", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Save$/ }));
 
     expect(mockRenameGallery).toHaveBeenCalledExactlyOnceWith(
       "test-gallery",
@@ -717,7 +717,7 @@ describe("GalleryPage", () => {
 
     await user.clear(input);
     await user.type(input, "Updated gallery");
-    await user.click(screen.getByRole("button", { name: "Save", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Save$/}));
 
     expect(mockRenameGallery).toHaveBeenCalledExactlyOnceWith(
       "test-gallery",

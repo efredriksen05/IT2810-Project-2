@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
+import { MemoryRouter } from "react-router-dom";
 import CatalogueControls from "../components/CatalogueControls";
 import { useArtworkFacets } from "../hooks/useArtworkFacets";
 
@@ -64,7 +65,9 @@ describe("CatalogueControls filters", () => {
 
   it("opens multiple filter categories independently", async () => {
     const user = userEvent.setup();
-    render(<CatalogueControls {...createProps({ showFilters: true })} />);
+    render(<CatalogueControls {...createProps({ showFilters: true })} />, {
+      wrapper: MemoryRouter,
+    });
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
     await user.click(screen.getByRole("button", { name: "Culture" }));
@@ -75,7 +78,9 @@ describe("CatalogueControls filters", () => {
 
   it("shows only country options with matching artworks", async () => {
     const user = userEvent.setup();
-    render(<CatalogueControls {...createProps({ showFilters: true })} />);
+    render(<CatalogueControls {...createProps({ showFilters: true })} />, {
+      wrapper: MemoryRouter,
+    });
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
     await user.click(screen.getByLabelText("Country"));
@@ -106,6 +111,7 @@ describe("CatalogueControls filters", () => {
           onCountryChange,
         })}
       />,
+      { wrapper: MemoryRouter },
     );
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
@@ -126,6 +132,7 @@ describe("CatalogueControls filters", () => {
           onCountryChange,
         })}
       />,
+      { wrapper: MemoryRouter },
     );
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
@@ -148,6 +155,7 @@ describe("CatalogueControls filters", () => {
           onReset,
         })}
       />,
+      { wrapper: MemoryRouter },
     );
 
     await user.click(screen.getByRole("button", { name: "Clear all" }));
@@ -161,6 +169,7 @@ describe("CatalogueControls filters", () => {
       <CatalogueControls
         {...createProps({ showFilters: true, onDateRangeChange })}
       />,
+      { wrapper: MemoryRouter },
     );
 
     await user.click(screen.getByRole("button", { name: "Time travel" }));
@@ -186,9 +195,13 @@ describe("CatalogueControls mobile search", () => {
 
   it("closes mobile search when pagination appears and allows reopening later", async () => {
     const user = userEvent.setup();
-    const props = createProps();
+    const props = createProps({
+      galleryVisible: true,
+    });
 
-    const { rerender } = render(<CatalogueControls {...props} />);
+    const { rerender } = render(<CatalogueControls {...props} />, {
+      wrapper: MemoryRouter,
+    });
 
     const findMobileSearch = () =>
       screen.queryByLabelText("Search artworks by title or artist", {

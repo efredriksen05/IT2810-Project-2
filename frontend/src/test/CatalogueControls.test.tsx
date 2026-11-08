@@ -47,6 +47,7 @@ function createProps(
     showFilters: false,
     onToggleFilters: vi.fn(),
     paginationVisible: false,
+    galleryVisible: false,
     ...overrides,
   };
 }

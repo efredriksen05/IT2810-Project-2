@@ -108,6 +108,75 @@ export function createGalleryResolvers(db: Db) {
       };
     },
 
+    renameGallery: async (
+      _parent: unknown,
+      args: { galleryId: string; title: string },
+      context: Context,
+    ) => {
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      if (!ObjectId.isValid(args.galleryId)) {
+        throw new GraphQLError("Invalid gallery");
+      }
+
+      const title = args.title.trim();
+
+      if (!title) {
+        throw new GraphQLError("Gallery title cannot be empty");
+      }
+
+      const gallery = await db.collection("galleries").findOneAndUpdate(
+        {
+          _id: new ObjectId(args.galleryId),
+          userId: new ObjectId(context.userId),
+        },
+        {
+          $set: { title },
+        },
+        {
+          returnDocument: "after",
+        },
+      );
+
+      if (!gallery) {
+        throw new GraphQLError("Gallery not found");
+      }
+
+      return {
+        id: gallery._id.toString(),
+        userId: gallery.userId.toString(),
+        title: gallery.title,
+        artworkIds: gallery.artworkIds,
+      };
+    },
+
+    deleteGallery: async (
+      _parent: unknown,
+      args: { galleryId: string },
+      context: Context,
+    ) => {
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      if (!ObjectId.isValid(args.galleryId)) {
+        throw new GraphQLError("Invalid gallery");
+      }
+
+      const result = await db.collection("galleries").deleteOne({
+        _id: new ObjectId(args.galleryId),
+        userId: new ObjectId(context.userId),
+      });
+
+      if (result.deletedCount === 0) {
+        throw new GraphQLError("Gallery not found");
+      }
+
+      return args.galleryId;
+    },
+
     removeArtworkFromGallery: async (
       _parent: unknown,
       args: { galleryId: string; artworkId: number },

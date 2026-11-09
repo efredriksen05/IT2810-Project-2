@@ -1,15 +1,22 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
 import { useArtworks } from "../hooks/useArtworks";
+
 import CatalogueControls from "../components/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 import { useAuthStore } from "../store/authStore";
+import { useDelayedLoading } from "../hooks/useDelayedLoading";
 
 const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
@@ -19,33 +26,56 @@ export default function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const [page, setPage] = useState(() => Math.max(1, Number(searchParams.get("page")) || 1));
+  const [page, setPage] = useState(() =>
+    Math.max(1, Number(searchParams.get("page")) || 1),
+  );
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [artists, setArtists] = useState(() => searchParams.getAll("artist"));
-  const [countries, setCountries] = useState(() => searchParams.getAll("country"));
-  const [cultures, setCultures] = useState(() => searchParams.getAll("culture"));
-  const [artPeriods, setArtPeriods] = useState(() => searchParams.getAll("artPeriod"));
+  const [countries, setCountries] = useState(() =>
+    searchParams.getAll("country"),
+  );
+  const [cultures, setCultures] = useState(() =>
+    searchParams.getAll("culture"),
+  );
+  const [artPeriods, setArtPeriods] = useState(() =>
+    searchParams.getAll("artPeriod"),
+  );
   const [sort, setSort] = useState<ArtworkSort | undefined>(() => {
     const value = searchParams.get("sort");
-    return ["TITLE_ASC", "TITLE_DESC", "ARTIST_ASC", "ARTIST_DESC", "YEAR_ASC", "YEAR_DESC"].includes(value ?? "")
+    return [
+      "TITLE_ASC",
+      "TITLE_DESC",
+      "ARTIST_ASC",
+      "ARTIST_DESC",
+      "YEAR_ASC",
+      "YEAR_DESC",
+    ].includes(value ?? "")
       ? (value as ArtworkSort)
       : undefined;
   });
   const [period, setPeriod] = useState<ArtworkPeriod | undefined>(() => {
     const value = searchParams.get("period");
-    return ["BEFORE_1500", "YEARS_1500_1799", "CENTURY_19", "CENTURY_20_PLUS"].includes(value ?? "")
+    return [
+      "BEFORE_1500",
+      "YEARS_1500_1799",
+      "CENTURY_19",
+      "CENTURY_20_PLUS",
+    ].includes(value ?? "")
       ? (value as ArtworkPeriod)
       : undefined;
   });
   const [dateFrom, setDateFrom] = useState<number | undefined>(() => {
     const value = Number(searchParams.get("dateFrom"));
-    return searchParams.has("dateFrom") && Number.isFinite(value) ? value : undefined;
+    return searchParams.has("dateFrom") && Number.isFinite(value)
+      ? value
+      : undefined;
   });
   const [dateTo, setDateTo] = useState<number | undefined>(() => {
     const value = Number(searchParams.get("dateTo"));
-    return searchParams.has("dateTo") && Number.isFinite(value) ? value : undefined;
+    return searchParams.has("dateTo") && Number.isFinite(value)
+      ? value
+      : undefined;
   });
-  const [showLoading, setShowLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [paginationVisible, setPaginationVisible] = useState(false);
   const [galleryVisible, setGalleryVisible] = useState(false);
@@ -60,7 +90,9 @@ export default function HomePage() {
       ? "catalogue-controls"
       : "artwork-catalogue";
     document.getElementById(targetId)?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
       block: "start",
     });
   }
@@ -91,17 +123,8 @@ export default function HomePage() {
     dateFrom,
     dateTo,
   );
-  useEffect(() => {
-    if (!loading) return;
 
-    const timer = window.setTimeout(() => {
-      setShowLoading(true);
-    }, 300);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [loading]);
+  const showLoading = useDelayedLoading(loading);
 
   useEffect(() => {
     const catalogue = catalogueRef.current;
@@ -137,7 +160,9 @@ export default function HomePage() {
 
     window.requestAnimationFrame(() => {
       artworkResultsRef.current?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
         block: "start",
       });
     });
@@ -152,13 +177,17 @@ export default function HomePage() {
     try {
       const savedPosition = sessionStorage.getItem("catalogue-return");
       if (savedPosition) {
-        const parsed = JSON.parse(savedPosition) as { url?: string; scrollY?: number };
+        const parsed = JSON.parse(savedPosition) as {
+          url?: string;
+          scrollY?: number;
+        };
         if (`${location.pathname}${location.search}` === parsed.url) {
           returnScrollY = parsed.scrollY;
         }
         sessionStorage.removeItem("catalogue-return");
       }
     } catch {
+      // Ignore invalid sessionStorage data and use fallback.
     }
     if (typeof returnScrollY !== "number") {
       returnScrollY = location.state?.restoreScrollY;
@@ -170,12 +199,21 @@ export default function HomePage() {
       window.scrollTo(0, returnScrollY);
     });
     if (location.state?.restoreScrollY !== undefined) {
-      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      });
     }
-  }, [loading, location.key, location.pathname, location.search, location.state, navigate]);
+  }, [
+    loading,
+    location.key,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+  ]);
 
   function handleSearch(value: string) {
-    setShowLoading(false);
     const nextSearch = value.trim();
     setSearch(nextSearch);
     setPage(1);
@@ -183,67 +221,71 @@ export default function HomePage() {
   }
 
   function handleArtistChange(value: string[]) {
-    setShowLoading(false);
     setArtists(value);
     setPage(1);
     updateQuery({ artist: value, page: undefined });
   }
 
   function handleCountryChange(value: string[]) {
-    setShowLoading(false);
     setCountries(value);
     setPage(1);
     updateQuery({ country: value, page: undefined });
   }
 
   function handleCultureChange(value: string[]) {
-    setShowLoading(false);
     setCultures(value);
     setPage(1);
     updateQuery({ culture: value, page: undefined });
   }
 
   function handleArtPeriodChange(value: string[]) {
-    setShowLoading(false);
     setArtPeriods(value);
     setPage(1);
     updateQuery({ artPeriod: value, page: undefined });
   }
 
   function handleSortChange(value: ArtworkSort | undefined) {
-    setShowLoading(false);
     setSort(value);
     setPage(1);
     updateQuery({ sort: value, page: undefined });
   }
 
   function handlePeriodChange(value: ArtworkPeriod | undefined) {
-    setShowLoading(false);
     setPeriod(value);
     setDateFrom(undefined);
     setDateTo(undefined);
     setPage(1);
-    updateQuery({ period: value, dateFrom: undefined, dateTo: undefined, page: undefined });
+    updateQuery({
+      period: value,
+      dateFrom: undefined,
+      dateTo: undefined,
+      page: undefined,
+    });
   }
 
-  function handleDateRangeChange(from: number | undefined, to: number | undefined) {
-    setShowLoading(false);
+  function handleDateRangeChange(
+    from: number | undefined,
+    to: number | undefined,
+  ) {
     setDateFrom(from);
     setDateTo(to);
     setPeriod(undefined);
     setPage(1);
-    updateQuery({ period: undefined, dateFrom: from === undefined ? undefined : String(from), dateTo: to === undefined ? undefined : String(to), page: undefined });
+    updateQuery({
+      period: undefined,
+      dateFrom: from === undefined ? undefined : String(from),
+      dateTo: to === undefined ? undefined : String(to),
+      page: undefined,
+    });
   }
 
   function handlePageChange(value: number) {
-    setShowLoading(false);
     shouldScrollToPageRef.current = value > page;
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
   }
 
   function handleReset() {
-    setShowLoading(false);
     setSearch("");
     setArtists([]);
     setCountries([]);
@@ -312,10 +354,16 @@ export default function HomePage() {
         />
         <div className="min-h-6 text-sm text-gray-600 dark:text-gray-400 lg:col-start-2 lg:row-start-2">
           {error && <p role="alert">Error: {error}</p>}
-          <p role="status">{loading && showLoading ? "Loading artworks..." : ""}</p>
+          <p role="status">
+            {loading && showLoading ? "Loading artworks..." : ""}
+          </p>
         </div>
 
-        <div ref={artworkResultsRef} className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0" aria-busy={loading}>
+        <div
+          ref={artworkResultsRef}
+          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0"
+          aria-busy={loading}
+        >
           {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
 
           {!loading && !error && artworks.length === 0 && (

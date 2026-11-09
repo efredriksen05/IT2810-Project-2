@@ -1,0 +1,56 @@
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+
+export function useCatalogueScrollRestoration(loading: boolean) {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (loading) return;
+
+    let returnScrollY: number | undefined;
+
+    try {
+      const savedPosition = sessionStorage.getItem("catalogue-return");
+
+      if (savedPosition) {
+        const parsed = JSON.parse(savedPosition) as {
+          url?: string;
+          scrollY?: number;
+        };
+
+        if (`${location.pathname}${location.search}` === parsed.url) {
+          returnScrollY = parsed.scrollY;
+        }
+
+        sessionStorage.removeItem("catalogue-return");
+      }
+    } catch {
+      // Ignore invalid sessionStorage data and use fallback.
+    }
+
+    if (typeof returnScrollY !== "number") {
+      returnScrollY = location.state?.restoreScrollY;
+    }
+
+    if (typeof returnScrollY !== "number") return;
+
+    window.requestAnimationFrame(() => {
+      window.scrollTo(0, returnScrollY);
+    });
+
+    if (location.state?.restoreScrollY !== undefined) {
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [
+    loading,
+    location.key,
+    location.pathname,
+    location.search,
+    location.state,
+    navigate,
+  ]);
+}

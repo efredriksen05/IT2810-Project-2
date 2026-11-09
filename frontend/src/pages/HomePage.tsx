@@ -1,15 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CircleUserRound } from "lucide-react";
+
+//Components
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
-
 import CatalogueControls from "../components/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
@@ -19,6 +15,7 @@ import { useAuthStore } from "../store/authStore";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
+import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
 
 const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
@@ -26,8 +23,6 @@ const MAX_ARTWORK_YEAR = new Date().getFullYear();
 
 export default function HomePage() {
   const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const navigate = useNavigate();
   const [page, setPage] = useState(() =>
     Math.max(1, Number(searchParams.get("page")) || 1),
   );
@@ -97,6 +92,8 @@ export default function HomePage() {
   );
 
   const showLoading = useDelayedLoading(loading);
+  useCatalogueScrollRestoration(loading);
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   useEffect(() => {
     if (!shouldScrollToPageRef.current) return;
@@ -111,51 +108,6 @@ export default function HomePage() {
       });
     });
   }, [page]);
-
-  // Made with help from AI.
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
-  useEffect(() => {
-    if (loading) return;
-
-    let returnScrollY: number | undefined;
-    try {
-      const savedPosition = sessionStorage.getItem("catalogue-return");
-      if (savedPosition) {
-        const parsed = JSON.parse(savedPosition) as {
-          url?: string;
-          scrollY?: number;
-        };
-        if (`${location.pathname}${location.search}` === parsed.url) {
-          returnScrollY = parsed.scrollY;
-        }
-        sessionStorage.removeItem("catalogue-return");
-      }
-    } catch {
-      // Ignore invalid sessionStorage data and use fallback.
-    }
-    if (typeof returnScrollY !== "number") {
-      returnScrollY = location.state?.restoreScrollY;
-    }
-
-    if (typeof returnScrollY !== "number") return;
-
-    window.requestAnimationFrame(() => {
-      window.scrollTo(0, returnScrollY);
-    });
-    if (location.state?.restoreScrollY !== undefined) {
-      navigate(`${location.pathname}${location.search}`, {
-        replace: true,
-        state: null,
-      });
-    }
-  }, [
-    loading,
-    location.key,
-    location.pathname,
-    location.search,
-    location.state,
-    navigate,
-  ]);
 
   function handlePageChange(value: number) {
     shouldScrollToPageRef.current = value > page;

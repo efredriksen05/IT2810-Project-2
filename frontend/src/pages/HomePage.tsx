@@ -9,14 +9,17 @@ import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
-import { useArtworks } from "../hooks/useArtworks";
 
 import CatalogueControls from "../components/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
+
+//Hooks
+import { useArtworks } from "../hooks/useArtworks";
 import { useAuthStore } from "../store/authStore";
-import { useDelayedLoading } from "../hooks/useDelayedLoading";
+import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
+import { useElementVisibility } from "../hooks/common/useElementVisibility";
 
 const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
@@ -76,11 +79,18 @@ export default function HomePage() {
       ? value
       : undefined;
   });
+
+  const { elementRef: catalogueRef, isVisible: galleryVisible } =
+    useElementVisibility<HTMLElement>({
+      threshold: 0.01,
+    });
+
+  const { elementRef: paginationRef, isVisible: paginationVisible } =
+    useElementVisibility<HTMLDivElement>({
+      rootMargin: "0px 0px 96px 0px",
+    });
+
   const [showFilters, setShowFilters] = useState(false);
-  const [paginationVisible, setPaginationVisible] = useState(false);
-  const [galleryVisible, setGalleryVisible] = useState(false);
-  const catalogueRef = useRef<HTMLElement>(null);
-  const paginationRef = useRef<HTMLDivElement>(null);
   const artworkResultsRef = useRef<HTMLDivElement>(null);
   const shouldScrollToPageRef = useRef(false);
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
@@ -125,34 +135,6 @@ export default function HomePage() {
   );
 
   const showLoading = useDelayedLoading(loading);
-
-  useEffect(() => {
-    const catalogue = catalogueRef.current;
-    if (!catalogue || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setGalleryVisible(entry.isIntersecting),
-      { threshold: 0.01 },
-    );
-    observer.observe(catalogue);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const pagination = paginationRef.current;
-    if (!pagination || typeof IntersectionObserver === "undefined") {
-      setPaginationVisible(false);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setPaginationVisible(entry.isIntersecting),
-      { rootMargin: "0px 0px 96px 0px" },
-    );
-    observer.observe(pagination);
-
-    return () => observer.disconnect();
-  }, [totalCount, error]);
 
   useEffect(() => {
     if (!shouldScrollToPageRef.current) return;

@@ -1,4 +1,5 @@
 import { useRef, type ChangeEvent } from "react";
+import { Pencil } from "lucide-react";
 
 type ProfileHeaderProps = {
   username: string;
@@ -71,7 +72,7 @@ export default function ProfileHeader({
           type="button"
           aria-label="Change profile image"
           onClick={() => profileInputRef.current?.click()}
-          className="profile-pic relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-[#171615] dark:focus-visible:outline-white"
+          className="profile-pic relative block h-44 w-44 shrink-0 cursor-pointer rounded-full border-4 border-white bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-[#171615] dark:focus-visible:outline-white"
         >
           {isLoadingImages ? (
             <span className="block h-full w-full animate-pulse bg-gray-300" />
@@ -80,14 +81,14 @@ export default function ProfileHeader({
               <img
                 src={profileImage}
                 alt=""
-                className="h-full w-full object-cover"
+                className="h-full w-full rounded-full object-cover"
               />
-              <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-1 text-xs text-white">
-                Change profile image
+              <span aria-hidden="true" className="absolute bottom-2 right-2 grid size-9 place-items-center rounded-full border border-[#dedbd8] bg-white text-[#514943] shadow-sm dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
+                <Pencil size={16} strokeWidth={1.75} />
               </span>
             </>
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-sm text-gray-800">
+            <span className="flex h-full w-full items-center justify-center rounded-full text-sm text-gray-800">
               Change profile image
             </span>
           )}

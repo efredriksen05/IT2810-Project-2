@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { CircleUserRound } from "lucide-react";
 
 // Components
-import ArtworkGrid from "../components/ArtworkGrid";
+import ArtworkGrid from "../components/artwork/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
 import CatalogueControls from "../components/CatalogueControls";

@@ -2,31 +2,47 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CircleUserRound } from "lucide-react";
 
-//Components
+// Components
 import ArtworkGrid from "../components/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
 import CatalogueControls from "../components/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
-//Hooks
+// Hooks
 import { useArtworks } from "../hooks/useArtworks";
-import { useAuthStore } from "../store/authStore";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
 
+// Store
+import { useAuthStore } from "../store/authStore";
+
+// Constants
 const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
 const MAX_ARTWORK_YEAR = new Date().getFullYear();
 
 export default function HomePage() {
+  // URL and pagination state
   const [searchParams] = useSearchParams();
+
   const [page, setPage] = useState(() =>
     Math.max(1, Number(searchParams.get("page")) || 1),
   );
 
+  // UI state
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Refs
+  const artworkResultsRef = useRef<HTMLDivElement>(null);
+  const shouldScrollToPageRef = useRef(false);
+
+  // Authentication
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
+
+  // Catalogue filters
   const {
     search,
     updateQuery,
@@ -50,6 +66,7 @@ export default function HomePage() {
     dateTo,
   } = useCatalogueFilters(setPage);
 
+  // Element visiility
   const { elementRef: catalogueRef, isVisible: galleryVisible } =
     useElementVisibility<HTMLElement>({
       threshold: 0.01,
@@ -60,23 +77,7 @@ export default function HomePage() {
       rootMargin: "0px 0px 96px 0px",
     });
 
-  const [showFilters, setShowFilters] = useState(false);
-  const artworkResultsRef = useRef<HTMLDivElement>(null);
-  const shouldScrollToPageRef = useRef(false);
-  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
-
-  function handleExploreArtworks() {
-    const targetId = window.matchMedia("(min-width: 1024px)").matches
-      ? "catalogue-controls"
-      : "artwork-catalogue";
-    document.getElementById(targetId)?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-      block: "start",
-    });
-  }
-
+  // Artwork data
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
     PAGE_SIZE,
@@ -91,10 +92,14 @@ export default function HomePage() {
     dateTo,
   );
 
+  // Loading and scrolling restoration
   const showLoading = useDelayedLoading(loading);
   useCatalogueScrollRestoration(loading);
+
+  // Dervived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
+  // Scroll down to artworks when paging (skip hero)
   useEffect(() => {
     if (!shouldScrollToPageRef.current) return;
     shouldScrollToPageRef.current = false;
@@ -109,6 +114,19 @@ export default function HomePage() {
     });
   }, [page]);
 
+  // Handlers
+  function handleExploreArtworks() {
+    const targetId = window.matchMedia("(min-width: 1024px)").matches
+      ? "catalogue-controls"
+      : "artwork-catalogue";
+    document.getElementById(targetId)?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }
+
   function handlePageChange(value: number) {
     shouldScrollToPageRef.current = value > page;
     setPage(value);
@@ -117,7 +135,10 @@ export default function HomePage() {
 
   return (
     <main>
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden">
+      <div
+        id="catalogue-navbar"
+        className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden"
+      >
         <Link
           to={isLoggedIn ? "/profile" : "/login"}
           aria-label={isLoggedIn ? "Open profile" : "Open login"}
@@ -177,7 +198,7 @@ export default function HomePage() {
 
         <div
           ref={artworkResultsRef}
-          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:!mx-0"
+          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:mx-0!"
           aria-busy={loading}
         >
           {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}

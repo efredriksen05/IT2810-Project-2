@@ -1,8 +1,8 @@
-import GalleryCard from "../components/GalleryCard";
+import GalleryCard from "../components/gallery/GalleryCard";
 import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Gallery } from "../types/Gallery";
-import CreateGalleryModal from "../components/CreateGalleryModal";
+import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
 import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";

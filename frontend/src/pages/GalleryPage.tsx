@@ -7,7 +7,7 @@ import { Trash2 } from "lucide-react";
 import GalleryHeader from "../components/gallery/GalleryHeader";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Pagination from "../components/Pagination";
-import DeleteGalleryDialog from "../components/DeleteGalleryDialog";
+import DeleteGalleryDialog from "../components/gallery/DeleteGalleryDialog";
 
 // Hooks
 import { useGallery } from "../hooks/gallery/useGallery";

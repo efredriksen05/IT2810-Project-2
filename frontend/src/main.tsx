@@ -4,9 +4,12 @@ import { BrowserRouter } from "react-router-dom";
 
 import { ApolloProvider } from "@apollo/client/react";
 import { apolloClient } from "./lib/apolloClient";
+import { syncApolloAuth } from "./lib/syncApolloAuth";
 
 import "./index.css";
 import App from "./App.tsx";
+
+syncApolloAuth();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

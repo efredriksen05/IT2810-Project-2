@@ -2,9 +2,6 @@ import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
-// Types
-import type { Gallery } from "../types/Gallery";
-
 // Components
 import GalleryCard from "../components/gallery/GalleryCard";
 import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
@@ -13,6 +10,7 @@ import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
 import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
 import { useUploadProfileImage } from "../hooks/profile/useUploadProfileImage";
+import { useMyGalleries } from "../hooks/gallery/useMyGallery";
 
 // Store
 import { useAuthStore } from "../store/authStore";
@@ -65,13 +63,12 @@ export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
 
   // Galleries
-  const [galleries, setGalleries] = useState<Gallery[]>([]);
+  const { galleries, isLoading, error, refetchGalleries } = useMyGalleries();
   const galleryCoverImages = useGalleryCoverImages(galleries);
-  const [isLoading, setIsLoading] = useState(true); // Galleries
-  const [refreshGalleries, setRefreshGalleries] = useState(0);
 
   // Profile image hooks
   const { uploadImage } = useUploadProfileImage(token);
+
   const {
     profileImage,
     coverImage,
@@ -79,51 +76,6 @@ export default function ProfilePage() {
     setProfileImage,
     setCoverImage,
   } = useProfileImages(token);
-
-  // Fetch galleries
-  useEffect(() => {
-    async function fetchGalleries() {
-      const query = `
-      query {
-        myGalleries {
-          id
-          userId
-          title
-          artworkIds
-        }
-      }
-    `;
-
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({ query }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not fetch galleries");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setGalleries(result.data.myGalleries);
-      } catch (error) {
-        console.error("Error fetching galleries:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    void fetchGalleries();
-  }, [refreshGalleries, token]);
 
   // Handlers
   async function handleCoverImageChange(
@@ -261,12 +213,16 @@ export default function ProfilePage() {
       {showCreateGallery && (
         <CreateGalleryModal
           onClose={() => setShowCreateGallery(false)}
-          onCreated={() => setRefreshGalleries((prev) => prev + 1)}
+          onCreated={refetchGalleries}
         />
       )}
       <div className="mt-6 mb-16 ml-20">
         {isLoading ? (
           <p>Loading galleries...</p>
+        ) : error ? (
+          <p role="alert" className="text-red-600">
+            {error}
+          </p>
         ) : galleries.length === 0 ? (
           <p className="text-gray-500 dark:text-gray-400">
             No galleries created

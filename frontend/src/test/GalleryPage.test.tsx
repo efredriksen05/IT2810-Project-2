@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import GalleryPage from "../pages/GalleryPage";
 import { useGallery } from "../hooks/useGallery";
 import { useRemoveArtworkFromGallery } from "../hooks/gallery/useRemoveArtworkFromGallery";
-import { useRenameGallery } from "../hooks/useRenameGallery";
+import { useRenameGallery } from "../hooks/gallery/useRenameGalleryMutation";
 import { useDeleteGallery } from "../hooks/useDeleteGallery";
 import userEvent from "@testing-library/user-event";
 

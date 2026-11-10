@@ -8,10 +8,11 @@ import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
 import ProfileHeader from "../components/profile/ProfileHeader";
 
 // Hooks
-import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
+import { useGalleryCoverImages } from "../hooks/gallery/useGalleryCoverImages";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
 import { useUploadProfileImage } from "../hooks/profile/useUploadProfileImage";
 import { useMyGalleries } from "../hooks/gallery/useMyGallery";
+import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
 // Store
 import { useAuthStore } from "../store/authStore";
@@ -31,24 +32,18 @@ export default function ProfilePage() {
   const { pathname, search, hash, state } = useLocation();
 
   // Success message
-  const [successMessage, setSuccessMessage] = useState<string>(() =>
-    typeof state?.successMessage === "string" ? state.successMessage : "",
-  );
+  const { successMessage, setSuccessMessage } = useSuccessMessage();
 
   useEffect(() => {
-    if (!successMessage) return;
+    if (typeof state?.successMessage !== "string") return;
+
+    setSuccessMessage(state.successMessage);
 
     navigate(`${pathname}${search}${hash}`, {
       replace: true,
       state: null,
     });
-
-    const timer = window.setTimeout(() => {
-      setSuccessMessage("");
-    }, 6000);
-
-    return () => window.clearTimeout(timer);
-  }, [successMessage, navigate, pathname, search, hash]);
+  }, [state, navigate, pathname, search, hash, setSuccessMessage]);
 
   // Auth
   const user = useAuthStore((state) => state.user);

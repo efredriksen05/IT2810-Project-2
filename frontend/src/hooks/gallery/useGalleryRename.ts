@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRenameGallery } from "../useRenameGallery";
+import { useRenameGallery } from "./useRenameGalleryMutation";
 
 // Manages gallery rename state and handles saving a new gallery title
 export function useGalleryRename(

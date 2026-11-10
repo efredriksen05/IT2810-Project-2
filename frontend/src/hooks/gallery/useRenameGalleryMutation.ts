@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useAuthStore } from "../store/authStore";
-import type { Gallery } from "../types/Gallery";
+import { useAuthStore } from "../../store/authStore";
+import type { Gallery } from "../../types/Gallery";
 
 type RenameGalleryResponse = {
   data?: {

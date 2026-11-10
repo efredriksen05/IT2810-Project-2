@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
-import type { Artwork } from "../types/Artwork";
-import { useAuthStore } from "../store/authStore";
-import AddToGalleryModal from "./gallery/AddToGalleryModal";
+import type { Artwork } from "../../types/Artwork";
+import { useAuthStore } from "../../store/authStore";
+import AddToGalleryModal from "../gallery/AddToGalleryModal";
 import "./ArtworkCard.css";
 
 type ArtworkCardProps = {

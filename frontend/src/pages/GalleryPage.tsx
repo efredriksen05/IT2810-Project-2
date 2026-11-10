@@ -7,7 +7,7 @@ import type { Artwork } from "../types/Artwork";
 
 // Components
 import GalleryHeader from "../components/gallery/GalleryHeader";
-import ArtworkGrid from "../components/ArtworkGrid";
+import ArtworkGrid from "../components/artwork/ArtworkGrid";
 import Pagination from "../components/Pagination";
 import DeleteGalleryDialog from "../components/gallery/DeleteGalleryDialog";
 

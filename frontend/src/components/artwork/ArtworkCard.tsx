@@ -9,6 +9,7 @@ import "./ArtworkCard.css";
 type ArtworkCardProps = {
   artwork: Artwork;
   showGalleryAction?: boolean;
+  showFilters?: boolean;
 };
 
 function ArtworkImage({ src, alt }: { src: string; alt: string }) {
@@ -38,6 +39,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
 export default function ArtworkCard({
   artwork,
   showGalleryAction = true,
+  showFilters = false,
 }: ArtworkCardProps) {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
   const location = useLocation();
@@ -65,7 +67,7 @@ export default function ArtworkCard({
       <Link
         to={`/artworks/${artwork.id}`}
         className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
-        state={{ from: `${location.pathname}${location.search}` }}
+        state={{ from: `${location.pathname}${location.search}`, showFilters }}
         onClick={rememberCataloguePosition}
       >
         {artwork.image_url ? (

@@ -1,111 +1,28 @@
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { User } from "../types/User";
-import { useAuthStore } from "../store/authStore";
 
-type RegisterResponse = {
-  data?: { register?: User };
-  errors?: Array<{ message: string }>;
-};
-
-type LoginResponse = {
-  data?: {
-    login: {
-      user: User;
-      token: string;
-    };
-  };
-  errors?: { message: string }[];
-};
+// Hooks
+import { useRegister } from "../hooks/auth/useRegister";
 
 export default function CreateAccount() {
+  // Router
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
 
+  // State
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Hooks
+  const { register, isSubmitting, error } = useRegister();
+
+  // Handlers
   async function handleRegister(event: ReactSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("");
-    setIsSubmitting(true);
 
-    const query = `
-      mutation Register($username: String!, $password: String!) {
-        register(username: $username, password: $password) {
-          id
-          username
-        }
-      }
-    `;
+    const success = await register(username, password);
 
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, variables: { username, password } }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Server error (${response.status}).`);
-      }
-
-      const result = (await response.json()) as RegisterResponse;
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-      if (!result.data?.register) {
-        throw new Error("The server did not return the new account.");
-      }
-
-      const loginQuery = `
-        mutation Login($username: String!, $password: String!) {
-          login(username: $username, password: $password) {
-            user {
-              id
-              username
-            }
-            token
-          }
-        }
-      `;
-
-      const loginResponse = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: loginQuery,
-          variables: { username, password },
-        }),
-      });
-
-      if (!loginResponse.ok) {
-        throw new Error(`Server error (${loginResponse.status}).`);
-      }
-
-      const loginResult = (await loginResponse.json()) as LoginResponse;
-
-      if (loginResult.errors?.length) {
-        throw new Error(loginResult.errors[0].message);
-      }
-
-      if (!loginResult.data?.login) {
-        throw new Error("Account was created, but login failed.");
-      }
-
-      const { user, token } = loginResult.data.login;
-
-      setAuth(user, token);
-
+    if (success) {
       navigate("/profile");
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Something went wrong.",
-      );
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
@@ -174,13 +91,12 @@ export default function CreateAccount() {
               {isSubmitting ? "Creating account..." : "Create account"}
             </button>
 
-            {message && (
+            {error && (
               <p
-                role="status"
-                aria-live="polite"
-                className="text-sm text-gray-700 dark:text-gray-300"
+                role="alert"
+                className="text-sm text-red-700 dark:text-red-400"
               >
-                {message}
+                {error}
               </p>
             )}
           </form>

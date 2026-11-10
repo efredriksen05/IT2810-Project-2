@@ -2,17 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, act, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import GalleryPage from "../pages/GalleryPage";
-import { useGallery } from "../hooks/useGallery";
-import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
-import { useRenameGallery } from "../hooks/useRenameGallery";
-import { useDeleteGallery } from "../hooks/useDeleteGallery";
+import { useGallery } from "../hooks/gallery/useGallery";
+import { useRemoveArtworkFromGallery } from "../hooks/gallery/useRemoveArtworkFromGallery";
+import { useRenameGalleryMutation } from "../hooks/gallery/useRenameGalleryMutation";
+import { useDeleteGallery } from "../hooks/gallery/useDeleteGallery";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("../hooks/useGallery", () => ({
+vi.mock("../hooks/gallery/useGallery", () => ({
   useGallery: vi.fn(),
 }));
 
-vi.mock("../hooks/useRemoveArtworkFromGallery", () => ({
+vi.mock("../hooks/gallery/useRemoveArtworkFromGallery", () => ({
   useRemoveArtworkFromGallery: vi.fn(),
 }));
 
@@ -25,19 +25,19 @@ const mockRemoveArtwork =
 
 const mockedUseGallery = vi.mocked(useGallery);
 
-vi.mock("../hooks/useRenameGallery", () => ({
-  useRenameGallery: vi.fn(),
+vi.mock("../hooks/gallery/useRenameGalleryMutation", () => ({
+  useRenameGalleryMutation: vi.fn(),
 }));
 
-vi.mock("../hooks/useDeleteGallery", () => ({
+vi.mock("../hooks/gallery/useDeleteGallery", () => ({
   useDeleteGallery: vi.fn(),
 }));
 
-const mockedUseRenameGallery = vi.mocked(useRenameGallery);
+const mockedUseRenameGalleryMutation = vi.mocked(useRenameGalleryMutation);
 const mockedUseDeleteGallery = vi.mocked(useDeleteGallery);
 
 const mockRenameGallery =
-  vi.fn<ReturnType<typeof useRenameGallery>["renameGallery"]>();
+  vi.fn<ReturnType<typeof useRenameGalleryMutation>["renameGallery"]>();
 
 const mockDeleteGallery =
   vi.fn<ReturnType<typeof useDeleteGallery>["deleteGallery"]>();
@@ -68,7 +68,7 @@ describe("GalleryPage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
 
-    mockedUseRenameGallery.mockReturnValue({
+    mockedUseRenameGalleryMutation.mockReturnValue({
       renameGallery: mockRenameGallery,
       renaming: false,
       error: "",
@@ -702,7 +702,7 @@ describe("GalleryPage", () => {
 
     mockRenameGallery.mockResolvedValue(null);
 
-    mockedUseRenameGallery.mockReturnValue({
+    mockedUseRenameGalleryMutation.mockReturnValue({
       renameGallery: mockRenameGallery,
       renaming: false,
       error: "Network error",
@@ -717,7 +717,7 @@ describe("GalleryPage", () => {
 
     await user.clear(input);
     await user.type(input, "Updated gallery");
-    await user.click(screen.getByRole("button", { name: /^Save$/}));
+    await user.click(screen.getByRole("button", { name: /^Save$/ }));
 
     expect(mockRenameGallery).toHaveBeenCalledExactlyOnceWith(
       "test-gallery",

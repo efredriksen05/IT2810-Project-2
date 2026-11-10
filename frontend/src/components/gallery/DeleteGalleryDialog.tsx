@@ -48,7 +48,7 @@ export default function DeleteGalleryDialog({
 
       <p
         id="delete-gallery-description"
-        className="mt-4 break-words text-sm leading-relaxed"
+        className="mt-4 wrap-break-word text-sm leading-relaxed"
       >
         Delete “{title}”? This cannot be undone. Artworks will remain in the
         catalogue and in your other galleries.

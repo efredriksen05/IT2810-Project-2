@@ -1,4 +1,4 @@
-import type { Artwork } from "../types/Artwork";
+import type { Artwork } from "../../types/Artwork";
 import type { ReactNode } from "react";
 import ArtworkCard from "./ArtworkCard";
 import "./ArtworkGrid.css";
@@ -22,7 +22,10 @@ export default function ArtworkGrid({
     <ul className="artwork-grid" aria-label="Artwork results" role="list">
       {artworks.map((artwork) => (
         <li key={artwork.id} className="relative">
-          <ArtworkCard artwork={artwork} showGalleryAction={showGalleryActions} />
+          <ArtworkCard
+            artwork={artwork}
+            showGalleryAction={showGalleryActions}
+          />
           {renderAction?.(artwork)}
         </li>
       ))}

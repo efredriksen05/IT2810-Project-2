@@ -1,17 +1,27 @@
 import { Link, useParams, useLocation } from "react-router-dom";
-import { useArtwork } from "../hooks/useArtwork";
 import { useState } from "react";
-import AddToGalleryModal from "../components/AddToGalleryModal";
+
+// Components
+import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
+import ArtworkDetails from "../components/artwork/ArtworkDetails";
+
+// Hooks
+import { useArtwork } from "../hooks/useArtwork";
 
 // ChatGPT was used to assist with the implementation of this page.
 export default function ArtworkDetailPage() {
+  // Router
   const { id } = useParams();
-  const artworkId = Number(id);
+  const location = useLocation();
 
-  const { artwork, loading, error } = useArtwork(artworkId);
+  // State
   const [showGalleryModal, setShowGalleryModal] = useState(false);
 
-  const location = useLocation();
+  // Hooks
+  const artworkId = Number(id);
+  const { artwork, loading, error } = useArtwork(artworkId);
+
+  // Navigation
   const from = location.state?.from;
 
   const backTo =
@@ -40,7 +50,6 @@ export default function ArtworkDetailPage() {
   }
 
   const artist = artwork.artist_display?.trim() || "Unknown artist";
-  const place = [artwork.city, artwork.country].filter(Boolean).join(", ");
 
   return (
     <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
@@ -76,47 +85,7 @@ export default function ArtworkDetailPage() {
               <p className="shrink-0">{artwork.date_display}</p>
             )}
           </div>
-
-          <section className="mt-16 hidden lg:block">
-            <h2 className="font-serif text-3xl">Details</h2>
-
-            <div className="mt-4 border-t border-gray-300 dark:border-[#504b46]">
-              {artwork.medium && (
-                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
-                  <p className="font-medium">Medium</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.medium}</p>
-                </div>
-              )}
-
-              {place && (
-                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
-                  <p className="font-medium">Place</p>
-                  <p className="text-gray-500 dark:text-gray-400">{place}</p>
-                </div>
-              )}
-
-              {artwork.culture && (
-                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
-                  <p className="font-medium">Culture</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.culture}</p>
-                </div>
-              )}
-
-              {artwork.period && (
-                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
-                  <p className="font-medium">Period</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.period}</p>
-                </div>
-              )}
-
-              {artwork.dimensions && (
-                <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
-                  <p className="font-medium">Dimensions</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.dimensions}</p>
-                </div>
-              )}
-            </div>
-          </section>
+          <ArtworkDetails artwork={artwork} className="mt-16 hidden lg:block" />
         </div>
 
         {/* Artwork image */}
@@ -136,46 +105,7 @@ export default function ArtworkDetailPage() {
       </div>
 
       {/* Details */}
-      <section className="mt-16 lg:hidden">
-        <h2 className="font-serif text-3xl">Details</h2>
-
-        <div className="mt-4 border-t border-gray-300 dark:border-[#504b46]">
-          {artwork.medium && (
-            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
-              <p className="font-medium">Medium</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.medium}</p>
-            </div>
-          )}
-
-          {place && (
-            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
-              <p className="font-medium">Place</p>
-              <p className="text-gray-500 dark:text-gray-400">{place}</p>
-            </div>
-          )}
-
-          {artwork.culture && (
-            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
-              <p className="font-medium">Culture</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.culture}</p>
-            </div>
-          )}
-
-          {artwork.period && (
-            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
-              <p className="font-medium">Period</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.period}</p>
-            </div>
-          )}
-
-          {artwork.dimensions && (
-            <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
-              <p className="font-medium">Dimensions</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.dimensions}</p>
-            </div>
-          )}
-        </div>
-      </section>
+      <ArtworkDetails artwork={artwork} className="mt-16 lg:hidden" />
 
       {showGalleryModal && (
         <AddToGalleryModal

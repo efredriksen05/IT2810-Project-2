@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Gallery } from "../types/Gallery";
+import type { Gallery } from "../../types/Gallery";
 
 type ArtworkResponse = {
   data?: {

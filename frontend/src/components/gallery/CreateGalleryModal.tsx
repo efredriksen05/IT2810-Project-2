@@ -1,6 +1,6 @@
 import { LucideX } from "lucide-react";
 import { useState } from "react";
-import { useAuthStore } from "../store/authStore";
+import { useAuthStore } from "../../store/authStore";
 
 type CreateGalleryModalProps = {
   onClose: () => void;

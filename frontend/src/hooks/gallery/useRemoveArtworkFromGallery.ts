@@ -1,25 +1,25 @@
 import { useState } from "react";
-import { useAuthStore } from "../store/authStore";
-import type { Gallery } from "../types/Gallery";
+import { useAuthStore } from "../../store/authStore";
+import type { Gallery } from "../../types/Gallery";
 
-type RenameGalleryResponse = {
+type RemoveArtworkResponse = {
   data?: {
-    renameGallery: Gallery;
+    removeArtworkFromGallery: Gallery;
   };
   errors?: { message: string }[];
 };
 
-export function useRenameGallery() {
+export function useRemoveArtworkFromGallery() {
   const token = useAuthStore((state) => state.token);
 
-  const [renaming, setRenaming] = useState(false);
+  const [removingId, setRemovingId] = useState<number | null>(null);
   const [error, setError] = useState("");
 
-  async function renameGallery(
+  async function removeArtwork(
     galleryId: string,
-    title: string,
+    artworkId: number,
   ): Promise<Gallery | null> {
-    setRenaming(true);
+    setRemovingId(artworkId);
     setError("");
 
     try {
@@ -35,8 +35,11 @@ export function useRenameGallery() {
         },
         body: JSON.stringify({
           query: `
-            mutation RenameGallery($galleryId: ID!, $title: String!) {
-              renameGallery(galleryId: $galleryId, title: $title) {
+            mutation RemoveArtwork($galleryId: ID!, $artworkId: Int!) {
+              removeArtworkFromGallery(
+                galleryId: $galleryId
+                artworkId: $artworkId
+              ) {
                 id
                 userId
                 title
@@ -44,7 +47,7 @@ export function useRenameGallery() {
               }
             }
           `,
-          variables: { galleryId, title },
+          variables: { galleryId, artworkId },
         }),
       });
 
@@ -52,24 +55,24 @@ export function useRenameGallery() {
         throw new Error(`HTTP ${response.status}`);
       }
 
-      const result = (await response.json()) as RenameGalleryResponse;
+      const result = (await response.json()) as RemoveArtworkResponse;
 
       if (result.errors?.length) {
         throw new Error(result.errors[0].message);
       }
 
-      if (!result.data?.renameGallery) {
-        throw new Error("Could not rename gallery");
+      if (!result.data?.removeArtworkFromGallery) {
+        throw new Error("Could not remove artwork");
       }
 
-      return result.data.renameGallery;
+      return result.data.removeArtworkFromGallery;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not rename gallery");
+      setError(err instanceof Error ? err.message : "Could not remove artwork");
       return null;
     } finally {
-      setRenaming(false);
+      setRemovingId(null);
     }
   }
 
-  return { renameGallery, renaming, error };
+  return { removeArtwork, removingId, error };
 }

@@ -165,7 +165,7 @@ export default function AddToGalleryModal({
                 key={gallery.id}
                 type="button"
                 onClick={() => void handleAddToGallery(gallery.id)}
-                className="rounded-lg border border-gray-200 px-4 py-3 text-left transition hover:bg-gray-100 dark:border-[#504b46] dark:hover:bg-[#35322e]"
+                className="rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition hover:bg-gray-100 dark:border-[#504b46] dark:hover:bg-[#35322e]"
               >
                 {gallery.title}
               </button>

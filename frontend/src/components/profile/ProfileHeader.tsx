@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import { useRef, type ChangeEvent } from "react";
 
 type ProfileHeaderProps = {
   username: string;
@@ -20,6 +20,8 @@ export default function ProfileHeader({
   onCoverImageChange,
   onProfileImageChange,
 }: ProfileHeaderProps) {
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const profileInputRef = useRef<HTMLInputElement>(null);
   return (
     <>
       <div
@@ -47,8 +49,16 @@ export default function ProfileHeader({
           Change
         </label>
 
+        <button
+          type="button"
+          onClick={() => coverInputRef.current?.click()}
+          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 shadow-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] dark:focus-visible:outline-white"
+        >
+          Change cover image
+        </button>
+
         <input
-          id="cover-image-input"
+          ref={coverInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={onCoverImageChange}
@@ -57,33 +67,39 @@ export default function ProfileHeader({
       </div>
 
       <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
-        <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300 dark:border-[#171615]">
+        <button
+          type="button"
+          aria-label="Change profile image"
+          onClick={() => profileInputRef.current?.click()}
+          className="profile-pic relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-[#171615] dark:focus-visible:outline-white"
+        >
           {isLoadingImages ? (
-            <div className="h-full w-full animate-pulse rounded-full bg-gray-300" />
+            <span className="block h-full w-full animate-pulse bg-gray-300" />
           ) : profileImage ? (
-            <img
-              src={profileImage}
-              alt="Profile"
-              className="h-full w-full rounded-full object-cover"
-            />
+            <>
+              <img
+                src={profileImage}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-2 py-1 text-xs text-white">
+                Change profile image
+              </span>
+            </>
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-gray-500">
-              Choose image
+            <span className="flex h-full w-full items-center justify-center text-sm text-gray-800">
+              Change profile image
             </span>
           )}
+        </button>
 
-          {/* Hover overlay */}
-          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <span className="text-sm font-medium text-white">Change image</span>
-          </div>
-
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={onProfileImageChange}
-            className="hidden"
-          />
-        </label>
+        <input
+          ref={profileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={onProfileImageChange}
+          className="hidden"
+        />
 
         <h1 className="font-bold text-4xl mt-16">{username}</h1>
       </div>

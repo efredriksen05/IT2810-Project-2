@@ -10,7 +10,6 @@ test("core user flow", async ({ page }) => {
   const password = "Playwright123!";
   const galleryTitle = `E2E Gallery ${runId}`;
 
-  // Open the catalogue.
   await page.goto("/");
 
   const artworkResults = page.getByRole("list", {
@@ -19,8 +18,7 @@ test("core user flow", async ({ page }) => {
 
   await expect(artworkResults).toBeVisible();
 
-  // Use an artwork that already exists in the database instead of
-  // hardcoding a title that might change later.
+  // Use an artwork that already exists in the database instead of hardcoding a title that might change later.
   const firstArtworkHeading = artworkResults
     .getByRole("heading", { level: 3 })
     .first();
@@ -97,8 +95,7 @@ test("core user flow", async ({ page }) => {
   // Go back to the catalogue and create a new account through the UI.
   await page.getByRole("link", { name: "← Back" }).click();
 
-  // Use the desktop login link specifically because the page contains
-  // multiple links with the same accessible name.
+  // Use the desktop login link specifically because the page contains multiple links with the same accessible name.
   await page
     .getByLabel("Explore Artex")
     .getByRole("link", { name: "Open login" })
@@ -134,44 +131,7 @@ test("core user flow", async ({ page }) => {
     (form: HTMLFormElement) => form.checkValidity(),
   );
 
-  const invalidFields = await createAccountForm.evaluate(
-    (form: HTMLFormElement) =>
-      Array.from(form.querySelectorAll(":invalid")).map((element) => {
-        const input = element as HTMLInputElement;
-
-        return {
-          name: input.name,
-          value: input.value,
-          validationMessage: input.validationMessage,
-        };
-      }),
-  );
-
-  console.log("Invalid fields:", invalidFields);
-
   expect(formIsValid).toBe(true);
-
-  // Log browser/runtime errors while debugging registration.
-  page.on("console", (message) => {
-    if (message.type() === "error") {
-      console.log("Browser error:", message.text());
-    }
-  });
-
-  page.on("pageerror", (error) => {
-    console.log("Page error:", error.message);
-  });
-
-  // Log POST requests to verify that useRegister reaches GraphQL.
-  page.on("request", (request) => {
-    if (request.method() === "POST") {
-      console.log("POST request:", request.url(), request.postData());
-    }
-  });
-
-  page.on("requestfailed", (request) => {
-    console.log("Request failed:", request.url(), request.failure()?.errorText);
-  });
 
   await createAccountButton.click();
 

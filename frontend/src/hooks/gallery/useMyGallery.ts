@@ -1,94 +1,62 @@
-import { useEffect, useState } from "react";
-import type { Gallery } from "../../types/Gallery";
-import { useAuthStore } from "../../store/authStore";
+import { gql } from "@apollo/client";
 
-type MyGalleriesResponse = {
-  data?: {
-    myGalleries: Gallery[];
-  };
-  errors?: { message: string }[];
+import { useAuthStore } from "../../store/authStore";
+import { useQuery } from "@apollo/client/react";
+import type { Gallery } from "../../types/Gallery";
+
+// Defines the expected shape of the GraphQL response
+type MyGalleriesData = {
+  myGalleries: Gallery[];
 };
 
-// Fetches the logged-in user's galleries
+// GraphQL query
+const GET_MY_GALLERIES = gql`
+  query GetMyGalleries {
+    myGalleries {
+      id
+      userId
+      title
+      artworkIds
+    }
+  }
+`;
+
+// This hook was implemented with assistance from ChatGPT
+// Fetches and caches the logged-in user's galleries
 export function useMyGalleries() {
+  // Get token
   const token = useAuthStore((state) => state.token);
 
-  const [galleries, setGalleries] = useState<Gallery[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
+  // Skip unauthenticated requests and reuse cached results when available
+  const { data, loading, error, refetch } = useQuery<MyGalleriesData>(
+    GET_MY_GALLERIES,
+    {
+      skip: !token,
+      fetchPolicy: "cache-first",
+    },
+  );
 
-  useEffect(() => {
-    const controller = new AbortController();
+  // Keep the return values compatible with components using this hook
+  const galleries = data?.myGalleries ?? [];
+  const isLoading = Boolean(token) && loading;
 
-    async function fetchGalleries() {
-      setIsLoading(true);
-      setError("");
+  // Handles errors
+  const errorMessage = !token
+    ? "You must be logged in"
+    : (error?.message ?? "");
 
-      try {
-        if (!token) {
-          throw new Error("You must be logged in");
-        }
-
-        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            query: `
-              query {
-                myGalleries {
-                  id
-                  userId
-                  title
-                  artworkIds
-                }
-              }
-            `,
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const result = (await response.json()) as MyGalleriesResponse;
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        if (!result.data) {
-          throw new Error("Could not load galleries");
-        }
-
-        if (!controller.signal.aborted) {
-          setGalleries(result.data.myGalleries);
-        }
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        setError(
-          err instanceof Error ? err.message : "Could not load galleries",
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void fetchGalleries();
-
-    return () => controller.abort();
-  }, [token, refreshKey]);
-
+  // Manually refresh gallery data, bypassing the cached result
   function refetchGalleries() {
-    setRefreshKey((prev) => prev + 1);
+    if (!token) return;
+
+    void refetch();
   }
 
-  return { galleries, isLoading, error, refetchGalleries };
+  // Return values
+  return {
+    galleries,
+    isLoading,
+    error: errorMessage,
+    refetchGalleries,
+  };
 }

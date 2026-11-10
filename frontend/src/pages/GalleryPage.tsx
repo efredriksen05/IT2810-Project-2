@@ -10,8 +10,8 @@ import Pagination from "../components/Pagination";
 
 // Hooks
 import { useGallery } from "../hooks/useGallery";
+import { useGalleryRename } from "../hooks/gallery/useGalleryRename";
 import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
-import { useRenameGallery } from "../hooks/useRenameGallery";
 import { useDeleteGallery } from "../hooks/useDeleteGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
@@ -26,11 +26,23 @@ export default function GalleryPage() {
 
   const [refreshKey, setRefreshKey] = useState(0);
   const { successMessage, setSuccessMessage } = useSuccessMessage();
-  const [isEditing, setIsEditing] = useState(false);
-  const [titleInput, setTitleInput] = useState("");
-  const [isRenaming, setIsRenaming] = useState(false);
 
-  const { renameGallery, renaming, error: renameError } = useRenameGallery();
+  const {
+    isRenaming,
+    setIsRenaming,
+    titleInput,
+    setTitleInput,
+    renaming,
+    renameError,
+    handleStartRenaming,
+    handleCancelRenaming,
+    handleRename,
+  } = useGalleryRename(id, () => {
+    setRefreshKey((current) => current + 1);
+    setSuccessMessage("Gallery name updated.");
+  });
+
+  const [isEditing, setIsEditing] = useState(false);
 
   const { gallery, loading, error } = useGallery(
     id,
@@ -49,30 +61,6 @@ export default function GalleryPage() {
   function handleToggleEditing() {
     setIsRenaming(false);
     setIsEditing((current) => !current);
-  }
-
-  function handleStartRenaming() {
-    if (!gallery) return;
-
-    setTitleInput(gallery.title);
-    setIsRenaming(true);
-  }
-
-  function handleCancelRenaming() {
-    setIsRenaming(false);
-  }
-
-  async function handleRename() {
-    setSuccessMessage("");
-
-    const updatedGallery = await renameGallery(id, titleInput);
-
-    if (!updatedGallery) return;
-    setIsRenaming(false);
-
-    setTitleInput(updatedGallery.title);
-    setRefreshKey((current) => current + 1);
-    setSuccessMessage("Gallery name updated.");
   }
 
   async function handleDeleteGallery() {
@@ -149,6 +137,7 @@ export default function GalleryPage() {
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
+                    setSuccessMessage("");
                     void handleRename();
                   }}
                   onKeyDown={(event) => {
@@ -201,7 +190,7 @@ export default function GalleryPage() {
                   {isEditing && (
                     <button
                       type="button"
-                      onClick={handleStartRenaming}
+                      onClick={() => handleStartRenaming(gallery.title)}
                       aria-label="Rename gallery"
                       title="Rename gallery"
                       className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-300 dark:hover:bg-[#302e2a]"

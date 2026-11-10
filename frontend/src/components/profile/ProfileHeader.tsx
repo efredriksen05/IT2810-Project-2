@@ -43,13 +43,6 @@ export default function ProfileHeader({
           )
         )}
 
-        <label
-          htmlFor="cover-image-input"
-          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e]"
-        >
-          Change
-        </label>
-
         <button
           type="button"
           onClick={() => coverInputRef.current?.click()}
@@ -75,7 +68,7 @@ export default function ProfileHeader({
           className="profile-pic relative block h-44 w-44 shrink-0 cursor-pointer rounded-full border-4 border-white bg-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:border-[#171615] dark:focus-visible:outline-white"
         >
           {isLoadingImages ? (
-            <span className="block h-full w-full animate-pulse bg-gray-300" />
+            <span className="block h-full w-full animate-pulse rounded-full bg-gray-300" />
           ) : profileImage ? (
             <>
               <img
@@ -83,7 +76,10 @@ export default function ProfileHeader({
                 alt=""
                 className="h-full w-full rounded-full object-cover"
               />
-              <span aria-hidden="true" className="absolute bottom-2 right-2 grid size-9 place-items-center rounded-full border border-[#dedbd8] bg-white text-[#514943] shadow-sm dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2 right-2 grid size-9 place-items-center rounded-full border border-[#dedbd8] bg-white text-[#514943] shadow-sm dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]"
+              >
                 <Pencil size={16} strokeWidth={1.75} />
               </span>
             </>

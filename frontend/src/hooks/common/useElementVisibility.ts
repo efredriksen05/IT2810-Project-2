@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+//Observes whether elements are visible
 export function useElementVisibility<T extends HTMLElement>(
   options?: IntersectionObserverInit,
 ) {

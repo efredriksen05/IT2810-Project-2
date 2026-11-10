@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
 
+//Handles filters and URL parameters
 export function useCatalogueFilters(setPage: (page: number) => void) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");

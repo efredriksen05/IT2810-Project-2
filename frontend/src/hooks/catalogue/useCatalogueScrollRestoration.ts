@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+//Restores scrollposition
 export function useCatalogueScrollRestoration(loading: boolean) {
   const location = useLocation();
   const navigate = useNavigate();

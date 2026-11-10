@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CircleUserRound } from "lucide-react";
 
 // Components
@@ -28,12 +28,16 @@ export default function ArtCataloguePage() {
   // URL and pagination state
   const [searchParams] = useSearchParams();
 
+  const location = useLocation();
+
   const [page, setPage] = useState(() =>
     Math.max(1, Number(searchParams.get("page")) || 1),
   );
 
-  // UI state
-  const [showFilters, setShowFilters] = useState(false);
+  // Restore whether the filter panel was open when returning from an artwork.
+  const [showFilters, setShowFilters] = useState(
+    () => location.state?.showFilters === true,
+  );
 
   // Refs
   const artworkResultsRef = useRef<HTMLDivElement>(null);
@@ -201,7 +205,9 @@ export default function ArtCataloguePage() {
           className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:mx-0!"
           aria-busy={loading}
         >
-          {!error && artworks.length > 0 && <ArtworkGrid artworks={artworks} />}
+          {!error && artworks.length > 0 && (
+            <ArtworkGrid artworks={artworks} showFilters={showFilters} />
+          )}
 
           {!loading && !error && artworks.length === 0 && (
             <p className="my-8 text-gray-600 dark:text-gray-400">

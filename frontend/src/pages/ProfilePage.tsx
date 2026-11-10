@@ -59,7 +59,7 @@ export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
 
   // Galleries
-  const { galleries, isLoading, error, refetchGalleries } = useMyGalleries();
+  const { galleries, isLoading, error } = useMyGalleries();
   const galleryCoverImages = useGalleryCoverImages(galleries);
 
   // Profile image hooks
@@ -151,10 +151,7 @@ export default function ProfilePage() {
         </button>
       </div>
       {showCreateGallery && (
-        <CreateGalleryModal
-          onClose={() => setShowCreateGallery(false)}
-          onCreated={refetchGalleries}
-        />
+        <CreateGalleryModal onClose={() => setShowCreateGallery(false)} />
       )}
       <div className="mt-6 mb-16 ml-20">
         {isLoading ? (

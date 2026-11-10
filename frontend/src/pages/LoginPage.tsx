@@ -1,74 +1,28 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
-import type { User } from "../types/User";
-import { useAuthStore } from "../store/authStore";
 
-type LoginResponse = {
-  data?: {
-    login: {
-      user: User;
-      token: string;
-    };
-  };
-  errors?: { message: string }[];
-};
+// Hooks
+import { useLogin } from "../hooks/auth/useLogin";
 
 function Login() {
+  // Router
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
 
+  // States
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Hooks
+  const { login, isSubmitting, error } = useLogin();
+
+  // Handlers
   async function handleLogin(event: ReactSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("");
-    setIsSubmitting(true);
 
-    const query = `
-      mutation Login($username: String!, $password: String!) {
-        login(username: $username, password: $password) {
-          user {
-            id
-            username
-          }
-          token
-        }
-      }
-    `;
+    const success = await login(username, password);
 
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, variables: { username, password } }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Server error (${response.status}).`);
-      }
-
-      const result = (await response.json()) as LoginResponse;
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-      if (!result.data?.login) {
-        throw new Error("The server did not return a user.");
-      }
-
-      const { user, token } = result.data.login;
-
-      setAuth(user, token);
-
+    if (success) {
       navigate("/profile");
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Something went wrong.",
-      );
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
@@ -133,13 +87,12 @@ function Login() {
               {isSubmitting ? "Logging in..." : "Login"}
             </button>
 
-            {message && (
+            {error && (
               <p
-                role="status"
-                aria-live="polite"
-                className="text-sm text-gray-700 dark:text-gray-300"
+                role="alert"
+                className="text-sm text-red-700 dark:text-red-400"
               >
-                {message}
+                {error}
               </p>
             )}
           </form>

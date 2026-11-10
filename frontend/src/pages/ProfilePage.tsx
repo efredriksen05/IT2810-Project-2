@@ -1,10 +1,20 @@
-import GalleryCard from "../components/gallery/GalleryCard";
 import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { Gallery } from "../types/Gallery";
-import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
-import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+
+// Types
+import type { Gallery } from "../types/Gallery";
+
+// Components
+import GalleryCard from "../components/gallery/GalleryCard";
+import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
+
+// Hooks
+import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
+import { useProfileImages } from "../hooks/profile/useProfileImages";
+import { useUploadProfileImage } from "../hooks/profile/useUploadProfileImage";
+
+// Store
 import { useAuthStore } from "../store/authStore";
 
 const coverColors = [
@@ -17,9 +27,11 @@ const coverColors = [
 ];
 
 export default function ProfilePage() {
+  // Router
   const navigate = useNavigate();
   const { pathname, search, hash, state } = useLocation();
 
+  // Success message
   const [successMessage, setSuccessMessage] = useState<string>(() =>
     typeof state?.successMessage === "string" ? state.successMessage : "",
   );
@@ -39,68 +51,36 @@ export default function ProfilePage() {
     return () => window.clearTimeout(timer);
   }, [successMessage, navigate, pathname, search, hash]);
 
+  // Auth
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
 
+  // UI state
   const [coverColor] = useState(() => {
     const randomIndex = Math.floor(Math.random() * coverColors.length);
     return coverColors[randomIndex];
   });
-  const [coverImage, setCoverImage] = useState<string | null>(null);
 
   const [showCreateGallery, setShowCreateGallery] = useState(false);
-  const [profileImage, setProfileImage] = useState<string | null>(null);
 
+  // Galleries
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const galleryCoverImages = useGalleryCoverImages(galleries);
   const [isLoading, setIsLoading] = useState(true); // Galleries
-  const [isLoadingImages, setIsLoadingImages] = useState(true);
   const [refreshGalleries, setRefreshGalleries] = useState(0);
 
-  useEffect(() => {
-    async function fetchProfileImage() {
-      const query = `
-      query {
-        me {
-          profileImage
-          coverImage
-        }
-      }
-    `;
+  // Profile image hooks
+  const { uploadImage } = useUploadProfileImage(token);
+  const {
+    profileImage,
+    coverImage,
+    isLoadingImages,
+    setProfileImage,
+    setCoverImage,
+  } = useProfileImages(token);
 
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({ query }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not fetch profile image");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setProfileImage(result.data.me.profileImage);
-        setCoverImage(result.data.me.coverImage);
-      } catch (error) {
-        console.error("Error fetching profile images:", error);
-      } finally {
-        setIsLoadingImages(false);
-      }
-    }
-
-    void fetchProfileImage();
-  }, [token]);
-
+  // Fetch galleries
   useEffect(() => {
     async function fetchGalleries() {
       const query = `
@@ -145,134 +125,28 @@ export default function ProfilePage() {
     void fetchGalleries();
   }, [refreshGalleries, token]);
 
+  // Handlers
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const image = await uploadImage(event, "cover");
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("Please select a JPEG, PNG or WebP image");
-      return;
+    if (image) {
+      setCoverImage(image);
     }
-
-    if (file.size > 2_000_000) {
-      alert("Image must be smaller than 2 MB");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = async () => {
-      const image = reader.result;
-      if (typeof image !== "string") return;
-
-      const mutation = `
-      mutation UpdateCoverImage($image: String!) {
-        updateCoverImage(image: $image) {
-          coverImage
-        }
-      }
-    `;
-
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({
-            query: mutation,
-            variables: { image },
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not upload cover image");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setCoverImage(result.data.updateCoverImage.coverImage);
-      } catch (error) {
-        console.error("Error uploading cover image:", error);
-        alert("Could not save cover image");
-      }
-    };
-
-    reader.readAsDataURL(file);
   }
 
   async function handleProfileImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const image = await uploadImage(event, "profile");
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("Please select a JPEG, PNG or WebP image");
-      return;
+    if (image) {
+      setProfileImage(image);
     }
-
-    if (file.size > 2_000_000) {
-      alert("Image must be smaller than 2 MB");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = async () => {
-      const image = reader.result;
-      if (typeof image !== "string") return;
-
-      const mutation = `
-      mutation UpdateProfileImage($image: String!) {
-        updateProfileImage(image: $image) {
-          id
-          username
-          profileImage
-        }
-      }
-    `;
-
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({
-            query: mutation,
-            variables: { image },
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not upload profile image");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setProfileImage(result.data.updateProfileImage.profileImage);
-      } catch (error) {
-        console.error("Error uploading profile image:", error);
-        alert("Could not save profile image");
-      }
-    };
-
-    reader.readAsDataURL(file);
   }
 
+  // Logout
   function handleLogout() {
     logout();
     navigate("/");
@@ -363,7 +237,7 @@ export default function ProfilePage() {
 
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={handleProfileImageChange}
             className="hidden"
           />

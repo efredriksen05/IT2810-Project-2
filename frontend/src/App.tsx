@@ -18,7 +18,7 @@ function App() {
 
   return (
     <div
-      className={`flex min-h-dvh flex-col transition-colors duration-300 ${isDarkMode ? "dark bg-[#171615] text-[#f3f0ea] [color-scheme:dark]" : "bg-white text-[#292624] [color-scheme:light]"}`}
+      className={`flex min-h-dvh flex-col transition-colors duration-300 ${isDarkMode ? "dark bg-[#171615] text-[#f3f0ea] scheme-dark" : "bg-white text-[#292624] scheme-light"}`}
     >
       <main>
         <Routes>

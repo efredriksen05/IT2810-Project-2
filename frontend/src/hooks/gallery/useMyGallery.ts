@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
 import { useAuthStore } from "../../store/authStore";
 import { useQuery } from "@apollo/client/react";
@@ -10,7 +10,7 @@ type MyGalleriesData = {
 };
 
 // GraphQL query
-const GET_MY_GALLERIES = gql`
+const GET_MY_GALLERIES: TypedDocumentNode<MyGalleriesData> = gql`
   query GetMyGalleries {
     myGalleries {
       id
@@ -28,13 +28,10 @@ export function useMyGalleries() {
   const token = useAuthStore((state) => state.token);
 
   // Skip unauthenticated requests and reuse cached results when available
-  const { data, loading, error, refetch } = useQuery<MyGalleriesData>(
-    GET_MY_GALLERIES,
-    {
-      skip: !token,
-      fetchPolicy: "cache-first",
-    },
-  );
+  const { data, loading, error, refetch } = useQuery(GET_MY_GALLERIES, {
+    skip: !token,
+    fetchPolicy: "cache-first",
+  });
 
   // Keep the return values compatible with components using this hook
   const galleries = data?.myGalleries ?? [];

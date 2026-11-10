@@ -3,7 +3,7 @@ import { render, screen, act, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import GalleryPage from "../pages/GalleryPage";
 import { useGallery } from "../hooks/useGallery";
-import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
+import { useRemoveArtworkFromGallery } from "../hooks/gallery/useRemoveArtworkFromGallery";
 import { useRenameGallery } from "../hooks/useRenameGallery";
 import { useDeleteGallery } from "../hooks/useDeleteGallery";
 import userEvent from "@testing-library/user-event";
@@ -717,7 +717,7 @@ describe("GalleryPage", () => {
 
     await user.clear(input);
     await user.type(input, "Updated gallery");
-    await user.click(screen.getByRole("button", { name: /^Save$/}));
+    await user.click(screen.getByRole("button", { name: /^Save$/ }));
 
     expect(mockRenameGallery).toHaveBeenCalledExactlyOnceWith(
       "test-gallery",

@@ -9,10 +9,10 @@ import ArtworkGrid from "../components/ArtworkGrid";
 import Pagination from "../components/Pagination";
 
 // Hooks
-import { useGallery } from "../hooks/useGallery";
+import { useGallery } from "../hooks/gallery/useGallery";
 import { useGalleryRename } from "../hooks/gallery/useGalleryRename";
-import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
-import { useDeleteGallery } from "../hooks/useDeleteGallery";
+import { useRemoveArtworkFromGallery } from "../hooks/gallery/useRemoveArtworkFromGallery";
+import { useDeleteGallery } from "../hooks/gallery/useDeleteGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
 export default function GalleryPage() {

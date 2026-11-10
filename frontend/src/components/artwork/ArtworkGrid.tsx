@@ -7,12 +7,14 @@ type ArtworkGridProps = {
   artworks: Artwork[];
   renderAction?: (artwork: Artwork) => ReactNode;
   showGalleryActions?: boolean;
+  showFilters?: boolean;
 };
 
 export default function ArtworkGrid({
   artworks,
   renderAction,
   showGalleryActions = true,
+  showFilters = false,
 }: ArtworkGridProps) {
   if (artworks.length === 0) {
     return <p>No artworks to display.</p>;
@@ -25,6 +27,7 @@ export default function ArtworkGrid({
           <ArtworkCard
             artwork={artwork}
             showGalleryAction={showGalleryActions}
+            showFilters={showFilters}
           />
           {renderAction?.(artwork)}
         </li>

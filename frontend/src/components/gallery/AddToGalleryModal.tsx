@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Gallery } from "../types/Gallery";
-import { useAuthStore } from "../store/authStore";
+import type { Gallery } from "../../types/Gallery";
+import { useAuthStore } from "../../store/authStore";
 
 type AddToGalleryModalProps = {
   artworkId: number;
@@ -151,7 +151,9 @@ export default function AddToGalleryModal({
         </div>
 
         {loading ? (
-          <p className="mt-6 text-gray-500 dark:text-gray-400">Loading galleries...</p>
+          <p className="mt-6 text-gray-500 dark:text-gray-400">
+            Loading galleries...
+          </p>
         ) : galleries.length === 0 ? (
           <p className="mt-6 text-gray-500 dark:text-gray-400">
             You have not created any galleries yet.

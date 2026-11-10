@@ -1,7 +1,7 @@
 import { Link, useParams, useLocation } from "react-router-dom";
 import { useArtwork } from "../hooks/useArtwork";
 import { useState } from "react";
-import AddToGalleryModal from "../components/AddToGalleryModal";
+import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
 
 // ChatGPT was used to assist with the implementation of this page.
 export default function ArtworkDetailPage() {
@@ -84,7 +84,9 @@ export default function ArtworkDetailPage() {
               {artwork.medium && (
                 <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
                   <p className="font-medium">Medium</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.medium}</p>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    {artwork.medium}
+                  </p>
                 </div>
               )}
 
@@ -98,21 +100,27 @@ export default function ArtworkDetailPage() {
               {artwork.culture && (
                 <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
                   <p className="font-medium">Culture</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.culture}</p>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    {artwork.culture}
+                  </p>
                 </div>
               )}
 
               {artwork.period && (
                 <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
                   <p className="font-medium">Period</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.period}</p>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    {artwork.period}
+                  </p>
                 </div>
               )}
 
               {artwork.dimensions && (
                 <div className="grid grid-cols-[110px_1fr] gap-6 py-4">
                   <p className="font-medium">Dimensions</p>
-                  <p className="text-gray-500 dark:text-gray-400">{artwork.dimensions}</p>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    {artwork.dimensions}
+                  </p>
                 </div>
               )}
             </div>
@@ -143,7 +151,9 @@ export default function ArtworkDetailPage() {
           {artwork.medium && (
             <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
               <p className="font-medium">Medium</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.medium}</p>
+              <p className="text-gray-500 dark:text-gray-400">
+                {artwork.medium}
+              </p>
             </div>
           )}
 
@@ -157,21 +167,27 @@ export default function ArtworkDetailPage() {
           {artwork.culture && (
             <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
               <p className="font-medium">Culture</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.culture}</p>
+              <p className="text-gray-500 dark:text-gray-400">
+                {artwork.culture}
+              </p>
             </div>
           )}
 
           {artwork.period && (
             <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
               <p className="font-medium">Period</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.period}</p>
+              <p className="text-gray-500 dark:text-gray-400">
+                {artwork.period}
+              </p>
             </div>
           )}
 
           {artwork.dimensions && (
             <div className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr]">
               <p className="font-medium">Dimensions</p>
-              <p className="text-gray-500 dark:text-gray-400">{artwork.dimensions}</p>
+              <p className="text-gray-500 dark:text-gray-400">
+                {artwork.dimensions}
+              </p>
             </div>
           )}
         </div>

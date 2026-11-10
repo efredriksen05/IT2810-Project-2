@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import type { Artwork } from "../types/Artwork";
 import { useAuthStore } from "../store/authStore";
-import AddToGalleryModal from "./AddToGalleryModal";
+import AddToGalleryModal from "./gallery/AddToGalleryModal";
 import "./ArtworkCard.css";
 
 type ArtworkCardProps = {
@@ -15,7 +15,11 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
-    return <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">Image unavailable</div>;
+    return (
+      <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">
+        Image unavailable
+      </div>
+    );
   }
 
   return (
@@ -31,21 +35,28 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export default function ArtworkCard({ artwork, showGalleryAction = true }: ArtworkCardProps) {
+export default function ArtworkCard({
+  artwork,
+  showGalleryAction = true,
+}: ArtworkCardProps) {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
   const location = useLocation();
   const navigate = useNavigate();
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [showGalleryModal, setShowGalleryModal] = useState(false);
 
-// Made with AI help.
+  // Made with AI help.
   function rememberCataloguePosition() {
     try {
-      sessionStorage.setItem("catalogue-return", JSON.stringify({
-        url: `${location.pathname}${location.search}`,
-        scrollY: window.scrollY,
-      }));
+      sessionStorage.setItem(
+        "catalogue-return",
+        JSON.stringify({
+          url: `${location.pathname}${location.search}`,
+          scrollY: window.scrollY,
+        }),
+      );
     } catch {
+      // Catch
     }
   }
 
@@ -64,7 +75,9 @@ export default function ArtworkCard({ artwork, showGalleryAction = true }: Artwo
             alt={artwork.image_url || `${artwork.title} by ${artist}`}
           />
         ) : (
-          <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">Image unavailable</div>
+          <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">
+            Image unavailable
+          </div>
         )}
 
         <h3 className="artwork-card__title">{artwork.title}</h3>
@@ -74,7 +87,11 @@ export default function ArtworkCard({ artwork, showGalleryAction = true }: Artwo
       {showGalleryAction && (
         <button
           type="button"
-          aria-label={isLoggedIn ? `Add ${artwork.title} to a gallery` : "Sign in to add this artwork to a gallery"}
+          aria-label={
+            isLoggedIn
+              ? `Add ${artwork.title} to a gallery`
+              : "Sign in to add this artwork to a gallery"
+          }
           title={isLoggedIn ? "Add to gallery" : "Sign in to add to a gallery"}
           onClick={() => {
             if (isLoggedIn) setShowGalleryModal(true);

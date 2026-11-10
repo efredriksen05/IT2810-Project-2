@@ -1,23 +1,44 @@
 import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client";
 import { useAuthStore } from "../store/authStore";
 
-const httpLink = new HttpLink({
-  uri: `${import.meta.env.BASE_URL}graphql`,
+// Track authentication changes, including logout and account switching
+let authVersion = 0;
 
-  fetch: (uri, options) => {
-    const token = useAuthStore.getState().token;
+export function invalidateApolloAuthSession() {
+  authVersion += 1;
+}
 
-    const headers = new Headers(options?.headers);
+// Add authentication headers and reject responses from old sessions
+function fetchWithAuth(
+  uri: RequestInfo | URL,
+  options?: RequestInit,
+): Promise<Response> {
+  const token = useAuthStore.getState().token;
+  const requestAuthVersion = authVersion;
 
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
+  const headers = new Headers(options?.headers);
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    headers.delete("Authorization");
+  }
+
+  return fetch(uri, {
+    ...options,
+    headers,
+  }).then((response) => {
+    if (requestAuthVersion !== authVersion) {
+      throw new Error("Authentication changed during the request");
     }
 
-    return fetch(uri, {
-      ...options,
-      headers,
-    });
-  },
+    return response;
+  });
+}
+
+const httpLink = new HttpLink({
+  uri: `${import.meta.env.BASE_URL}graphql`,
+  fetch: fetchWithAuth,
 });
 
 export const apolloClient = new ApolloClient({

@@ -9,7 +9,7 @@ type RenameGalleryResponse = {
   errors?: { message: string }[];
 };
 
-export function useRenameGallery() {
+export function useRenameGalleryMutation() {
   const token = useAuthStore((state) => state.token);
 
   const [renaming, setRenaming] = useState(false);

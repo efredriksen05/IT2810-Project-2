@@ -24,7 +24,7 @@ const PAGE_SIZE = 12;
 const MIN_ARTWORK_YEAR = -8000;
 const MAX_ARTWORK_YEAR = new Date().getFullYear();
 
-export default function HomePage() {
+export default function ArtCataloguePage() {
   // URL and pagination state
   const [searchParams] = useSearchParams();
 

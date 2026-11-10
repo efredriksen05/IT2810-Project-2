@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { GalleryPage } from "../types/Gallery";
-import { useAuthStore } from "../store/authStore";
+import type { GalleryPage } from "../../types/Gallery";
+import { useAuthStore } from "../../store/authStore";
 
 type GalleryResponse = {
   data?: {

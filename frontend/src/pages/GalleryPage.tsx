@@ -1,14 +1,19 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
+import type { Artwork } from "../types/Artwork";
+import { useState } from "react";
+import { Trash2, Pencil } from "lucide-react";
+
+// Components
+import DeleteGalleryDialog from "../components/DeleteGalleryDialog";
+import ArtworkGrid from "../components/ArtworkGrid";
+import Pagination from "../components/Pagination";
+
+// Hooks
 import { useGallery } from "../hooks/useGallery";
 import { useRemoveArtworkFromGallery } from "../hooks/useRemoveArtworkFromGallery";
 import { useRenameGallery } from "../hooks/useRenameGallery";
 import { useDeleteGallery } from "../hooks/useDeleteGallery";
-import DeleteGalleryDialog from "../components/DeleteGalleryDialog";
-import type { Artwork } from "../types/Artwork";
-import { useState, useEffect } from "react";
-import { Trash2, Pencil } from "lucide-react";
-import ArtworkGrid from "../components/ArtworkGrid";
-import Pagination from "../components/Pagination";
+import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
 export default function GalleryPage() {
   const { id = "" } = useParams();
@@ -20,7 +25,7 @@ export default function GalleryPage() {
   const pageSize = 12;
 
   const [refreshKey, setRefreshKey] = useState(0);
-  const [successMessage, setSuccessMessage] = useState("");
+  const { successMessage, setSuccessMessage } = useSuccessMessage();
   const [isEditing, setIsEditing] = useState(false);
   const [titleInput, setTitleInput] = useState("");
   const [isRenaming, setIsRenaming] = useState(false);
@@ -40,16 +45,6 @@ export default function GalleryPage() {
     error: removeError,
   } = useRemoveArtworkFromGallery();
   const totalPages = Math.ceil((gallery?.totalCount ?? 0) / pageSize);
-
-  useEffect(() => {
-    if (!successMessage) return;
-
-    const timer = window.setTimeout(() => {
-      setSuccessMessage("");
-    }, 6000);
-
-    return () => window.clearTimeout(timer);
-  }, [successMessage]);
 
   function handleToggleEditing() {
     setIsRenaming(false);
@@ -199,7 +194,7 @@ export default function GalleryPage() {
                 </form>
               ) : (
                 <div className="flex items-center gap-3">
-                  <h1 className="min-w-0 break-words font-serif text-4xl font-normal leading-tight sm:text-5xl">
+                  <h1 className="min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl">
                     {gallery.title}
                   </h1>
 
@@ -269,7 +264,7 @@ export default function GalleryPage() {
             </p>
           ) : (
             <>
-              <div className="[&_.artwork-grid]:!mx-0">
+              <div className="[&_.artwork-grid]:mx-0!">
                 <ArtworkGrid
                   artworks={gallery.artworks}
                   showGalleryActions={false}

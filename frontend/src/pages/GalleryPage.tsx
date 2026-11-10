@@ -1,7 +1,9 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
-import type { Artwork } from "../types/Artwork";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+
+// Types
+import type { Artwork } from "../types/Artwork";
 
 // Components
 import GalleryHeader from "../components/gallery/GalleryHeader";
@@ -19,15 +21,26 @@ import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 const PAGE_SIZE = 12;
 
 export default function GalleryPage() {
+  // Router
   const { id = "" } = useParams();
   const navigate = useNavigate();
+
+  // State
+  const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isEditing, setIsEditing] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
-  const [page, setPage] = useState(1);
-
-  const [refreshKey, setRefreshKey] = useState(0);
+  // Hooks
   const { successMessage, setSuccessMessage } = useSuccessMessage();
+  const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
+
+  const { gallery, loading, error } = useGallery(
+    id,
+    page,
+    PAGE_SIZE,
+    refreshKey,
+  );
 
   const {
     isRenaming,
@@ -44,15 +57,6 @@ export default function GalleryPage() {
     setSuccessMessage("Gallery name updated.");
   });
 
-  const [isEditing, setIsEditing] = useState(false);
-
-  const { gallery, loading, error } = useGallery(
-    id,
-    page,
-    PAGE_SIZE,
-    refreshKey,
-  );
-
   const {
     removeArtwork,
     removingId,
@@ -60,6 +64,7 @@ export default function GalleryPage() {
   } = useRemoveArtworkFromGallery();
   const totalPages = Math.ceil((gallery?.totalCount ?? 0) / PAGE_SIZE);
 
+  // Handlers
   function handleToggleEditing() {
     setIsRenaming(false);
     setIsEditing((current) => !current);

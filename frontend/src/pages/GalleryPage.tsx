@@ -1,12 +1,13 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
 import type { Artwork } from "../types/Artwork";
 import { useState } from "react";
-import { Trash2, Pencil } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
 // Components
-import DeleteGalleryDialog from "../components/DeleteGalleryDialog";
+import GalleryHeader from "../components/gallery/GalleryHeader";
 import ArtworkGrid from "../components/ArtworkGrid";
 import Pagination from "../components/Pagination";
+import DeleteGalleryDialog from "../components/DeleteGalleryDialog";
 
 // Hooks
 import { useGallery } from "../hooks/gallery/useGallery";
@@ -15,6 +16,8 @@ import { useRemoveArtworkFromGallery } from "../hooks/gallery/useRemoveArtworkFr
 import { useDeleteGallery } from "../hooks/gallery/useDeleteGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
+const PAGE_SIZE = 12;
+
 export default function GalleryPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
@@ -22,7 +25,6 @@ export default function GalleryPage() {
 
   const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
   const [page, setPage] = useState(1);
-  const pageSize = 12;
 
   const [refreshKey, setRefreshKey] = useState(0);
   const { successMessage, setSuccessMessage } = useSuccessMessage();
@@ -47,7 +49,7 @@ export default function GalleryPage() {
   const { gallery, loading, error } = useGallery(
     id,
     page,
-    pageSize,
+    PAGE_SIZE,
     refreshKey,
   );
 
@@ -56,7 +58,7 @@ export default function GalleryPage() {
     removingId,
     error: removeError,
   } = useRemoveArtworkFromGallery();
-  const totalPages = Math.ceil((gallery?.totalCount ?? 0) / pageSize);
+  const totalPages = Math.ceil((gallery?.totalCount ?? 0) / PAGE_SIZE);
 
   function handleToggleEditing() {
     setIsRenaming(false);
@@ -83,7 +85,7 @@ export default function GalleryPage() {
 
     const lastPage = Math.max(
       1,
-      Math.ceil(updatedGallery.artworkIds.length / pageSize),
+      Math.ceil(updatedGallery.artworkIds.length / PAGE_SIZE),
     );
 
     setPage((currentPage) => Math.min(currentPage, lastPage));
@@ -131,103 +133,23 @@ export default function GalleryPage() {
         <h1 className="mt-6 text-3xl">Gallery not found</h1>
       ) : (
         <div>
-          <header className="mb-8 flex flex-col gap-3 border-b border-gray-300 pb-6 dark:border-[#504b46] sm:flex-row sm:items-end sm:justify-between sm:gap-8">
-            <div className="min-w-0 flex-1">
-              {isRenaming ? (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    setSuccessMessage("");
-                    void handleRename();
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape" && !renaming) {
-                      event.preventDefault();
-                      handleCancelRenaming();
-                    }
-                  }}
-                  className="flex max-w-xl flex-wrap items-center gap-3"
-                >
-                  <label htmlFor="gallery-title" className="sr-only">
-                    Gallery name
-                  </label>
-
-                  <input
-                    ref={(input) => input?.focus()}
-                    id="gallery-title"
-                    name="title"
-                    type="text"
-                    value={titleInput}
-                    onChange={(event) => setTitleInput(event.target.value)}
-                    required
-                    disabled={renaming}
-                    className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
-                  />
-
-                  <button
-                    type="submit"
-                    disabled={renaming || !titleInput.trim()}
-                    className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-[#302e2a]"
-                  >
-                    {renaming ? "Saving..." : "Save"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleCancelRenaming}
-                    disabled={renaming}
-                    className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:hover:bg-[#302e2a]"
-                  >
-                    Cancel
-                  </button>
-                </form>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <h1 className="min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl">
-                    {gallery.title}
-                  </h1>
-
-                  {isEditing && (
-                    <button
-                      type="button"
-                      onClick={() => handleStartRenaming(gallery.title)}
-                      aria-label="Rename gallery"
-                      title="Rename gallery"
-                      className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-300 dark:hover:bg-[#302e2a]"
-                    >
-                      <Pencil size={20} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {isRenaming && renameError && (
-                <p
-                  role="alert"
-                  className="mt-3 text-sm text-red-700 dark:text-red-400"
-                >
-                  Could not rename gallery: {renameError}
-                </p>
-              )}
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-4">
-              <p className="shrink-0 text-sm text-gray-600 sm:pb-1 sm:text-base">
-                {gallery.totalCount}{" "}
-                {gallery.totalCount === 1 ? "artwork" : "artworks"}
-              </p>
-
-              <button
-                type="button"
-                onClick={handleToggleEditing}
-                disabled={renaming}
-                aria-pressed={isEditing}
-                className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
-              >
-                {isEditing ? "Done" : "Edit gallery"}
-              </button>
-            </div>
-          </header>
+          <GalleryHeader
+            title={gallery.title}
+            totalCount={gallery.totalCount}
+            isEditing={isEditing}
+            isRenaming={isRenaming}
+            titleInput={titleInput}
+            renaming={renaming}
+            renameError={renameError}
+            onTitleChange={setTitleInput}
+            onToggleEditing={handleToggleEditing}
+            onStartRenaming={handleStartRenaming}
+            onCancelRenaming={handleCancelRenaming}
+            onRename={() => {
+              setSuccessMessage("");
+              void handleRename();
+            }}
+          />
 
           {isEditing && (
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

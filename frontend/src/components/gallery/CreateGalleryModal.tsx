@@ -75,7 +75,7 @@ export default function CreateGalleryModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-6 right-6 cursor-pointer"
+          className="absolute top-6 right-6 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
           aria-label="Close"
         >
           <LucideX size={28} />
@@ -95,22 +95,22 @@ export default function CreateGalleryModal({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Enter gallery title"
-          className="w-full rounded-lg border mt-10 border-gray-300 p-3 outline-none focus:border-blue-600 dark:border-[#504b46] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
+          className="w-full rounded-lg border mt-10 border-gray-300 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
         />
         <button
           type="button"
           onClick={handleCreateGallery}
           disabled={!title.trim() || isCreating}
-          className={`w-full rounded-full h-15 text-xl mt-10 transition-colors ${
+          className={`w-full rounded-full h-15 text-xl mt-10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] ${
             title.trim() && !isCreating
-              ? "bg-amber-300 cursor-pointer hover:bg-amber-400"
+              ? "bg-amber-300 cursor-pointer hover:bg-amber-400 text-gray-900"
               : "bg-gray-300 text-gray-500 cursor-not-allowed"
           }`}
         >
           {isCreating ? "Creating..." : "Create"}
         </button>
         {error && (
-          <p role="alert" className="mt-4 text-red-600">
+          <p role="alert" className="mt-4 text-red-600 dark:text-red-400">
             {error}
           </p>
         )}

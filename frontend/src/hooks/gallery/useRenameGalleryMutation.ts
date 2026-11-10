@@ -1,25 +1,49 @@
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { useAuthStore } from "../../store/authStore";
 import type { Gallery } from "../../types/Gallery";
 
-type RenameGalleryResponse = {
-  data?: {
-    renameGallery: Gallery;
-  };
-  errors?: { message: string }[];
+type RenameGalleryData = {
+  renameGallery: Gallery;
 };
 
+type RenameGalleryVariables = {
+  galleryId: string;
+  title: string;
+};
+
+const RENAME_GALLERY: TypedDocumentNode<
+  RenameGalleryData,
+  RenameGalleryVariables
+> = gql`
+  mutation RenameGallery($galleryId: ID!, $title: String!) {
+    renameGallery(galleryId: $galleryId, title: $title) {
+      id
+      userId
+      title
+      artworkIds
+    }
+  }
+`;
+
+// Rename a gallery and refresh the cached gallery list
 export function useRenameGalleryMutation() {
   const token = useAuthStore((state) => state.token);
-
-  const [renaming, setRenaming] = useState(false);
   const [error, setError] = useState("");
+
+  const [renameGalleryMutation, { loading: renaming }] = useMutation(
+    RENAME_GALLERY,
+    {
+      refetchQueries: ["GetMyGalleries"],
+      awaitRefetchQueries: true,
+    },
+  );
 
   async function renameGallery(
     galleryId: string,
     title: string,
   ): Promise<Gallery | null> {
-    setRenaming(true);
     setError("");
 
     try {
@@ -27,47 +51,17 @@ export function useRenameGalleryMutation() {
         throw new Error("You must be logged in");
       }
 
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          query: `
-            mutation RenameGallery($galleryId: ID!, $title: String!) {
-              renameGallery(galleryId: $galleryId, title: $title) {
-                id
-                userId
-                title
-                artworkIds
-              }
-            }
-          `,
-          variables: { galleryId, title },
-        }),
+      const { data } = await renameGalleryMutation({
+        variables: { galleryId, title },
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const result = (await response.json()) as RenameGalleryResponse;
-
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-
-      if (!result.data?.renameGallery) {
+      if (!data?.renameGallery) {
         throw new Error("Could not rename gallery");
       }
-
-      return result.data.renameGallery;
+      return data.renameGallery;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not rename gallery");
       return null;
-    } finally {
-      setRenaming(false);
     }
   }
 

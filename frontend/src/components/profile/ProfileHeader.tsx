@@ -45,10 +45,11 @@ export default function ProfileHeader({
 
         <button
           type="button"
+          aria-label="Change cover image"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 shadow-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] dark:focus-visible:outline-white"
+          className="absolute bottom-4 right-4 z-20 grid size-11 cursor-pointer place-items-center rounded-full bg-white text-gray-700 shadow-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] dark:focus-visible:outline-white"
         >
-          Change cover image
+          <Pencil size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <input

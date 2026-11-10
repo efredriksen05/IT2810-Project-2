@@ -64,7 +64,7 @@ export default function ArtworkCard({
     <article className="artwork-card relative border-[#dedede] bg-white text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
       <Link
         to={`/artworks/${artwork.id}`}
-        className="group block"
+        className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         state={{ from: `${location.pathname}${location.search}` }}
         onClick={rememberCataloguePosition}
       >

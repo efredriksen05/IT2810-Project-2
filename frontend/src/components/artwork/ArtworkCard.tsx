@@ -4,7 +4,6 @@ import { Plus } from "lucide-react";
 import type { Artwork } from "../../types/Artwork";
 import { useAuthStore } from "../../store/authStore";
 import AddToGalleryModal from "../gallery/AddToGalleryModal";
-import "./ArtworkCard.css";
 
 type ArtworkCardProps = {
   artwork: Artwork;
@@ -17,7 +16,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
 
   if (hasError) {
     return (
-      <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">
+      <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-[#302e2a] dark:text-gray-300">
         Image unavailable
       </div>
     );
@@ -26,7 +25,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden">
       <img
-        className="artwork-card__image bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-[#302e2a]"
+        className="block aspect-4/5 w-full object-contain bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-[#302e2a]"
         src={src}
         alt={alt}
         loading="lazy"
@@ -57,13 +56,13 @@ export default function ArtworkCard({
           scrollY: window.scrollY,
         }),
       );
-    } catch {
-      // Catch
+    } catch (err) {
+      console.warn("Could not save catalogue scroll position:", err);
     }
   }
 
   return (
-    <article className="artwork-card relative border-[#dedede] bg-white text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
+    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
       <Link
         to={`/artworks/${artwork.id}`}
         className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
@@ -77,13 +76,17 @@ export default function ArtworkCard({
             alt={artwork.image_url || `${artwork.title} by ${artist}`}
           />
         ) : (
-          <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">
+          <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-[#302e2a] dark:text-gray-300">
             Image unavailable
           </div>
         )}
 
-        <h3 className="artwork-card__title">{artwork.title}</h3>
-        <p className="artwork-card__artist">{artist}</p>
+        <h3 className="mt-4 mb-2 text-2xl leading-[1.2] wrap-anywhere">
+          {artwork.title}
+        </h3>
+        <p className="m-0 text-[#595959] wrap-anywhere dark:text-gray-300">
+          {artist}
+        </p>
       </Link>
 
       {showGalleryAction && (

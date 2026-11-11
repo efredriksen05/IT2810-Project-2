@@ -17,14 +17,14 @@ type UpdateCoverImageData = {
 };
 
 type ImageVariables = {
-  image: string;
+  image: string | null;
 };
 
 const UPDATE_PROFILE_IMAGE: TypedDocumentNode<
   UpdateProfileImageData,
   ImageVariables
 > = gql`
-  mutation UpdateProfileImage($image: String!) {
+  mutation UpdateProfileImage($image: String) {
     updateProfileImage(image: $image) {
       profileImage
     }
@@ -35,7 +35,7 @@ const UPDATE_COVER_IMAGE: TypedDocumentNode<
   UpdateCoverImageData,
   ImageVariables
 > = gql`
-  mutation UpdateCoverImage($image: String!) {
+  mutation UpdateCoverImage($image: String) {
     updateCoverImage(image: $image) {
       coverImage
     }
@@ -45,6 +45,7 @@ const UPDATE_COVER_IMAGE: TypedDocumentNode<
 // Validates and uploads profile or cover images
 export function useUploadProfileImage(token: string | null) {
   const [isUploading, setIsUploading] = useState(false);
+  const [removalError, setRemovalError] = useState("");
 
   const [updateProfileImage] = useMutation(UPDATE_PROFILE_IMAGE, {
     refetchQueries: ["GetProfileImages"],
@@ -61,6 +62,7 @@ export function useUploadProfileImage(token: string | null) {
     type: ImageType,
   ): Promise<string | null> {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return null;
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -126,5 +128,40 @@ export function useUploadProfileImage(token: string | null) {
     }
   }
 
-  return { uploadImage, isUploading };
+  async function removeImage(type: ImageType): Promise<boolean> {
+    setRemovalError("");
+    setIsUploading(true);
+
+    try {
+      if (!token) throw new Error("You must be logged in");
+
+      if (type === "profile") {
+        const { data } = await updateProfileImage({
+          variables: { image: null },
+        });
+        if (
+          !data?.updateProfileImage ||
+          data.updateProfileImage.profileImage !== null
+        ) {
+          throw new Error("Profile image was not removed");
+        }
+      } else {
+        const { data } = await updateCoverImage({ variables: { image: null } });
+        if (
+          !data?.updateCoverImage ||
+          data.updateCoverImage.coverImage !== null
+        ) {
+          throw new Error("Cover image was not removed");
+        }
+      }
+      return true;
+    } catch {
+      setRemovalError(`Could not remove ${type} image. Please try again.`);
+      return false;
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  return { uploadImage, removeImage, isUploading, removalError };
 }

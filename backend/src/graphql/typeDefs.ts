@@ -137,7 +137,7 @@ export const typeDefs = `#graphql
     removeArtworkFromGallery(galleryId: ID!, artworkId: Int!): Gallery!
     renameGallery(galleryId: ID!, title: String!): Gallery!
     deleteGallery(galleryId: ID!): ID!
-    updateProfileImage(image: String!): User!
-    updateCoverImage(image: String!): User!
+    updateProfileImage(image: String): User!
+    updateCoverImage(image: String): User!
   }
 `;

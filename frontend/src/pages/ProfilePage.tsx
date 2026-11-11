@@ -63,7 +63,8 @@ export default function ProfilePage() {
   const galleryCoverImages = useGalleryCoverImages(galleries);
 
   // Profile image hooks
-  const { uploadImage } = useUploadProfileImage(token);
+  const { uploadImage, removeImage, isUploading, removalError } =
+    useUploadProfileImage(token);
 
   const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
@@ -107,20 +108,17 @@ export default function ProfilePage() {
         ← Back
       </Link>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="absolute right-4 top-4 z-20 cursor-pointer rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-      >
-        Log out
-      </button>
-
       <ProfileHeader
+        imageError={removalError}
+        onLogout={handleLogout}
         username={user?.username ?? "Not logged in"}
         coverColor={coverColor}
         coverImage={coverImage}
         profileImage={profileImage}
         isLoadingImages={isLoadingImages}
+        isUpdatingImages={isUploading}
+        onRemoveCoverImage={() => void removeImage("cover")}
+        onRemoveProfileImage={() => void removeImage("profile")}
         onCoverImageChange={handleCoverImageChange}
         onProfileImageChange={handleProfileImageChange}
       />

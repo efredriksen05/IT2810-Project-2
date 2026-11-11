@@ -65,33 +65,19 @@ export default function ProfilePage() {
   // Profile image hooks
   const { uploadImage } = useUploadProfileImage(token);
 
-  const {
-    profileImage,
-    coverImage,
-    isLoadingImages,
-    setProfileImage,
-    setCoverImage,
-  } = useProfileImages(token);
+  const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
   // Handlers
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const image = await uploadImage(event, "cover");
-
-    if (image) {
-      setCoverImage(image);
-    }
+    await uploadImage(event, "cover");
   }
 
   async function handleProfileImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const image = await uploadImage(event, "profile");
-
-    if (image) {
-      setProfileImage(image);
-    }
+    await uploadImage(event, "profile");
   }
 
   // Logout

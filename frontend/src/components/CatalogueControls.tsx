@@ -161,11 +161,6 @@ export default function CatalogueControls({
   const previousShowFilters = useRef(showFilters);
 
   useEffect(() => {
-    setDraftFrom(dateFrom ?? minYear);
-    setDraftTo(dateTo ?? maxYear);
-  }, [dateFrom, dateTo, minYear, maxYear, period]);
-
-  useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 1023px)");
     const updateLayout = () => setIsMobileLayout(mediaQuery.matches);
     mediaQuery.addEventListener("change", updateLayout);
@@ -314,10 +309,6 @@ export default function CatalogueControls({
     onReset();
   }
 
-  if (paginationVisible && mobileSearchOpen) {
-    setMobileSearchOpen(false);
-  }
-
   // AI was primary used here to get the styling we wanted for the filter options.
   return (
     <div className="contents">
@@ -349,7 +340,7 @@ export default function CatalogueControls({
         <form
           role="search"
           onSubmit={handleSubmit}
-          className="ml-auto flex min-w-0 flex-1 lg:max-w-[27rem]"
+          className="ml-auto flex min-w-0 flex-1 lg:max-w-108"
         >
           <label htmlFor="artwork-search" className="sr-only">
             Search artworks by title or artist
@@ -395,7 +386,9 @@ export default function CatalogueControls({
           type="button"
           ref={mobileSearchButtonRef}
           onClick={() => setMobileSearchOpen((current) => !current)}
-          aria-expanded={mobileSearchOpen}
+          aria-expanded={
+            mobileSearchOpen && galleryVisible && !paginationVisible
+          }
           aria-label={mobileSearchOpen ? "Close search" : "Open search"}
           className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#f3f0ea]"
         >
@@ -445,7 +438,7 @@ export default function CatalogueControls({
         aria-hidden={!showFilters}
         inert={!showFilters}
         // Made with AI help.
-        className={`fixed inset-y-0 left-0 z-[51] flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] transition-none dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
+        className={`fixed inset-y-0 left-0 z-51 flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_r] transition-none dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
         aria-label="Artwork filters"
       >
         <div className="flex-1 lg:min-h-0 lg:overflow-y-auto">
@@ -893,7 +886,7 @@ export default function CatalogueControls({
           </section>
         </div>
 
-        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 py-3 [padding-bottom:max(0.85rem,env(safe-area-inset-bottom))] dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-0 lg:pb-2 lg:pt-4 dark:lg:bg-[#1d1c1a]">
+        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 py-3 pb-[max-] dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-0 lg:pb-2 lg:pt-4 dark:lg:bg-[#1d1c1a]">
           <button
             type="button"
             onClick={handleReset}

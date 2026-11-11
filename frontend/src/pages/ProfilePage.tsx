@@ -138,7 +138,7 @@ export default function ProfilePage() {
         onCoverImageChange={handleCoverImageChange}
         onProfileImageChange={handleProfileImageChange}
       />
-      <div className="flex items-center gap-4 ml-20 mt-20">
+      <div className="ml-4 mr-4 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
         <h1 className="text-3xl font-light">Your Gallery</h1>
 
         <button
@@ -156,7 +156,7 @@ export default function ProfilePage() {
           onCreated={refetchGalleries}
         />
       )}
-      <div className="mt-6 mb-16 ml-20">
+      <div className="ml-4 mr-4 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (
           <p>Loading galleries...</p>
         ) : error ? (

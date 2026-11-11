@@ -17,7 +17,7 @@ type ProfileHeaderProps = {
 };
 
 const actionClass =
-  "cursor-pointer rounded-md px-3 py-2 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] disabled:opacity-50 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a]";
+  "cursor-pointer rounded-md px-3 py-2 text-sm text-[#514943] transition-[background-color] hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]";
 
 export default function ProfileHeader({
   username,
@@ -73,7 +73,7 @@ export default function ProfileHeader({
           disabled={busy}
           aria-label="Change cover image"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute right-4 top-4 z-20 grid size-11 cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e]"
+          className="absolute right-4 top-4 z-20 grid size-11 cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         >
           <Pencil size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>

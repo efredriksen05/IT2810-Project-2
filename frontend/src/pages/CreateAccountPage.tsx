@@ -60,7 +60,8 @@ export default function CreateAccount() {
                 minLength={3}
                 maxLength={20}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]" />
+                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -78,14 +79,15 @@ export default function CreateAccount() {
                 minLength={8}
                 maxLength={100}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black outline-none transition placeholder:text-gray-400 hover:bg-gray-200 focus:bg-white focus:ring-2 focus:ring-gray-400 dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]">
+              disabled={isSubmitting || !username.trim() || !password}
+              className="w-full rounded-lg bg-gray-900 py-3 text-white transition-[background-color,scale] enabled:hover:bg-gray-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+            >
               {isSubmitting ? "Creating account..." : "Create account"}
             </button>
 

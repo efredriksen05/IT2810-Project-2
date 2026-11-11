@@ -4,9 +4,10 @@ import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router-dom";
 import CatalogueControls from "../components/CatalogueControls";
-import { useArtworkFacets } from "../hooks/useArtworkFacets";
+import { useArtworkFacets } from "../hooks/artwork/useArtworkFacets";
 
-vi.mock("../hooks/useArtworkFacets", () => ({
+// Mock the same module that CatalogueControls imports
+vi.mock("../hooks/artwork/useArtworkFacets", () => ({
   useArtworkFacets: vi.fn(),
 }));
 

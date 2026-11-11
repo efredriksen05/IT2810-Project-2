@@ -59,39 +59,25 @@ export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
 
   // Galleries
-  const { galleries, isLoading, error, refetchGalleries } = useMyGalleries();
+  const { galleries, isLoading, error } = useMyGalleries();
   const galleryCoverImages = useGalleryCoverImages(galleries);
 
   // Profile image hooks
   const { uploadImage } = useUploadProfileImage(token);
 
-  const {
-    profileImage,
-    coverImage,
-    isLoadingImages,
-    setProfileImage,
-    setCoverImage,
-  } = useProfileImages(token);
+  const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
   // Handlers
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const image = await uploadImage(event, "cover");
-
-    if (image) {
-      setCoverImage(image);
-    }
+    await uploadImage(event, "cover");
   }
 
   async function handleProfileImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const image = await uploadImage(event, "profile");
-
-    if (image) {
-      setProfileImage(image);
-    }
+    await uploadImage(event, "profile");
   }
 
   // Logout
@@ -151,10 +137,7 @@ export default function ProfilePage() {
         </button>
       </div>
       {showCreateGallery && (
-        <CreateGalleryModal
-          onClose={() => setShowCreateGallery(false)}
-          onCreated={refetchGalleries}
-        />
+        <CreateGalleryModal onClose={() => setShowCreateGallery(false)} />
       )}
       <div className="ml-4 mr-4 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (

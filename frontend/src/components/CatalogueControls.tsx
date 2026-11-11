@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type SubmitEvent,
+} from "react";
 import { CircleUserRound, Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useArtworkFacets, type ArtworkFacetOption } from "../hooks/useArtworkFacets";
+import {
+  useArtworkFacets,
+  type ArtworkFacetOption,
+} from "../hooks/artwork/useArtworkFacets";
 import { useThemeStore } from "../store/themeStore";
 import { useAuthStore } from "../store/authStore";
 import ThemeToggleButton from "./ThemeToggleButton";
@@ -38,20 +47,21 @@ type CatalogueControlsProps = {
   galleryVisible: boolean;
 };
 
-type FilterSection = "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
+type FilterSection =
+  "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
 
 const sortOptions: {
   value: ArtworkSort | "";
   label: string;
 }[] = [
-    { value: "", label: "Default order" },
-    { value: "TITLE_ASC", label: "Title: A-Z" },
-    { value: "TITLE_DESC", label: "Title: Z-A" },
-    { value: "ARTIST_ASC", label: "Artist: A-Z" },
-    { value: "ARTIST_DESC", label: "Artist: Z-A" },
-    { value: "YEAR_ASC", label: "Year: oldest first" },
-    { value: "YEAR_DESC", label: "Year: newest first" },
-  ];
+  { value: "", label: "Default order" },
+  { value: "TITLE_ASC", label: "Title: A-Z" },
+  { value: "TITLE_DESC", label: "Title: Z-A" },
+  { value: "ARTIST_ASC", label: "Artist: A-Z" },
+  { value: "ARTIST_DESC", label: "Artist: Z-A" },
+  { value: "YEAR_ASC", label: "Year: oldest first" },
+  { value: "YEAR_DESC", label: "Year: newest first" },
+];
 
 const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
   { value: "", label: "Any time" },
@@ -62,7 +72,10 @@ const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
 ];
 
 function toFacetOptions(options: ArtworkFacetOption[]) {
-  return options.map(({ value, count }) => ({ value, label: `${value} (${count})` }));
+  return options.map(({ value, count }) => ({
+    value,
+    label: `${value} (${count})`,
+  }));
 }
 
 function selectedFacetOptions(values: string[], options: ArtworkFacetOption[]) {
@@ -128,25 +141,37 @@ export default function CatalogueControls({
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [searchInput, setSearchInput] = useState(search);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [openSections, setOpenSections] = useState<Set<FilterSection>>(() => new Set());
+  const [previousPaginationVisible, setPreviousPaginationVisible] =
+    useState(paginationVisible);
+
+  if (paginationVisible !== previousPaginationVisible) {
+    setPreviousPaginationVisible(paginationVisible);
+
+    if (paginationVisible) {
+      setMobileSearchOpen(false);
+    }
+  }
+  const [searchDismissedByPagination, setSearchDismissedByPagination] =
+    useState(false);
+
+  const [openSections, setOpenSections] = useState<Set<FilterSection>>(
+    () => new Set(),
+  );
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
   const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
   const [draftFrom, setDraftFrom] = useState(dateFrom ?? minYear);
   const [draftTo, setDraftTo] = useState(dateTo ?? maxYear);
   const [isMobileLayout, setIsMobileLayout] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 1023px)").matches,
   );
   const filterPanelRef = useRef<HTMLElement>(null);
   const desktopFilterButtonRef = useRef<HTMLButtonElement>(null);
   const mobileFilterButtonRef = useRef<HTMLButtonElement>(null);
   const mobileSearchButtonRef = useRef<HTMLButtonElement>(null);
   const previousShowFilters = useRef(showFilters);
-
-  useEffect(() => {
-    setDraftFrom(dateFrom ?? minYear);
-    setDraftTo(dateTo ?? maxYear);
-  }, [dateFrom, dateTo, minYear, maxYear, period]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 1023px)");
@@ -172,24 +197,40 @@ export default function CatalogueControls({
     });
   }
 
-  const { options: facets, loading: facetsLoading, error: facetsError } = useArtworkFacets({
-    search,
-    artistSearch,
-    artists: selectedArtists,
-    countries: selectedCountries,
-    cultures: selectedCultures,
-    artPeriods: selectedArtPeriods,
-    period,
-    dateFrom,
-    dateTo,
-  }, showFilters);
+  const {
+    options: facets,
+    loading: facetsLoading,
+    error: facetsError,
+  } = useArtworkFacets(
+    {
+      search,
+      artistSearch,
+      artists: selectedArtists,
+      countries: selectedCountries,
+      cultures: selectedCultures,
+      artPeriods: selectedArtPeriods,
+      period,
+      dateFrom,
+      dateTo,
+    },
+    showFilters,
+  );
 
-  const availablePeriodValues = new Set(facets.periods.map(({ value }) => value));
+  const availablePeriodValues = new Set(
+    facets.periods.map(({ value }) => value),
+  );
   const availablePeriodOptions = periodOptions
-    .filter((option) => !option.value || availablePeriodValues.has(option.value) || option.value === period)
+    .filter(
+      (option) =>
+        !option.value ||
+        availablePeriodValues.has(option.value) ||
+        option.value === period,
+    )
     .map((option) => {
       const facet = facets.periods.find(({ value }) => value === option.value);
-      return facet ? { ...option, label: `${option.label} (${facet.count})` } : option;
+      return facet
+        ? { ...option, label: `${option.label} (${facet.count})` }
+        : option;
     });
 
   useEffect(() => {
@@ -208,9 +249,14 @@ export default function CatalogueControls({
     const wasOpen = previousShowFilters.current;
     previousShowFilters.current = showFilters;
     if (isMobileLayout && showFilters && !wasOpen) {
-      filterPanelRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+      filterPanelRef.current
+        ?.querySelector<HTMLElement>("button:not(:disabled)")
+        ?.focus();
     } else if (!showFilters && wasOpen) {
-      (isMobileLayout ? mobileFilterButtonRef.current : desktopFilterButtonRef.current)?.focus();
+      (isMobileLayout
+        ? mobileFilterButtonRef.current
+        : desktopFilterButtonRef.current
+      )?.focus();
     }
   }, [isMobileLayout, showFilters]);
 
@@ -233,9 +279,10 @@ export default function CatalogueControls({
   function handleFilterPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (event.key !== "Tab" || !showFilters || !isMobileLayout) return;
 
-    const focusableElements = filterPanelRef.current?.querySelectorAll<HTMLElement>(
-      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-    );
+    const focusableElements =
+      filterPanelRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      );
     if (!focusableElements?.length) {
       event.preventDefault();
       return;
@@ -243,10 +290,18 @@ export default function CatalogueControls({
 
     const first = focusableElements[0];
     const last = focusableElements[focusableElements.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !filterPanelRef.current?.contains(document.activeElement))) {
+    if (
+      event.shiftKey &&
+      (document.activeElement === first ||
+        !filterPanelRef.current?.contains(document.activeElement))
+    ) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !filterPanelRef.current?.contains(document.activeElement))) {
+    } else if (
+      !event.shiftKey &&
+      (document.activeElement === last ||
+        !filterPanelRef.current?.contains(document.activeElement))
+    ) {
       event.preventDefault();
       first.focus();
     }
@@ -267,14 +322,19 @@ export default function CatalogueControls({
     onReset();
   }
 
-  if (paginationVisible && mobileSearchOpen) {
-    setMobileSearchOpen(false);
-  }
+  const isMobileSearchVisible =
+    mobileSearchOpen &&
+    !searchDismissedByPagination &&
+    galleryVisible &&
+    !paginationVisible;
 
   // AI was primary used here to get the styling we wanted for the filter options.
   return (
     <div className="contents">
-      <div id="catalogue-controls" className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/90 lg:flex lg:gap-5 lg:px-4 lg:py-4">
+      <div
+        id="catalogue-controls"
+        className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/90 lg:flex lg:gap-5 lg:px-4 lg:py-4"
+      >
         <button
           type="button"
           ref={desktopFilterButtonRef}
@@ -296,7 +356,11 @@ export default function CatalogueControls({
         </Link>
         <ThemeToggleButton className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-[#80766f] transition-colors hover:bg-[#f4f1ee] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-[#c0b5aa] dark:hover:bg-white/10 dark:hover:text-white" />
 
-        <form role="search" onSubmit={handleSubmit} className="ml-auto flex min-w-0 flex-1 lg:max-w-[27rem]">
+        <form
+          role="search"
+          onSubmit={handleSubmit}
+          className="ml-auto flex min-w-0 flex-1 lg:max-w-108"
+        >
           <label htmlFor="artwork-search" className="sr-only">
             Search artworks by title or artist
           </label>
@@ -340,9 +404,12 @@ export default function CatalogueControls({
         <button
           type="button"
           ref={mobileSearchButtonRef}
-          onClick={() => setMobileSearchOpen((current) => !current)}
-          aria-expanded={mobileSearchOpen}
-          aria-label={mobileSearchOpen ? "Close search" : "Open search"}
+          onClick={() => {
+            setMobileSearchOpen(!isMobileSearchVisible);
+            setSearchDismissedByPagination(false);
+          }}
+          aria-expanded={isMobileSearchVisible}
+          aria-label={isMobileSearchVisible ? "Close search" : "Open search"}
           className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#f3f0ea]"
         >
           <Search size={21} aria-hidden="true" />
@@ -391,7 +458,7 @@ export default function CatalogueControls({
         aria-hidden={!showFilters}
         inert={!showFilters}
         // Made with AI help.
-        className={`fixed inset-y-0 left-0 z-[51] flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgb(0_0_0_/_12%)] transition-none dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
+        className={`fixed inset-y-0 left-0 z-51 flex w-[min(88vw,25rem)] flex-col overflow-y-auto border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_r] transition-none dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:top-20 lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-4 lg:shadow-none lg:overflow-x-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
         aria-label="Artwork filters"
       >
         <div className="flex-1 lg:min-h-0 lg:overflow-y-auto">
@@ -402,22 +469,34 @@ export default function CatalogueControls({
               aria-expanded={openSections.has("sort")}
               onClick={() => toggleSection("sort")}
             >
-              <span>Sort</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("sort") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Sort</span>
+              <span
+                className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("sort") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`}
+                aria-hidden="true"
+              />
             </button>
             {openSections.has("sort") && (
               <div className="grid gap-2 pb-4 pt-0.5">
-                <label htmlFor="artwork-sort" className="text-xs text-[#80766f] dark:text-[#b6aaa0]">Sort by</label>
+                <label
+                  htmlFor="artwork-sort"
+                  className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Sort by
+                </label>
                 <Select
                   inputId="artwork-sort"
                   instanceId="artwork-sort"
                   className="w-full text-sm"
                   options={sortOptions}
-                  value={sortOptions.find((option) => option.value === (sort ?? ""))}
-                  onChange={(option) => onSortChange(option?.value || undefined)}
+                  value={sortOptions.find(
+                    (option) => option.value === (sort ?? ""),
+                  )}
+                  onChange={(option) =>
+                    onSortChange(option?.value || undefined)
+                  }
                   isSearchable={false}
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                 />
-
               </div>
             )}
           </section>
@@ -429,25 +508,43 @@ export default function CatalogueControls({
               aria-expanded={openSections.has("culture")}
               onClick={() => toggleSection("culture")}
             >
-              <span>Culture</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("culture") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Culture</span>
+              <span
+                className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("culture") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`}
+                aria-hidden="true"
+              />
             </button>
             {openSections.has("culture") && (
               <div className="grid gap-2 pb-4 pt-0.5">
-                <label htmlFor="culture-filter" className="text-xs text-[#80766f] dark:text-[#b6aaa0]">Culture</label>
+                <label
+                  htmlFor="culture-filter"
+                  className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Culture
+                </label>
                 <Select
                   inputId="culture-filter"
                   instanceId="culture-filter"
                   className="w-full text-sm"
                   options={toFacetOptions(facets.cultures)}
-                  value={selectedFacetOptions(selectedCultures, facets.cultures)}
-                  onChange={(options) => onCultureChange(options.map((option) => option.value))}
+                  value={selectedFacetOptions(
+                    selectedCultures,
+                    facets.cultures,
+                  )}
+                  onChange={(options) =>
+                    onCultureChange(options.map((option) => option.value))
+                  }
                   isMulti
                   isClearable
                   isLoading={facetsLoading}
                   isDisabled={facetsLoading}
                   placeholder="Search or select a culture..."
                   loadingMessage={() => "Updating available cultures..."}
-                  noOptionsMessage={() => facetsLoading ? "Updating available cultures..." : "No cultures with matching artworks"}
+                  noOptionsMessage={() =>
+                    facetsLoading
+                      ? "Updating available cultures..."
+                      : "No cultures with matching artworks"
+                  }
                   styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                 />
@@ -467,25 +564,43 @@ export default function CatalogueControls({
               aria-expanded={openSections.has("artPeriod")}
               onClick={() => toggleSection("artPeriod")}
             >
-              <span>Art periods</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artPeriod") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Art periods</span>
+              <span
+                className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artPeriod") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`}
+                aria-hidden="true"
+              />
             </button>
             {openSections.has("artPeriod") && (
               <div className="grid gap-2 pb-4 pt-0.5">
-                <label htmlFor="art-period-filter" className="text-xs text-[#80766f] dark:text-[#b6aaa0]">Art period</label>
+                <label
+                  htmlFor="art-period-filter"
+                  className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Art period
+                </label>
                 <Select
                   inputId="art-period-filter"
                   instanceId="art-period-filter"
                   className="w-full text-sm"
                   options={toFacetOptions(facets.artPeriods)}
-                  value={selectedFacetOptions(selectedArtPeriods, facets.artPeriods)}
-                  onChange={(options) => onArtPeriodChange(options.map((option) => option.value))}
+                  value={selectedFacetOptions(
+                    selectedArtPeriods,
+                    facets.artPeriods,
+                  )}
+                  onChange={(options) =>
+                    onArtPeriodChange(options.map((option) => option.value))
+                  }
                   isMulti
                   isClearable
                   isLoading={facetsLoading}
                   isDisabled={facetsLoading}
                   placeholder="Search or select an art period..."
                   loadingMessage={() => "Updating available art periods..."}
-                  noOptionsMessage={() => facetsLoading ? "Updating available art periods..." : "No art periods with matching artworks"}
+                  noOptionsMessage={() =>
+                    facetsLoading
+                      ? "Updating available art periods..."
+                      : "No art periods with matching artworks"
+                  }
                   styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                 />
@@ -505,25 +620,43 @@ export default function CatalogueControls({
               aria-expanded={openSections.has("country")}
               onClick={() => toggleSection("country")}
             >
-              <span>Around the world</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("country") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Around the world</span>
+              <span
+                className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("country") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`}
+                aria-hidden="true"
+              />
             </button>
             {openSections.has("country") && (
               <div className="grid gap-2 pb-4 pt-0.5">
-                <label htmlFor="country-filter" className="text-xs text-[#80766f] dark:text-[#b6aaa0]">Country</label>
+                <label
+                  htmlFor="country-filter"
+                  className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Country
+                </label>
                 <Select
                   inputId="country-filter"
                   instanceId="country-filter"
                   className="w-full text-sm"
                   options={toFacetOptions(facets.countries)}
-                  value={selectedFacetOptions(selectedCountries, facets.countries)}
-                  onChange={(options) => onCountryChange(options.map((option) => option.value))}
+                  value={selectedFacetOptions(
+                    selectedCountries,
+                    facets.countries,
+                  )}
+                  onChange={(options) =>
+                    onCountryChange(options.map((option) => option.value))
+                  }
                   isMulti
                   isClearable
                   isLoading={facetsLoading}
                   isDisabled={facetsLoading}
                   placeholder="Search or select a country..."
                   loadingMessage={() => "Updating available countries..."}
-                  noOptionsMessage={() => facetsLoading ? "Updating available countries..." : "No countries with matching artworks"}
+                  noOptionsMessage={() =>
+                    facetsLoading
+                      ? "Updating available countries..."
+                      : "No countries with matching artworks"
+                  }
                   styles={{ menu: (base) => ({ ...base, zIndex: 10 }) }}
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                 />
@@ -543,19 +676,36 @@ export default function CatalogueControls({
               aria-expanded={openSections.has("period")}
               onClick={() => toggleSection("period")}
             >
-              <span>Time travel</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("period") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Time travel</span>
+              <span
+                className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("period") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`}
+                aria-hidden="true"
+              />
             </button>
             {openSections.has("period") && (
               <div className="grid gap-2 pb-4 pt-0.5">
-                <label htmlFor="artwork-period" className="text-xs text-[#80766f] dark:text-[#b6aaa0]">Made in</label>
+                <label
+                  htmlFor="artwork-period"
+                  className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Made in
+                </label>
                 <Select
                   inputId="artwork-period"
                   instanceId="artwork-period"
                   className="w-full text-sm"
                   options={availablePeriodOptions}
-                  value={availablePeriodOptions.find((option) => option.value === (period ?? ""))
-                    ?? periodOptions.find((option) => option.value === (period ?? ""))}
-                  onChange={(option) => onPeriodChange(option?.value || undefined)}
+                  value={
+                    availablePeriodOptions.find(
+                      (option) => option.value === (period ?? ""),
+                    ) ??
+                    periodOptions.find(
+                      (option) => option.value === (period ?? ""),
+                    )
+                  }
+                  onChange={(option) =>
+                    onPeriodChange(option?.value || undefined)
+                  }
                   isSearchable={false}
                   isDisabled={facetsLoading}
                   styles={{
@@ -564,7 +714,9 @@ export default function CatalogueControls({
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                 />
                 <div className="mt-3 border-t border-[#eeeae7] pt-3 dark:border-[#45413c]">
-                  <p className="mb-2 text-xs text-[#80766f] dark:text-[#b6aaa0]">Or choose an exact range</p>
+                  <p className="mb-2 text-xs text-[#80766f] dark:text-[#b6aaa0]">
+                    Or choose an exact range
+                  </p>
                   <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
                     <label className="grid min-w-0 gap-1.5 text-xs text-[#514943] dark:text-[#d3ccc3]">
                       <span className="flex items-center justify-between gap-2">
@@ -579,7 +731,10 @@ export default function CatalogueControls({
                           onChange={(event) => {
                             const value = event.currentTarget.valueAsNumber;
                             if (!Number.isFinite(value)) return;
-                            const from = Math.max(minYear, Math.min(value, draftTo));
+                            const from = Math.max(
+                              minYear,
+                              Math.min(value, draftTo),
+                            );
                             setDraftFrom(from);
                           }}
                           className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea]"
@@ -599,7 +754,10 @@ export default function CatalogueControls({
                           onChange={(event) => {
                             const value = event.currentTarget.valueAsNumber;
                             if (!Number.isFinite(value)) return;
-                            const to = Math.min(maxYear, Math.max(value, draftFrom));
+                            const to = Math.min(
+                              maxYear,
+                              Math.max(value, draftFrom),
+                            );
                             setDraftTo(to);
                           }}
                           className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea]"
@@ -607,11 +765,17 @@ export default function CatalogueControls({
                       </span>
                     </label>
                   </div>
-                  <div className="year-range mt-4" aria-label="Select an artwork date range">
+                  <div
+                    className="year-range mt-4"
+                    aria-label="Select an artwork date range"
+                  >
                     <div className="year-range__track" aria-hidden="true">
                       <span
                         className="year-range__selected"
-                        style={{ left: `${rangeStartPercent}%`, width: `${rangeEndPercent - rangeStartPercent}%` }}
+                        style={{
+                          left: `${rangeStartPercent}%`,
+                          width: `${rangeEndPercent - rangeStartPercent}%`,
+                        }}
                       />
                     </div>
                     <input
@@ -624,7 +788,10 @@ export default function CatalogueControls({
                       onFocus={() => setActiveRangeThumb("from")}
                       onPointerDown={() => setActiveRangeThumb("from")}
                       onChange={(event) => {
-                        const from = Math.min(Number(event.currentTarget.value), rangeEnd);
+                        const from = Math.min(
+                          Number(event.currentTarget.value),
+                          rangeEnd,
+                        );
                         setDraftFrom(from);
                       }}
                       className={`year-range__input ${activeRangeThumb === "from" ? "year-range__input--active" : ""}`}
@@ -639,7 +806,10 @@ export default function CatalogueControls({
                       onFocus={() => setActiveRangeThumb("to")}
                       onPointerDown={() => setActiveRangeThumb("to")}
                       onChange={(event) => {
-                        const to = Math.max(Number(event.currentTarget.value), rangeStart);
+                        const to = Math.max(
+                          Number(event.currentTarget.value),
+                          rangeStart,
+                        );
                         setDraftTo(to);
                       }}
                       className={`year-range__input ${activeRangeThumb === "to" ? "year-range__input--active" : ""}`}
@@ -648,16 +818,20 @@ export default function CatalogueControls({
                   {hasUnappliedDateRange && (
                     <button
                       type="button"
-                      onClick={() => onDateRangeChange(
-                        rangeStart <= minYear ? undefined : rangeStart,
-                        rangeEnd >= maxYear ? undefined : rangeEnd,
-                      )}
+                      onClick={() =>
+                        onDateRangeChange(
+                          rangeStart <= minYear ? undefined : rangeStart,
+                          rangeEnd >= maxYear ? undefined : rangeEnd,
+                        )
+                      }
                       className="mt-3 w-full cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-2.5 text-sm text-white hover:bg-[#6f655f] dark:border-[#a99b8d] dark:bg-[#74685c] dark:hover:bg-[#847769]"
                     >
                       Apply date range
                     </button>
                   )}
-                  {(dateFrom !== undefined || dateTo !== undefined || hasUnappliedDateRange) && (
+                  {(dateFrom !== undefined ||
+                    dateTo !== undefined ||
+                    hasUnappliedDateRange) && (
                     <button
                       type="button"
                       onClick={() => {
@@ -682,11 +856,20 @@ export default function CatalogueControls({
               aria-expanded={openSections.has("artists")}
               onClick={() => toggleSection("artists")}
             >
-              <span>Artists</span><span className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artists") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`} aria-hidden="true" />
+              <span>Artists</span>
+              <span
+                className={`h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-current transition-transform ${openSections.has("artists") ? "-translate-y-0.5 rotate-225" : "-translate-y-0.5 rotate-45"}`}
+                aria-hidden="true"
+              />
             </button>
             {openSections.has("artists") && (
               <div className="grid gap-2 pb-4 pt-0.5">
-                <label htmlFor="artist-filter" className="text-xs text-[#80766f] dark:text-[#b6aaa0]">Artist</label>
+                <label
+                  htmlFor="artist-filter"
+                  className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Artist
+                </label>
                 <Select
                   inputId="artist-filter"
                   instanceId="artist-filter"
@@ -694,7 +877,9 @@ export default function CatalogueControls({
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                   options={toFacetOptions(facets.artists)}
                   value={selectedFacetOptions(selectedArtists, facets.artists)}
-                  onChange={(options) => onArtistChange(options.map((option) => option.value))}
+                  onChange={(options) =>
+                    onArtistChange(options.map((option) => option.value))
+                  }
                   inputValue={artistSearchInput}
                   onInputChange={(value) => setArtistSearchInput(value)}
                   isMulti
@@ -704,7 +889,11 @@ export default function CatalogueControls({
                   filterOption={null}
                   placeholder="Search or select an artist..."
                   loadingMessage={() => "Updating available artists..."}
-                  noOptionsMessage={() => facetsLoading ? "Updating available artists..." : "No artists with matching artworks"}
+                  noOptionsMessage={() =>
+                    facetsLoading
+                      ? "Updating available artists..."
+                      : "No artists with matching artworks"
+                  }
                 />
 
                 {facetsError && (
@@ -717,9 +906,21 @@ export default function CatalogueControls({
           </section>
         </div>
 
-        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 py-3 [padding-bottom:max(0.85rem,env(safe-area-inset-bottom))] dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-0 lg:pb-2 lg:pt-4 dark:lg:bg-[#1d1c1a]">
-          <button type="button" onClick={handleReset} className="flex-1 cursor-pointer border border-[#80766f] bg-transparent px-3 py-3 text-sm text-[#514943] hover:bg-[#f4f1ee] dark:border-[#8e857c] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] lg:flex-none">Clear all</button>
-          <button type="button" onClick={onToggleFilters} className="flex-1 cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden">Close filters</button>
+        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 py-3 pb-[max-] dark:border-[#45413c] dark:bg-[#1d1c1a] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-0 lg:pb-2 lg:pt-4 dark:lg:bg-[#1d1c1a]">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="flex-1 cursor-pointer border border-[#80766f] bg-transparent px-3 py-3 text-sm text-[#514943] hover:bg-[#f4f1ee] dark:border-[#8e857c] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] lg:flex-none"
+          >
+            Clear all
+          </button>
+          <button
+            type="button"
+            onClick={onToggleFilters}
+            className="flex-1 cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden"
+          >
+            Close filters
+          </button>
         </div>
       </aside>
     </div>

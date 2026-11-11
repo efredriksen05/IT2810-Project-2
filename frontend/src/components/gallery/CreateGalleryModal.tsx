@@ -1,80 +1,30 @@
 import { LucideX } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
-import { useAuthStore } from "../../store/authStore";
+import { useState } from "react";
+import { useCreateGallery } from "../../hooks/gallery/useCreateGallery";
 
 type CreateGalleryModalProps = {
   onClose: () => void;
-  onCreated: () => void;
 };
 
 export default function CreateGalleryModal({
   onClose,
-  onCreated,
 }: CreateGalleryModalProps) {
   const [title, setTitle] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState("");
 
-  const token = useAuthStore((state) => state.token);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const { createGallery, isCreating } = useCreateGallery();
 
   async function handleCreateGallery() {
     if (!title.trim() || isCreating) return;
 
-    setIsCreating(true);
     setError("");
 
-    const query = `
-    mutation CreateGallery($title: String!) {
-      createGallery(title: $title) {
-        id
-        userId
-        title
-        artworkIds
-      }
-    }
-  `;
-
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token ?? ""}`,
-        },
-        body: JSON.stringify({
-          query,
-          variables: { title: title.trim() },
-        }),
-      });
+      await createGallery(title);
 
-      if (!response.ok) {
-        throw new Error("Could not create gallery");
-      }
-
-      const result = await response.json();
-
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-
-      if (!result.data?.createGallery) {
-        throw new Error("Gallery was not created");
-      }
-      onCreated();
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setIsCreating(false);
     }
   }
 

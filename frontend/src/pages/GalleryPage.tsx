@@ -27,7 +27,6 @@ export default function GalleryPage() {
 
   // State
   const [page, setPage] = useState(1);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
@@ -35,12 +34,7 @@ export default function GalleryPage() {
   const { successMessage, setSuccessMessage } = useSuccessMessage();
   const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
 
-  const { gallery, loading, error } = useGallery(
-    id,
-    page,
-    PAGE_SIZE,
-    refreshKey,
-  );
+  const { gallery, loading, error } = useGallery(id, page, PAGE_SIZE);
 
   const {
     isRenaming,
@@ -53,7 +47,6 @@ export default function GalleryPage() {
     handleCancelRenaming,
     handleRename,
   } = useGalleryRename(id, () => {
-    setRefreshKey((current) => current + 1);
     setSuccessMessage("Gallery name updated.");
   });
 
@@ -94,7 +87,6 @@ export default function GalleryPage() {
     );
 
     setPage((currentPage) => Math.min(currentPage, lastPage));
-    setRefreshKey((current) => current + 1);
     setSuccessMessage(`"${artwork.title}" was removed from this gallery.`);
   }
 

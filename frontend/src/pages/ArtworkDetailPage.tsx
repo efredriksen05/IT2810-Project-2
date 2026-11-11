@@ -6,7 +6,7 @@ import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
 import ArtworkDetails from "../components/artwork/ArtworkDetails";
 
 // Hooks
-import { useArtwork } from "../hooks/useArtwork";
+import { useArtwork } from "../hooks/artwork/useArtwork";
 
 // ChatGPT was used to assist with the implementation of this page.
 export default function ArtworkDetailPage() {

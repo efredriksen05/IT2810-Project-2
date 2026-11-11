@@ -1,19 +1,38 @@
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useApolloClient } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 import type { Gallery } from "../../types/Gallery";
 
-type ArtworkResponse = {
-  data?: {
-    artwork: {
-      image_url?: string | null;
-    } | null;
-  };
-  errors?: { message: string }[];
+type ArtworkImageData = {
+  artwork: {
+    image_url: string | null;
+  } | null;
 };
 
+type ArtworkImageVariables = {
+  id: number;
+};
+
+const GET_ARTWORK_IMAGE: TypedDocumentNode<
+  ArtworkImageData,
+  ArtworkImageVariables
+> = gql`
+  query GetArtworkImage($id: Int!) {
+    artwork(id: $id) {
+      id
+      image_url
+    }
+  }
+`;
+
 export function useGalleryCoverImages(galleries: Gallery[]) {
+  const client = useApolloClient();
+
   const [coverImages, setCoverImages] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchCoverImages() {
       const images: Record<string, string[]> = {};
 
@@ -27,40 +46,14 @@ export function useGalleryCoverImages(galleries: Gallery[]) {
 
           const galleryImages = await Promise.all(
             artworkIds.map(async (artworkId) => {
-              const query = `
-                query GetArtwork($id: Int!) {
-                  artwork(id: $id) {
-                    image_url
-                  }
-                }
-              `;
-
               try {
-                const response = await fetch(
-                  `${import.meta.env.BASE_URL}graphql`,
-                  {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                      query,
-                      variables: { id: artworkId },
-                    }),
-                  },
-                );
+                const { data } = await client.query({
+                  query: GET_ARTWORK_IMAGE,
+                  variables: { id: artworkId },
+                  fetchPolicy: "cache-first",
+                });
 
-                if (!response.ok) {
-                  throw new Error("Could not fetch gallery cover image");
-                }
-
-                const result = (await response.json()) as ArtworkResponse;
-
-                if (result.errors?.length) {
-                  throw new Error(result.errors[0].message);
-                }
-
-                return result.data?.artwork?.image_url ?? null;
+                return data?.artwork?.image_url ?? null;
               } catch (error) {
                 console.error(`Could not fetch artwork ${artworkId}:`, error);
 
@@ -75,7 +68,9 @@ export function useGalleryCoverImages(galleries: Gallery[]) {
         }),
       );
 
-      setCoverImages(images);
+      if (!cancelled) {
+        setCoverImages(images);
+      }
     }
 
     if (galleries.length === 0) {
@@ -83,7 +78,11 @@ export function useGalleryCoverImages(galleries: Gallery[]) {
     }
 
     void fetchCoverImages();
-  }, [galleries]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [client, galleries]);
 
   return coverImages;
 }

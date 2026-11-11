@@ -248,7 +248,7 @@ export default function CatalogueControls({
   useEffect(() => {
     const wasOpen = previousShowFilters.current;
     previousShowFilters.current = showFilters;
-    if (isMobileLayout && showFilters && !wasOpen) {
+    if (showFilters && !wasOpen) {
       filterPanelRef.current
         ?.querySelector<HTMLElement>("button:not(:disabled)")
         ?.focus();

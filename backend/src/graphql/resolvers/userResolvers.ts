@@ -36,8 +36,12 @@ export function createUserResolvers(db: Db) {
       args: { image: string | null },
       context: { userId: string | null },
     ) => {
-      if (!context.userId || !ObjectId.isValid(context.userId)) {
+      if (!context.userId) {
         throw new GraphQLError("You must be logged in");
+      }
+
+      if (!ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("Invalid user ID");
       }
 
       // Only accept JPEG, PNG and WebP

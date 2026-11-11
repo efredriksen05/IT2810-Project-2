@@ -109,7 +109,10 @@ export default function ArtCataloguePage() {
     shouldScrollToPageRef.current = false;
 
     window.requestAnimationFrame(() => {
-      artworkResultsRef.current?.scrollIntoView({
+      const results = artworkResultsRef.current;
+      if (!results) return;
+
+      results.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
           : "smooth",
@@ -123,7 +126,11 @@ export default function ArtCataloguePage() {
     const targetId = window.matchMedia("(min-width: 1024px)").matches
       ? "catalogue-controls"
       : "artwork-catalogue";
-    document.getElementById(targetId)?.scrollIntoView({
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth",
@@ -132,13 +139,14 @@ export default function ArtCataloguePage() {
   }
 
   function handlePageChange(value: number) {
-    shouldScrollToPageRef.current = value > page;
+    artworkResultsRef.current?.focus({ preventScroll: true });
+    shouldScrollToPageRef.current = true;
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
   }
 
   return (
-    <main>
+    <div>
       <div
         id="catalogue-navbar"
         className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden"
@@ -157,7 +165,8 @@ export default function ArtCataloguePage() {
       <section
         ref={catalogueRef}
         id="artwork-catalogue"
-        className="mx-3 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none"
+        tabIndex={-1}
+        className="mx-3 scroll-mt-14 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"
@@ -202,7 +211,10 @@ export default function ArtCataloguePage() {
 
         <div
           ref={artworkResultsRef}
-          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:mx-0!"
+          tabIndex={-1}
+          role="region"
+          aria-label="Catalogue results"
+          className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:mx-0!"
           aria-busy={loading}
         >
           {!error && artworks.length > 0 && (
@@ -227,6 +239,6 @@ export default function ArtCataloguePage() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

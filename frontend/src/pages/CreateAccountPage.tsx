@@ -27,7 +27,7 @@ export default function CreateAccount() {
   }
 
   return (
-    <main className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
+    <div className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <section
         aria-labelledby="create-account-heading"
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
@@ -123,6 +123,6 @@ export default function CreateAccount() {
           className="absolute inset-0 h-full w-full object-cover"
         />
       </aside>
-    </main>
+    </div>
   );
 }

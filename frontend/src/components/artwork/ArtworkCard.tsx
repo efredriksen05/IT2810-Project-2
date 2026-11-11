@@ -74,7 +74,7 @@ export default function ArtworkCard({
           <ArtworkImage
             key={artwork.image_url}
             src={artwork.image_url}
-            alt={artwork.image_url || `${artwork.title} by ${artist}`}
+            alt=""
           />
         ) : (
           <div className="artwork-card__placeholder dark:bg-[#302e2a] dark:text-gray-300">

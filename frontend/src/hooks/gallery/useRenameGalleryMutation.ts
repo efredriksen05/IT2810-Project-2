@@ -37,6 +37,16 @@ export function useRenameGalleryMutation() {
     {
       refetchQueries: ["GetMyGalleries", "GetGallery"],
       awaitRefetchQueries: true,
+
+      update(cache) {
+        // Invalidate cached gallery details, including inactive queries.
+        cache.evict({
+          id: "ROOT_QUERY",
+          fieldName: "gallery",
+        });
+
+        cache.gc();
+      },
     },
   );
 

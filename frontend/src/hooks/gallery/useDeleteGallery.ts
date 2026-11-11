@@ -30,6 +30,18 @@ export function useDeleteGallery() {
     {
       refetchQueries: ["GetMyGalleries"],
       awaitRefetchQueries: true,
+
+      update(cache, { data }) {
+        if (!data?.deleteGallery) return;
+
+        // Remove cached gallery details, including inactive pages.
+        cache.evict({
+          id: "ROOT_QUERY",
+          fieldName: "gallery",
+        });
+
+        cache.gc();
+      },
     },
   );
 

@@ -60,13 +60,13 @@ export default function GalleryHeader({
               onChange={(event) => onTitleChange(event.target.value)}
               required
               disabled={renaming}
-              className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
+              className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
             />
 
             <button
               type="submit"
               disabled={renaming || !titleInput.trim()}
-              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-[#302e2a]"
+              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-[#302e2a]"
             >
               {renaming ? "Saving..." : "Save"}
             </button>
@@ -75,7 +75,7 @@ export default function GalleryHeader({
               type="button"
               onClick={onCancelRenaming}
               disabled={renaming}
-              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:hover:bg-[#302e2a]"
+              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:hover:bg-[#302e2a]"
             >
               Cancel
             </button>
@@ -92,7 +92,7 @@ export default function GalleryHeader({
                 onClick={() => onStartRenaming(title)}
                 aria-label="Rename gallery"
                 title="Rename gallery"
-                className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-300 dark:hover:bg-[#302e2a]"
+                className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-gray-300 dark:hover:bg-[#302e2a]"
               >
                 <Pencil size={20} aria-hidden="true" />
               </button>
@@ -111,7 +111,7 @@ export default function GalleryHeader({
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-4">
-        <p className="shrink-0 text-sm text-gray-600 sm:pb-1 sm:text-base">
+        <p className="shrink-0 text-sm text-gray-600 dark:text-gray-300 sm:pb-1 sm:text-base">
           {totalCount} {totalCount === 1 ? "artwork" : "artworks"}
         </p>
 
@@ -120,7 +120,7 @@ export default function GalleryHeader({
           onClick={onToggleEditing}
           disabled={renaming}
           aria-pressed={isEditing}
-          className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700"
+          className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a]"
         >
           {isEditing ? "Done" : "Edit gallery"}
         </button>

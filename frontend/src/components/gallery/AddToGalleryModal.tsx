@@ -79,7 +79,6 @@ export default function AddToGalleryModal({
             ))}
           </div>
         )}
-
         {errorMessage && (
           <p role="alert" className="mt-4 text-sm text-red-600">
             {errorMessage}

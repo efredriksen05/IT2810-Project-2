@@ -78,8 +78,25 @@
   cursor: grabbing;
 }
 
-.year-range__input:focus-visible::-webkit-slider-thumb,
+.year-range {
+  --year-range-focus-color: var(--color-gray-700);
+}
+
+.dark .year-range {
+  --year-range-focus-color: #e6dfd6;
+}
+
+.year-range__input:focus-visible {
+  outline: 2px solid var(--year-range-focus-color);
+  outline-offset: 2px;
+}
+
+.year-range__input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--year-range-focus-color);
+  outline-offset: 2px;
+}
+
 .year-range__input:focus-visible::-moz-range-thumb {
-  outline: 3px solid #514943;
-  outline-offset: 3px;
+  outline: 2px solid var(--year-range-focus-color);
+  outline-offset: 2px;
 }

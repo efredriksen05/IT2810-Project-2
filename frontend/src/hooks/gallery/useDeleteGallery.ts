@@ -40,6 +40,11 @@ export function useDeleteGallery() {
           fieldName: "gallery",
         });
 
+        cache.evict({
+          id: "ROOT_QUERY",
+          fieldName: "myGalleries",
+        });
+
         cache.gc();
       },
     },

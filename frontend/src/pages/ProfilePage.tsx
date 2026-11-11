@@ -59,39 +59,25 @@ export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
 
   // Galleries
-  const { galleries, isLoading, error, refetchGalleries } = useMyGalleries();
+  const { galleries, isLoading, error } = useMyGalleries();
   const galleryCoverImages = useGalleryCoverImages(galleries);
 
   // Profile image hooks
   const { uploadImage } = useUploadProfileImage(token);
 
-  const {
-    profileImage,
-    coverImage,
-    isLoadingImages,
-    setProfileImage,
-    setCoverImage,
-  } = useProfileImages(token);
+  const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
   // Handlers
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const image = await uploadImage(event, "cover");
-
-    if (image) {
-      setCoverImage(image);
-    }
+    await uploadImage(event, "cover");
   }
 
   async function handleProfileImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    const image = await uploadImage(event, "profile");
-
-    if (image) {
-      setProfileImage(image);
-    }
+    await uploadImage(event, "profile");
   }
 
   // Logout
@@ -138,25 +124,22 @@ export default function ProfilePage() {
         onCoverImageChange={handleCoverImageChange}
         onProfileImageChange={handleProfileImageChange}
       />
-      <div className="flex items-center gap-4 ml-20 mt-20">
+      <div className="ml-4 mr-4 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
         <h1 className="text-3xl font-light">Your Gallery</h1>
 
         <button
           type="button"
           onClick={() => setShowCreateGallery(true)}
           aria-label="Create gallery"
-          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a]"
+          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
         >
           <LucidePlus aria-hidden="true" />
         </button>
       </div>
       {showCreateGallery && (
-        <CreateGalleryModal
-          onClose={() => setShowCreateGallery(false)}
-          onCreated={refetchGalleries}
-        />
+        <CreateGalleryModal onClose={() => setShowCreateGallery(false)} />
       )}
-      <div className="mt-6 mb-16 ml-20">
+      <div className="ml-4 mr-4 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (
           <p>Loading galleries...</p>
         ) : error ? (

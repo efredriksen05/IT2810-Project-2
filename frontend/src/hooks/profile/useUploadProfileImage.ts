@@ -1,39 +1,60 @@
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useMutation } from "@apollo/client/react";
 import { useState, type ChangeEvent } from "react";
 
 type ImageType = "profile" | "cover";
 
-type UploadResponse = {
-  data?: {
-    updateProfileImage?: {
-      profileImage: string | null;
-    };
-    updateCoverImage?: {
-      coverImage: string | null;
-    };
-  };
-  errors?: Array<{ message: string }>;
+type UpdateProfileImageData = {
+  updateProfileImage: {
+    profileImage: string | null;
+  } | null;
 };
 
-const mutations = {
-  profile: `
-    mutation UpdateProfileImage($image: String!) {
-      updateProfileImage(image: $image) {
-        profileImage
-      }
-    }
-  `,
-  cover: `
-    mutation UpdateCoverImage($image: String!) {
-      updateCoverImage(image: $image) {
-        coverImage
-      }
-    }
-  `,
+type UpdateCoverImageData = {
+  updateCoverImage: {
+    coverImage: string | null;
+  } | null;
 };
+
+type ImageVariables = {
+  image: string;
+};
+
+const UPDATE_PROFILE_IMAGE: TypedDocumentNode<
+  UpdateProfileImageData,
+  ImageVariables
+> = gql`
+  mutation UpdateProfileImage($image: String!) {
+    updateProfileImage(image: $image) {
+      profileImage
+    }
+  }
+`;
+
+const UPDATE_COVER_IMAGE: TypedDocumentNode<
+  UpdateCoverImageData,
+  ImageVariables
+> = gql`
+  mutation UpdateCoverImage($image: String!) {
+    updateCoverImage(image: $image) {
+      coverImage
+    }
+  }
+`;
 
 // Validates and uploads profile or cover images
 export function useUploadProfileImage(token: string | null) {
   const [isUploading, setIsUploading] = useState(false);
+
+  const [updateProfileImage] = useMutation(UPDATE_PROFILE_IMAGE, {
+    refetchQueries: ["GetProfileImages"],
+    awaitRefetchQueries: true,
+  });
+
+  const [updateCoverImage] = useMutation(UPDATE_COVER_IMAGE, {
+    refetchQueries: ["GetProfileImages"],
+    awaitRefetchQueries: true,
+  });
 
   async function uploadImage(
     event: ChangeEvent<HTMLInputElement>,
@@ -55,6 +76,10 @@ export function useUploadProfileImage(token: string | null) {
     setIsUploading(true);
 
     try {
+      if (!token) {
+        throw new Error("You must be logged in");
+      }
+
       const image = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
 
@@ -71,32 +96,21 @@ export function useUploadProfileImage(token: string | null) {
         reader.readAsDataURL(file);
       });
 
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token ?? ""}`,
-        },
-        body: JSON.stringify({
-          query: mutations[type],
+      let imageUrl: string | null | undefined;
+
+      if (type === "profile") {
+        const { data } = await updateProfileImage({
           variables: { image },
-        }),
-      });
+        });
 
-      if (!response.ok) {
-        throw new Error(`Could not upload ${type} image`);
+        imageUrl = data?.updateProfileImage?.profileImage;
+      } else {
+        const { data } = await updateCoverImage({
+          variables: { image },
+        });
+
+        imageUrl = data?.updateCoverImage?.coverImage;
       }
-
-      const result = (await response.json()) as UploadResponse;
-
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-
-      const imageUrl =
-        type === "profile"
-          ? result.data?.updateProfileImage?.profileImage
-          : result.data?.updateCoverImage?.coverImage;
 
       if (!imageUrl) {
         throw new Error("The server did not return an image.");

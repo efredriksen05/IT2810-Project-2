@@ -41,3 +41,7 @@
   color: #595959;
   overflow-wrap: anywhere;
 }
+
+.dark .artwork-card__artist {
+  color: #d1d5db;
+}

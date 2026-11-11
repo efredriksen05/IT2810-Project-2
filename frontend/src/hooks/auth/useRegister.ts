@@ -1,23 +1,27 @@
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client/react";
 import { useState } from "react";
+
 import type { User } from "../../types/User";
 import { useAuthStore } from "../../store/authStore";
 
-type RegisterResponse = {
-  data?: { register?: User };
-  errors?: Array<{ message: string }>;
+type AuthVariables = {
+  username: string;
+  password: string;
 };
 
-type LoginResponse = {
-  data?: {
-    login: {
-      user: User;
-      token: string;
-    };
-  };
-  errors?: Array<{ message: string }>;
+type RegisterData = {
+  register: User | null;
 };
 
-const REGISTER_MUTATION = `
+type LoginData = {
+  login: {
+    user: User;
+    token: string;
+  } | null;
+};
+
+const REGISTER_MUTATION: TypedDocumentNode<RegisterData, AuthVariables> = gql`
   mutation Register($username: String!, $password: String!) {
     register(username: $username, password: $password) {
       id
@@ -26,7 +30,7 @@ const REGISTER_MUTATION = `
   }
 `;
 
-const LOGIN_MUTATION = `
+const LOGIN_MUTATION: TypedDocumentNode<LoginData, AuthVariables> = gql`
   mutation Login($username: String!, $password: String!) {
     login(username: $username, password: $password) {
       user {
@@ -40,7 +44,11 @@ const LOGIN_MUTATION = `
 
 // Handles account registration and automatic login
 export function useRegister() {
+  const client = useApolloClient();
   const setAuth = useAuthStore((state) => state.setAuth);
+
+  const [registerMutation] = useMutation(REGISTER_MUTATION);
+  const [loginMutation] = useMutation(LOGIN_MUTATION);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -53,60 +61,45 @@ export function useRegister() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: REGISTER_MUTATION,
-          variables: { username, password },
-        }),
+      const { data: registerData } = await registerMutation({
+        variables: { username, password },
       });
 
-      if (!response.ok) {
-        throw new Error(`Server error (${response.status}).`);
-      }
-
-      const result = (await response.json()) as RegisterResponse;
-
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-
-      if (!result.data?.register) {
+      if (!registerData?.register) {
         throw new Error("The server did not return the new account.");
       }
 
-      const loginResponse = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: LOGIN_MUTATION,
+      let loginData: LoginData | undefined;
+
+      try {
+        const result = await loginMutation({
           variables: { username, password },
-        }),
-      });
+        });
 
-      if (!loginResponse.ok) {
-        throw new Error(
-          `Account created, but automatic login failed (server error ${loginResponse.status}). Please log in manually.`,
-        );
-      }
-
-      const loginResult = (await loginResponse.json()) as LoginResponse;
-
-      if (loginResult.errors?.length || !loginResult.data?.login) {
+        loginData = result.data;
+      } catch {
         throw new Error(
           "Account created, but automatic login failed. Please log in manually.",
         );
       }
 
-      const { user, token } = loginResult.data.login;
+      if (!loginData?.login) {
+        throw new Error(
+          "Account created, but automatic login failed. Please log in manually.",
+        );
+      }
 
+      const { user, token } = loginData.login;
+
+      // Remove cached data from the previous session.
+      await client.clearStore();
+
+      // Save the newly authenticated user and token.
       setAuth(user, token);
 
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
-
       return false;
     } finally {
       setIsSubmitting(false);

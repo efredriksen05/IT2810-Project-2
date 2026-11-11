@@ -61,7 +61,7 @@ export default function ProfileHeader({
         />
       </div>
 
-      <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
+      <div className="picture-and-username relative z-10 -mt-16 flex flex-col items-center gap-3 px-4 sm:ml-20 sm:flex-row sm:gap-6 sm:px-0">
         <button
           type="button"
           aria-label="Change profile image"
@@ -99,7 +99,7 @@ export default function ProfileHeader({
           className="hidden"
         />
 
-        <h1 className="font-bold text-4xl mt-16">{username}</h1>
+        <h1 className="min-w-0 max-w-full wrap-anywhere text-center text-3xl font-bold sm:mt-16 sm:text-left sm:text-4xl">{username}</h1>
       </div>
     </>
   );

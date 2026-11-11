@@ -1,131 +1,37 @@
-import { useEffect, useState } from "react";
-import type { Gallery } from "../../types/Gallery";
-import { useAuthStore } from "../../store/authStore";
+import { useState } from "react";
+import { useMyGalleries } from "../../hooks/gallery/useMyGallery";
+import { useAddArtworkToGallery } from "../../hooks/gallery/useAddArtworkToGallery";
 
 type AddToGalleryModalProps = {
   artworkId: number;
   onClose: () => void;
 };
 
-type GalleriesResponse = {
-  data?: {
-    myGalleries: Gallery[];
-  };
-  errors?: { message: string }[];
-};
-
-type AddArtworkResponse = {
-  data?: {
-    addArtworkToGallery: Gallery;
-  };
-  errors?: { message: string }[];
-};
-
 export default function AddToGalleryModal({
   artworkId,
   onClose,
 }: AddToGalleryModalProps) {
-  const [galleries, setGalleries] = useState<Gallery[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { galleries, isLoading, error: galleriesError } = useMyGalleries();
+
+  const { addArtwork, adding, error: addError } = useAddArtworkToGallery();
+
   const [message, setMessage] = useState("");
 
-  const token = useAuthStore((state) => state.token);
-
-  useEffect(() => {
-    async function fetchGalleries() {
-      const query = `
-        query {
-          myGalleries {
-            id
-            userId
-            title
-            artworkIds
-          }
-        }
-      `;
-
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({ query }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not fetch galleries");
-        }
-
-        const result = (await response.json()) as GalleriesResponse;
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setGalleries(result.data?.myGalleries ?? []);
-      } catch (error) {
-        setMessage(
-          error instanceof Error ? error.message : "Something went wrong",
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    void fetchGalleries();
-  }, [token]);
-
   async function handleAddToGallery(galleryId: string) {
-    const mutation = `
-      mutation AddArtworkToGallery($galleryId: ID!, $artworkId: Int!) {
-        addArtworkToGallery(
-          galleryId: $galleryId
-          artworkId: $artworkId
-        ) {
-          id
-          title
-          artworkIds
-        }
-      }
-    `;
+    if (adding) return;
 
-    try {
-      setMessage("");
+    setMessage("");
 
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token ?? ""}`,
-        },
-        body: JSON.stringify({
-          query: mutation,
-          variables: {
-            galleryId,
-            artworkId,
-          },
-        }),
-      });
+    const updatedGallery = await addArtwork(galleryId, artworkId);
 
-      if (!response.ok) {
-        throw new Error("Could not add artwork to gallery");
-      }
-
-      const result = (await response.json()) as AddArtworkResponse;
-
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-
+    if (updatedGallery) {
       onClose();
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Something went wrong",
-      );
+    } else {
+      setMessage("Could not add artwork to gallery");
     }
   }
+
+  const errorMessage = message || addError || galleriesError;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
@@ -150,11 +56,11 @@ export default function AddToGalleryModal({
           </button>
         </div>
 
-        {loading ? (
+        {isLoading ? (
           <p className="mt-6 text-gray-500 dark:text-gray-400">
             Loading galleries...
           </p>
-        ) : galleries.length === 0 ? (
+        ) : galleries.length === 0 && !galleriesError ? (
           <p className="mt-6 text-gray-500 dark:text-gray-400">
             You have not created any galleries yet.
           </p>
@@ -164,18 +70,18 @@ export default function AddToGalleryModal({
               <button
                 key={gallery.id}
                 type="button"
+                disabled={adding}
                 onClick={() => void handleAddToGallery(gallery.id)}
-                className="rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition hover:bg-gray-100 dark:border-[#504b46] dark:hover:bg-[#35322e]"
+                className="rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition disabled:opacity-50 hover:bg-gray-100 dark:border-[#504b46] dark:hover:bg-[#35322e]"
               >
                 {gallery.title}
               </button>
             ))}
           </div>
         )}
-
-        {message && (
+        {errorMessage && (
           <p role="alert" className="mt-4 text-sm text-red-600">
-            {message}
+            {errorMessage}
           </p>
         )}
       </div>

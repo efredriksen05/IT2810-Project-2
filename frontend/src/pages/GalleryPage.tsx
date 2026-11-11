@@ -27,7 +27,6 @@ export default function GalleryPage() {
 
   // State
   const [page, setPage] = useState(1);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
@@ -35,12 +34,7 @@ export default function GalleryPage() {
   const { successMessage, setSuccessMessage } = useSuccessMessage();
   const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
 
-  const { gallery, loading, error } = useGallery(
-    id,
-    page,
-    PAGE_SIZE,
-    refreshKey,
-  );
+  const { gallery, loading, error } = useGallery(id, page, PAGE_SIZE);
 
   const {
     isRenaming,
@@ -53,7 +47,6 @@ export default function GalleryPage() {
     handleCancelRenaming,
     handleRename,
   } = useGalleryRename(id, () => {
-    setRefreshKey((current) => current + 1);
     setSuccessMessage("Gallery name updated.");
   });
 
@@ -94,7 +87,6 @@ export default function GalleryPage() {
     );
 
     setPage((currentPage) => Math.min(currentPage, lastPage));
-    setRefreshKey((current) => current + 1);
     setSuccessMessage(`"${artwork.title}" was removed from this gallery.`);
   }
 
@@ -114,14 +106,14 @@ export default function GalleryPage() {
         className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
       >
         {successMessage && (
-          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg">
+          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
             {successMessage}
           </p>
         )}
       </div>
 
       {removeError && (
-        <p role="alert" className="my-4 text-sm text-red-700">
+        <p role="alert" className="my-4 text-sm text-red-700 dark:text-red-400">
           Could not remove artwork: {removeError}
         </p>
       )}
@@ -131,7 +123,7 @@ export default function GalleryPage() {
           Loading gallery...
         </p>
       ) : error ? (
-        <p role="alert" className="mt-6 text-red-700">
+        <p role="alert" className="mt-6 text-red-700 dark:text-red-400">
           Could not load gallery: {error}
         </p>
       ) : !gallery ? (
@@ -167,7 +159,7 @@ export default function GalleryPage() {
                 type="button"
                 onClick={() => setShowDeleteDialog(true)}
                 disabled={renaming || removingId !== null}
-                className="min-h-11 shrink-0 cursor-pointer self-start rounded border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                className="min-h-11 shrink-0 cursor-pointer self-start rounded border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"
               >
                 Delete gallery
               </button>
@@ -193,7 +185,7 @@ export default function GalleryPage() {
                             disabled={removingId !== null}
                             aria-label={`Remove ${artwork.title} from this gallery`}
                             title="Remove from this gallery"
-                            className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-wait disabled:opacity-50"
+                            className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-wait disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-[#e6dfd6]"
                           >
                             {removingId === artwork.id ? (
                               <span className="px-2 text-sm">Removing...</span>

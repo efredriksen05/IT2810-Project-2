@@ -33,15 +33,20 @@ export function createUserResolvers(db: Db) {
     //Cover Image
     updateCoverImage: async (
       _parent: unknown,
-      args: { image: string },
+      args: { image: string | null },
       context: { userId: string | null },
     ) => {
-      if (!context.userId || !ObjectId.isValid(context.userId)) {
+      if (!context.userId) {
         throw new GraphQLError("You must be logged in");
+      }
+
+      if (!ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("Invalid user ID");
       }
 
       // Only accept JPEG, PNG and WebP
       if (
+        args.image !== null &&
         !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
           args.image,
         )
@@ -50,7 +55,10 @@ export function createUserResolvers(db: Db) {
       }
 
       // Limit image size to approximately 2 MB
-      if (Buffer.byteLength(args.image, "utf8") > 2_800_000) {
+      if (
+        args.image !== null &&
+        Buffer.byteLength(args.image, "utf8") > 2_800_000
+      ) {
         throw new GraphQLError("Image is too large");
       }
 
@@ -77,7 +85,7 @@ export function createUserResolvers(db: Db) {
     //Profile image
     updateProfileImage: async (
       _parent: unknown,
-      args: { image: string },
+      args: { image: string | null },
       context: { userId: string | null },
     ) => {
       if (!context.userId) {
@@ -90,6 +98,7 @@ export function createUserResolvers(db: Db) {
 
       // Only accept JPEG, PNG and WebP images encoded as Base64
       if (
+        args.image !== null &&
         !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
           args.image,
         )
@@ -98,7 +107,10 @@ export function createUserResolvers(db: Db) {
       }
 
       // Limit the image to approximately 2 MB
-      if (Buffer.byteLength(args.image, "utf8") > 2_800_000) {
+      if (
+        args.image !== null &&
+        Buffer.byteLength(args.image, "utf8") > 2_800_000
+      ) {
         throw new GraphQLError("Image is too large");
       }
 

@@ -1,5 +1,5 @@
 import { LucideX } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useCreateGallery } from "../../hooks/gallery/useCreateGallery";
 
 type CreateGalleryModalProps = {
@@ -13,6 +13,15 @@ export default function CreateGalleryModal({
   const [error, setError] = useState("");
 
   const { createGallery, isCreating } = useCreateGallery();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
   async function handleCreateGallery() {
     if (!title.trim() || isCreating) return;

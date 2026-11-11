@@ -141,6 +141,19 @@ export default function CatalogueControls({
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [searchInput, setSearchInput] = useState(search);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [previousPaginationVisible, setPreviousPaginationVisible] =
+    useState(paginationVisible);
+
+  if (paginationVisible !== previousPaginationVisible) {
+    setPreviousPaginationVisible(paginationVisible);
+
+    if (paginationVisible) {
+      setMobileSearchOpen(false);
+    }
+  }
+  const [searchDismissedByPagination, setSearchDismissedByPagination] =
+    useState(false);
+
   const [openSections, setOpenSections] = useState<Set<FilterSection>>(
     () => new Set(),
   );
@@ -309,6 +322,12 @@ export default function CatalogueControls({
     onReset();
   }
 
+  const isMobileSearchVisible =
+    mobileSearchOpen &&
+    !searchDismissedByPagination &&
+    galleryVisible &&
+    !paginationVisible;
+
   // AI was primary used here to get the styling we wanted for the filter options.
   return (
     <div className="contents">
@@ -385,11 +404,12 @@ export default function CatalogueControls({
         <button
           type="button"
           ref={mobileSearchButtonRef}
-          onClick={() => setMobileSearchOpen((current) => !current)}
-          aria-expanded={
-            mobileSearchOpen && galleryVisible && !paginationVisible
-          }
-          aria-label={mobileSearchOpen ? "Close search" : "Open search"}
+          onClick={() => {
+            setMobileSearchOpen(!isMobileSearchVisible);
+            setSearchDismissedByPagination(false);
+          }}
+          aria-expanded={isMobileSearchVisible}
+          aria-label={isMobileSearchVisible ? "Close search" : "Open search"}
           className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#f3f0ea]"
         >
           <Search size={21} aria-hidden="true" />

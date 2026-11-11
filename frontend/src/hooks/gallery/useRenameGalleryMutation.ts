@@ -35,7 +35,7 @@ export function useRenameGalleryMutation() {
   const [renameGalleryMutation, { loading: renaming }] = useMutation(
     RENAME_GALLERY,
     {
-      refetchQueries: ["GetMyGalleries"],
+      refetchQueries: ["GetMyGalleries", "GetGallery"],
       awaitRefetchQueries: true,
     },
   );

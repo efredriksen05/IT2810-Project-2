@@ -35,8 +35,18 @@ export function useRemoveArtworkFromGallery() {
   const [error, setError] = useState("");
 
   const [removeArtworkMutation] = useMutation(REMOVE_ARTWORK, {
-    refetchQueries: ["GetMyGalleries"],
+    refetchQueries: ["GetMyGalleries", "GetGallery"],
     awaitRefetchQueries: true,
+
+    update(cache) {
+      // Remove cached gallery queries, including previously visited pages.
+      cache.evict({
+        id: "ROOT_QUERY",
+        fieldName: "gallery",
+      });
+
+      cache.gc();
+    },
   });
 
   async function removeArtwork(

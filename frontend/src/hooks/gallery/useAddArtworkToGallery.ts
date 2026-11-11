@@ -24,14 +24,24 @@ const ADD_ARTWORK: TypedDocumentNode<AddArtworkData, AddArtworkVariables> = gql`
   }
 `;
 
-// Add an artwork to a gallery and refresh the cached gallery list
+// Add an artwork to a gallery and invalidate cached gallery details
 export function useAddArtworkToGallery() {
   const token = useAuthStore((state) => state.token);
   const [error, setError] = useState("");
 
   const [addArtworkMutation, { loading: adding }] = useMutation(ADD_ARTWORK, {
-    refetchQueries: ["GetMyGalleries"],
+    refetchQueries: ["GetMyGalleries", "GetGallery"],
     awaitRefetchQueries: true,
+
+    update(cache) {
+      // Remove cached gallery queries, including previously visited pages.
+      cache.evict({
+        id: "ROOT_QUERY",
+        fieldName: "gallery",
+      });
+
+      cache.gc();
+    },
   });
 
   async function addArtwork(
@@ -58,6 +68,7 @@ export function useAddArtworkToGallery() {
       setError(
         err instanceof Error ? err.message : "Could not add artwork to gallery",
       );
+
       return null;
     }
   }

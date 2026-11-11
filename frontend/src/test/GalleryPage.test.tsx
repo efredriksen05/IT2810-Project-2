@@ -99,6 +99,7 @@ describe("GalleryPage", () => {
     expect(
       screen.getByRole("status", { name: "Gallery loading" }),
     ).toHaveTextContent("Loading gallery...");
+
     expect(
       screen.queryByRole("heading", { name: "Gallery not found" }),
     ).not.toBeInTheDocument();
@@ -120,6 +121,7 @@ describe("GalleryPage", () => {
     expect(
       screen.queryByRole("status", { name: "Gallery loading" }),
     ).not.toBeInTheDocument();
+
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -234,14 +236,14 @@ describe("GalleryPage", () => {
 
     await user.click(screen.getByRole("button", { name: "Next" }));
 
-    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 2, 12, 0);
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 2, 12);
     expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "Previous" }));
 
-    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12, 0);
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12);
     expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
@@ -282,32 +284,34 @@ describe("GalleryPage", () => {
     expect(
       screen.queryByRole("button", { name: removeName }),
     ).not.toBeInTheDocument();
+
     expect(mockRemoveArtwork).not.toHaveBeenCalled();
   });
 
-  it("removes an artwork and refreshes the gallery", async () => {
+  it("removes an artwork and displays updated gallery data", async () => {
     const user = userEvent.setup();
+    let artworkRemoved = false;
 
-    mockedUseGallery.mockImplementation((...args) => {
-      const refreshed = args[3] !== 0;
+    mockedUseGallery.mockImplementation(() => ({
+      gallery: {
+        id: "test-gallery",
+        title: "My gallery",
+        totalCount: artworkRemoved ? 0 : 1,
+        artworks: artworkRemoved ? [] : [{ id: 1, title: "Test artwork" }],
+      },
+      loading: false,
+      error: "",
+    }));
+
+    mockRemoveArtwork.mockImplementation(async () => {
+      artworkRemoved = true;
 
       return {
-        gallery: {
-          id: "test-gallery",
-          title: "My gallery",
-          totalCount: refreshed ? 0 : 1,
-          artworks: refreshed ? [] : [{ id: 1, title: "Test artwork" }],
-        },
-        loading: false,
-        error: "",
+        id: "test-gallery",
+        userId: "owner",
+        title: "My gallery",
+        artworkIds: [],
       };
-    });
-
-    mockRemoveArtwork.mockResolvedValue({
-      id: "test-gallery",
-      userId: "owner",
-      title: "My gallery",
-      artworkIds: [],
     });
 
     renderGalleryPage();
@@ -328,12 +332,17 @@ describe("GalleryPage", () => {
       await screen.findByText('"Test artwork" was removed from this gallery.'),
     ).toBeInTheDocument();
 
-    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12, 1);
+    // Simulate updated Apollo query data on the next render.
+    await user.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12);
 
     expect(screen.getByText("0 artworks")).toBeInTheDocument();
+
     expect(
       screen.getByText("This gallery has no artworks yet."),
     ).toBeInTheDocument();
+
     expect(
       screen.queryByRole("heading", { name: "Test artwork" }),
     ).not.toBeInTheDocument();
@@ -372,9 +381,10 @@ describe("GalleryPage", () => {
     expect(
       screen.getByRole("heading", { name: "Test artwork" }),
     ).toBeInTheDocument();
+
     expect(screen.getByText("1 artwork")).toBeInTheDocument();
 
-    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12, 0);
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12);
 
     expect(
       screen.queryByText('"Test artwork" was removed from this gallery.'),
@@ -408,9 +418,11 @@ describe("GalleryPage", () => {
     expect(
       screen.getByRole("heading", { name: "My gallery" }),
     ).toBeInTheDocument();
+
     expect(
       screen.getByRole("heading", { name: "Test artwork" }),
     ).toBeInTheDocument();
+
     expect(screen.getByText("1 artwork")).toBeInTheDocument();
   });
 
@@ -444,6 +456,7 @@ describe("GalleryPage", () => {
     const firstButton = screen.getByRole("button", {
       name: "Remove First artwork from this gallery",
     });
+
     const secondButton = screen.getByRole("button", {
       name: "Remove Second artwork from this gallery",
     });
@@ -465,30 +478,31 @@ describe("GalleryPage", () => {
       title: `Artwork ${index + 1}`,
     }));
 
-    mockedUseGallery.mockImplementation((...args) => {
-      const page = args[1];
-      const refreshed = args[3] !== 0;
+    let artworkRemoved = false;
+
+    mockedUseGallery.mockImplementation((_id, page) => ({
+      gallery: {
+        id: "test-gallery",
+        title: "My gallery",
+        totalCount: artworkRemoved ? 12 : 13,
+        artworks:
+          page === 2 && !artworkRemoved
+            ? [{ id: 13, title: "Last artwork" }]
+            : firstPageArtworks,
+      },
+      loading: false,
+      error: "",
+    }));
+
+    mockRemoveArtwork.mockImplementation(async () => {
+      artworkRemoved = true;
 
       return {
-        gallery: {
-          id: "test-gallery",
-          title: "My gallery",
-          totalCount: refreshed ? 12 : 13,
-          artworks:
-            page === 2 && !refreshed
-              ? [{ id: 13, title: "Last artwork" }]
-              : firstPageArtworks,
-        },
-        loading: false,
-        error: "",
+        id: "test-gallery",
+        userId: "owner",
+        title: "My gallery",
+        artworkIds: firstPageArtworks.map((artwork) => artwork.id),
       };
-    });
-
-    mockRemoveArtwork.mockResolvedValue({
-      id: "test-gallery",
-      userId: "owner",
-      title: "My gallery",
-      artworkIds: firstPageArtworks.map((artwork) => artwork.id),
     });
 
     renderGalleryPage();
@@ -511,14 +525,16 @@ describe("GalleryPage", () => {
 
     expect(await screen.findByText("12 artworks")).toBeInTheDocument();
 
-    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12, 1);
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12);
 
     expect(
       screen.queryByRole("heading", { name: "Last artwork" }),
     ).not.toBeInTheDocument();
+
     expect(
       screen.getByRole("heading", { name: "Artwork 1" }),
     ).toBeInTheDocument();
+
     expect(
       screen.queryByRole("button", { name: "Next" }),
     ).not.toBeInTheDocument();
@@ -582,11 +598,12 @@ describe("GalleryPage", () => {
 
   it("renames the gallery and shows success feedback", async () => {
     const user = userEvent.setup();
+    let galleryRenamed = false;
 
-    mockedUseGallery.mockImplementation((...args) => ({
+    mockedUseGallery.mockImplementation(() => ({
       gallery: {
         id: "test-gallery",
-        title: args[3] === 0 ? "My gallery" : "Updated gallery",
+        title: galleryRenamed ? "Updated gallery" : "My gallery",
         totalCount: 0,
         artworks: [],
       },
@@ -594,11 +611,15 @@ describe("GalleryPage", () => {
       error: "",
     }));
 
-    mockRenameGallery.mockResolvedValue({
-      id: "test-gallery",
-      userId: "owner",
-      title: "Updated gallery",
-      artworkIds: [],
+    mockRenameGallery.mockImplementation(async () => {
+      galleryRenamed = true;
+
+      return {
+        id: "test-gallery",
+        userId: "owner",
+        title: "Updated gallery",
+        artworkIds: [],
+      };
     });
 
     renderGalleryPage();
@@ -735,7 +756,7 @@ describe("GalleryPage", () => {
       "Gallery name updated.",
     );
 
-    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12, 0);
+    expect(mockedUseGallery).toHaveBeenLastCalledWith("test-gallery", 1, 12);
   });
 
   it("cancels gallery deletion without deleting the gallery", async () => {

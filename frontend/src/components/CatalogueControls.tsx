@@ -54,14 +54,14 @@ const sortOptions: {
   value: ArtworkSort | "";
   label: string;
 }[] = [
-  { value: "", label: "Default order" },
-  { value: "TITLE_ASC", label: "Title: A-Z" },
-  { value: "TITLE_DESC", label: "Title: Z-A" },
-  { value: "ARTIST_ASC", label: "Artist: A-Z" },
-  { value: "ARTIST_DESC", label: "Artist: Z-A" },
-  { value: "YEAR_ASC", label: "Year: oldest first" },
-  { value: "YEAR_DESC", label: "Year: newest first" },
-];
+    { value: "", label: "Default order" },
+    { value: "TITLE_ASC", label: "Title: A-Z" },
+    { value: "TITLE_DESC", label: "Title: Z-A" },
+    { value: "ARTIST_ASC", label: "Artist: A-Z" },
+    { value: "ARTIST_DESC", label: "Artist: Z-A" },
+    { value: "YEAR_ASC", label: "Year: oldest first" },
+    { value: "YEAR_DESC", label: "Year: newest first" },
+  ];
 
 const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
   { value: "", label: "Any time" },
@@ -832,18 +832,18 @@ export default function CatalogueControls({
                   {(dateFrom !== undefined ||
                     dateTo !== undefined ||
                     hasUnappliedDateRange) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraftFrom(minYear);
-                        setDraftTo(maxYear);
-                        onDateRangeChange(undefined, undefined);
-                      }}
-                      className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white"
-                    >
-                      Clear date range
-                    </button>
-                  )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftFrom(minYear);
+                          setDraftTo(maxYear);
+                          onDateRangeChange(undefined, undefined);
+                        }}
+                        className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white"
+                      >
+                        Clear date range
+                      </button>
+                    )}
                 </div>
               </div>
             )}
@@ -873,6 +873,10 @@ export default function CatalogueControls({
                 <Select
                   inputId="artist-filter"
                   instanceId="artist-filter"
+                  menuPlacement="auto"
+                  menuPosition={isMobileLayout ? "absolute" : "fixed"}
+                  menuPortalTarget={isMobileLayout ? undefined : document.body}
+                  styles={{ menuPortal: (base) => ({ ...base, zIndex: 52 }) }}
                   className="w-full text-sm"
                   theme={(theme) => selectTheme(theme, isDarkMode)}
                   options={toFacetOptions(facets.artists)}

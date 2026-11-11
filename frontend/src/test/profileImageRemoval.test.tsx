@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apolloClient } from "../lib/apolloClient";
 import { useAuthStore } from "../store/authStore";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
-import { useUploadProfileImage } from "../hooks/profile/useUploadProfileImage";
+import { useProfileImageActions } from "../hooks/profile/useProfileImageActions";
 import ProfileHeader from "../components/profile/ProfileHeader";
 
 const logout = vi.fn();
@@ -19,8 +19,8 @@ async function editProfile() {
 
 function Profile() {
   const images = useProfileImages("token");
-  const { removeImage, isUploading, removalError } =
-    useUploadProfileImage("token");
+  const { uploadImage, removeImage, isUpdating, removalError } =
+    useProfileImageActions("token");
   return (
     <>
       <ProfileHeader
@@ -29,9 +29,17 @@ function Profile() {
         username="Alice"
         coverColor="#F3CA34"
         {...images}
-        isUpdatingImages={isUploading}
-        onCoverImageChange={() => {}}
-        onProfileImageChange={() => {}}
+        isUpdatingImages={isUpdating}
+        onCoverImageChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void uploadImage(file, "cover");
+        }}
+        onProfileImageChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void uploadImage(file, "profile");
+        }}
         onRemoveCoverImage={() => void removeImage("cover")}
         onRemoveProfileImage={() => void removeImage("profile")}
       />
@@ -65,13 +73,21 @@ describe("Profile image removal", () => {
           body = { data: { me: { ...saved } } };
         else if (fail) body = { errors: [{ message: "Removal failed" }] };
         else {
-          expect(variables.image).toBeNull();
+          expect(
+            variables.image === null || typeof variables.image === "string",
+          ).toBe(true);
           if (operationName === "UpdateProfileImage") {
-            saved.profileImage = null;
-            body = { data: { updateProfileImage: { profileImage: null } } };
+            saved.profileImage = variables.image;
+            body = {
+              data: {
+                updateProfileImage: { profileImage: saved.profileImage },
+              },
+            };
           } else if (operationName === "UpdateCoverImage") {
-            saved.coverImage = null;
-            body = { data: { updateCoverImage: { coverImage: null } } };
+            saved.coverImage = variables.image;
+            body = {
+              data: { updateCoverImage: { coverImage: saved.coverImage } },
+            };
           } else throw new Error(`Unexpected operation ${operationName}`);
         }
         return new Response(JSON.stringify(body), {
@@ -86,6 +102,7 @@ describe("Profile image removal", () => {
     useAuthStore.getState().logout();
     sessionStorage.clear();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("keeps profile actions hidden until opened and logs out from the options", async () => {
@@ -160,6 +177,88 @@ describe("Profile image removal", () => {
     },
   );
 
+  it.each(["profile", "cover"] as const)(
+    "uploads a %s image and refreshes its displayed value",
+    async (type) => {
+      const user = userEvent.setup();
+      renderProfile();
+      await editProfile();
+      await screen.findByRole("button", { name: `Remove ${type} image` });
+      const input = screen.getByLabelText(
+        type === "profile" ? "Profile image file" : "Cover image file",
+      );
+      await user.upload(
+        input,
+        new File(["new image"], "new.png", { type: "image/png" }),
+      );
+      const expectedImage = "data:image/png;base64,bmV3IGltYWdl";
+      await waitFor(() =>
+        expect(saved[type === "profile" ? "profileImage" : "coverImage"]).toBe(
+          expectedImage,
+        ),
+      );
+      const displayedImage = () =>
+        type === "profile"
+          ? screen
+              .getByRole("button", { name: "Change profile image" })
+              .querySelector("img")
+          : screen.getByAltText("Cover");
+      await waitFor(() =>
+        expect(displayedImage()).toHaveAttribute("src", expectedImage),
+      );
+      expect(saved[type === "profile" ? "coverImage" : "profileImage"]).toBe(
+        type === "profile" ? "cover.png" : "profile.png",
+      );
+      expect(input).toHaveValue("");
+    },
+  );
+
+  it("clears a previous removal error when uploading a new image", async () => {
+    const user = userEvent.setup();
+    fail = true;
+    renderProfile();
+    await editProfile();
+    await user.click(
+      await screen.findByRole("button", { name: "Remove profile image" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not remove profile image",
+    );
+
+    fail = false;
+    await user.upload(
+      screen.getByLabelText("Profile image file"),
+      new File(["new image"], "new.png", { type: "image/png" }),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("button", { name: "Change profile image" })
+          .querySelector("img"),
+      ).toHaveAttribute("src", "data:image/png;base64,bmV3IGltYWdl"),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("rejects invalid image files without updating saved images", async () => {
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    renderProfile();
+    await editProfile();
+    await screen.findByRole("button", { name: "Remove profile image" });
+    const user = userEvent.setup({ applyAccept: false });
+    await user.upload(
+      screen.getByLabelText("Profile image file"),
+      new File(["invalid"], "bad.txt", { type: "text/plain" }),
+    );
+    expect(alert).toHaveBeenCalledWith(
+      "Please select a JPEG, PNG or WebP image",
+    );
+    expect(saved.profileImage).toBe("profile.png");
+    expect(
+      screen.getByRole("button", { name: "Remove profile image" }),
+    ).toBeEnabled();
+  });
   it("shows an error and retains the image when removal fails", async () => {
     fail = true;
     renderProfile();

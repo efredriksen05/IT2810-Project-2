@@ -1,6 +1,7 @@
 import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useApolloClient } from "@apollo/client/react";
 
 // Components
 import GalleryCard from "../components/gallery/GalleryCard";
@@ -46,6 +47,8 @@ export default function ProfilePage() {
   }, [state, navigate, pathname, search, hash, setSuccessMessage]);
 
   // Auth
+  const client = useApolloClient();
+
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
@@ -81,8 +84,9 @@ export default function ProfilePage() {
   }
 
   // Logout
-  function handleLogout() {
+  async function handleLogout() {
     logout();
+    await client.clearStore();
     navigate("/");
   }
 

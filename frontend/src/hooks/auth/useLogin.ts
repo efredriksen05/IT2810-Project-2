@@ -1,18 +1,23 @@
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client/react";
 import { useState } from "react";
+
 import type { User } from "../../types/User";
 import { useAuthStore } from "../../store/authStore";
 
-type LoginResponse = {
-  data?: {
-    login: {
-      user: User;
-      token: string;
-    };
-  };
-  errors?: Array<{ message: string }>;
+type LoginData = {
+  login: {
+    user: User;
+    token: string;
+  } | null;
 };
 
-const LOGIN_MUTATION = `
+type LoginVariables = {
+  username: string;
+  password: string;
+};
+
+const LOGIN_MUTATION: TypedDocumentNode<LoginData, LoginVariables> = gql`
   mutation Login($username: String!, $password: String!) {
     login(username: $username, password: $password) {
       user {
@@ -26,8 +31,10 @@ const LOGIN_MUTATION = `
 
 // Handles user login and authentication state
 export function useLogin() {
+  const client = useApolloClient();
   const setAuth = useAuthStore((state) => state.setAuth);
 
+  const [loginMutation] = useMutation(LOGIN_MUTATION);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,37 +43,25 @@ export function useLogin() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}graphql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: LOGIN_MUTATION,
-          variables: { username, password },
-        }),
+      const { data } = await loginMutation({
+        variables: { username, password },
       });
 
-      if (!response.ok) {
-        throw new Error(`Server error (${response.status}).`);
-      }
-
-      const result = (await response.json()) as LoginResponse;
-
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-
-      if (!result.data?.login) {
+      if (!data?.login) {
         throw new Error("The server did not return a user.");
       }
 
-      const { user, token } = result.data.login;
+      const { user, token } = data.login;
 
+      // Remove cached data from the previous session.
+      await client.clearStore();
+
+      // Save the new authenticated user and token.
       setAuth(user, token);
 
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
-
       return false;
     } finally {
       setIsSubmitting(false);

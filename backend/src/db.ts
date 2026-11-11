@@ -9,5 +9,6 @@ export async function connectToDatabase() {
 
   console.log("Connected to MongoDB");
 
-  return client.db("artex");
+  // Use the normal Artex database unless another database is explicitly configured.
+  return client.db(process.env.MONGODB_DB ?? "artex");
 }

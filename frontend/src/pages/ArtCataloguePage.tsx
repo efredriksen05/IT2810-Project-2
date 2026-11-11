@@ -202,7 +202,7 @@ export default function ArtCataloguePage() {
 
         <div
           ref={artworkResultsRef}
-          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:mx-0!"
+          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
           {!error && artworks.length > 0 && (

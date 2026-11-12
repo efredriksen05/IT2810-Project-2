@@ -73,7 +73,7 @@ export default function ArtworkCard({
           <ArtworkImage
             key={artwork.image_url}
             src={artwork.image_url}
-            alt={artwork.image_url || `${artwork.title} by ${artist}`}
+            alt=""
           />
         ) : (
           <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-[#302e2a] dark:text-gray-300">

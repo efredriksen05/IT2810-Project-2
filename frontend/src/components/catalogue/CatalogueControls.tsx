@@ -304,6 +304,10 @@ export default function CatalogueControls({
               inputValue={artistSearchInput}
               onInputChange={setArtistSearchInput}
               serverSearch
+              menuPlacement="auto"
+              menuPortalTarget={
+                isMobileLayout ? undefined : document.getElementById("app-shell")
+              }
             />
           </FilterSection>
         </div>
@@ -312,14 +316,14 @@ export default function CatalogueControls({
           <button
             type="button"
             onClick={handleReset}
-            className="flex-1 cursor-pointer border border-[#80766f] bg-transparent px-3 py-3 text-sm text-[#514943] hover:bg-[#f4f1ee] dark:border-[#8e857c] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] lg:flex-none"
+            className="flex-1 cursor-pointer border border-[#80766f] bg-transparent px-3 py-3 text-sm text-[#514943] hover:bg-[#f4f1ee] dark:border-[#8e857c] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] lg:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
           >
             Clear all
           </button>
           <button
             type="button"
             onClick={onToggleFilters}
-            className="flex-1 cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden"
+            className="flex-1 cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
           >
             Close filters
           </button>

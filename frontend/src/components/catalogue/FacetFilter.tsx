@@ -14,6 +14,8 @@ type FacetFilterProps = {
   inputValue?: string;
   onInputChange?: (value: string) => void;
   serverSearch?: boolean;
+  menuPortalTarget?: HTMLElement | null;
+  menuPlacement?: "auto" | "bottom";
 };
 
 export default function FacetFilter({
@@ -29,6 +31,8 @@ export default function FacetFilter({
   inputValue,
   onInputChange,
   serverSearch = false,
+  menuPortalTarget,
+  menuPlacement = "bottom",
 }: FacetFilterProps) {
   const selectOptions = options.map(({ value, count }) => ({
     value,
@@ -53,6 +57,10 @@ export default function FacetFilter({
       <CatalogueSelect
         inputId={id}
         instanceId={id}
+        menuPortalTarget={menuPortalTarget}
+        menuPosition={menuPortalTarget ? "fixed" : "absolute"}
+        menuPlacement={menuPlacement}
+        styles={{ menuPortal: (base) => ({ ...base, zIndex: 52 }) }}
         className="w-full text-sm"
         options={selectOptions}
         value={selectedOptions}

@@ -64,6 +64,22 @@ describe("CatalogueControls filters", () => {
     });
   });
 
+  it("moves focus into the desktop filters and restores it on close", () => {
+    const props = createProps();
+    const { rerender } = render(<CatalogueControls {...props} />, {
+      wrapper: MemoryRouter,
+    });
+
+    const toggle = screen.getByRole("button", { name: "Show filters" });
+    toggle.focus();
+
+    rerender(<CatalogueControls {...props} showFilters />);
+    expect(screen.getByRole("button", { name: "Sort" })).toHaveFocus();
+
+    rerender(<CatalogueControls {...props} />);
+    expect(toggle).toHaveFocus();
+  });
+
   it("opens multiple filter categories independently", async () => {
     const user = userEvent.setup();
     render(<CatalogueControls {...createProps({ showFilters: true })} />, {

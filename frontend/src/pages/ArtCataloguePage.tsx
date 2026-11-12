@@ -1,5 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { CircleUserRound } from "lucide-react";
 
 // Components
@@ -29,15 +34,21 @@ export default function ArtCataloguePage() {
   const [searchParams] = useSearchParams();
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [page, setPage] = useState(() =>
     Math.max(1, Number(searchParams.get("page")) || 1),
   );
 
   // Restore whether the filter panel was open when returning from an artwork.
-  const [showFilters, setShowFilters] = useState(
-    () => location.state?.showFilters === true,
-  );
+  const showFilters = location.state?.showFilters === true;
+
+  function handleToggleFilters() {
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: { ...location.state, showFilters: !showFilters },
+    });
+  }
 
   // Refs
   const artworkResultsRef = useRef<HTMLDivElement>(null);
@@ -189,7 +200,7 @@ export default function ArtCataloguePage() {
           totalCount={totalCount}
           onReset={handleReset}
           showFilters={showFilters}
-          onToggleFilters={() => setShowFilters((current) => !current)}
+          onToggleFilters={handleToggleFilters}
           paginationVisible={paginationVisible}
           galleryVisible={galleryVisible}
         />

@@ -1,4 +1,4 @@
-import { Link, useParams, useLocation } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useState } from "react";
 
 // Components
@@ -12,7 +12,6 @@ import { useArtwork } from "../hooks/artwork/useArtwork";
 export default function ArtworkDetailPage() {
   // Router
   const { id } = useParams();
-  const location = useLocation();
 
   // State
   const [showGalleryModal, setShowGalleryModal] = useState(false);
@@ -20,16 +19,6 @@ export default function ArtworkDetailPage() {
   // Hooks
   const artworkId = Number(id);
   const { artwork, loading, error } = useArtwork(artworkId);
-
-  // Navigation
-  const from = location.state?.from;
-
-  const showFilters = location.state?.showFilters === true;
-
-  const backTo =
-    typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
-      ? from
-      : "/";
 
   if (loading) {
     return (
@@ -54,16 +43,8 @@ export default function ArtworkDetailPage() {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
-      <Link
-        to={backTo}
-        state={{ showFilters }}
-        className="absolute left-4 top-4 z-10 inline-flex items-center rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-      >
-        ← Back
-      </Link>
-
-      <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-20">
+    <section className="relative mx-auto w-full max-w-7xl px-6 pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
+      <div className="grid gap-12 md:mt-10 lg:grid-cols-2 lg:items-start lg:gap-20">
         {/* Artwork information */}
         <div className="mt-14 lg:mt-0">
           <div className="flex items-center gap-5">

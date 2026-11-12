@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
 
 //Handles filters and URL parameters
 export function useCatalogueFilters(setPage: (page: number) => void) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [artists, setArtists] = useState(() => searchParams.getAll("artist"));
 
@@ -76,7 +77,7 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
       }
     }
 
-    setSearchParams(next, { replace: true });
+    setSearchParams(next, { replace: true, state: location.state });
   }
 
   function handleSearch(value: string) {
@@ -156,7 +157,7 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     setDateFrom(undefined);
     setDateTo(undefined);
     setPage(1);
-    setSearchParams({}, { replace: true });
+    setSearchParams({}, { replace: true, state: location.state });
   }
 
   return {

@@ -138,7 +138,7 @@ export default function ProfileHeader({
               aria-expanded={optionsOpen}
               aria-controls="profile-options"
               onClick={() => setOptionsOpen(!optionsOpen)}
-              className={`${actionClass} grid size-10 place-items-center rounded-full p-0`}
+              className={`${actionClass} flex items-center rounded-full p-0`}
             >
               <Ellipsis size={22} aria-hidden="true" />
             </button>

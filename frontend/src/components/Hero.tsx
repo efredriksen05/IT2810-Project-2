@@ -17,7 +17,7 @@ function Hero({ onExploreClick }: HeroProps) {
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
 
   return (
-    <section className="relative mx-auto -mt-14 flex min-h-svh max-w-350 flex-col items-center gap-5 overflow-hidden px-6 pb-8 pt-[5.5rem] lg:mt-0 lg:min-h-152 lg:flex-row lg:justify-between lg:gap-12 lg:overflow-visible lg:px-10 lg:py-16 lg:pt-20">
+    <section className="relative mx-auto -mt-14 flex min-h-svh max-w-350 flex-col items-center gap-5 overflow-hidden px-6 pb-8 pt-22 lg:mt-0 lg:min-h-152 lg:flex-row lg:justify-between lg:gap-12 lg:overflow-visible lg:px-10 lg:py-16 lg:pt-20">
       <img
         src={heroImageFront}
         alt=""

@@ -116,22 +116,22 @@ export default function ProfilePage() {
         onCoverImageChange={handleCoverImageChange}
         onProfileImageChange={handleProfileImageChange}
       />
-      <div className="ml-4 mr-4 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
+      <div className="mx-8 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
         <h1 className="text-3xl font-light">Your Gallery</h1>
 
         <button
           type="button"
           onClick={() => setShowCreateGallery(true)}
           aria-label="Create gallery"
-          className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
+          className="flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
         >
-          <LucidePlus aria-hidden="true" />
+          <LucidePlus aria-hidden="true" className="size-5 md:size-auto" />
         </button>
       </div>
       {showCreateGallery && (
         <CreateGalleryModal onClose={() => setShowCreateGallery(false)} />
       )}
-      <div className="ml-4 mr-4 mt-6 mb-16 sm:ml-20 sm:mr-0">
+      <div className="mx-8 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (
           <p>Loading galleries...</p>
         ) : error ? (

@@ -6,7 +6,7 @@ import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
-import CatalogueControls from "../components/CatalogueControls";
+import CatalogueControls from "../components/catalogue/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
 // Hooks
@@ -202,7 +202,7 @@ export default function ArtCataloguePage() {
 
         <div
           ref={artworkResultsRef}
-          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&_.artwork-grid]:mx-0!"
+          className="min-w-0 scroll-mt-6 lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
           {!error && artworks.length > 0 && (

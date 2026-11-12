@@ -1,7 +1,6 @@
 import type { Artwork } from "../../types/Artwork";
 import type { ReactNode } from "react";
 import ArtworkCard from "./ArtworkCard";
-import "./ArtworkGrid.css";
 
 type ArtworkGridProps = {
   artworks: Artwork[];
@@ -21,9 +20,13 @@ export default function ArtworkGrid({
   }
 
   return (
-    <ul className="artwork-grid" aria-label="Artwork results" role="list">
+    <ul
+      className="mx-8 mt-0 mb-20 grid list-none grid-cols-[repeat(auto-fill,minmax(220px,280px))] justify-center gap-6 p-0 lg:grid-cols-4"
+      aria-label="Artwork results"
+      role="list"
+    >
       {artworks.map((artwork) => (
-        <li key={artwork.id} className="relative">
+        <li key={artwork.id} className="relative min-w-0">
           <ArtworkCard
             artwork={artwork}
             showGalleryAction={showGalleryActions}

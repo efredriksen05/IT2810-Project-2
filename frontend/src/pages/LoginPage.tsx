@@ -22,7 +22,7 @@ function Login() {
     const success = await login(username, password);
 
     if (success) {
-      navigate("/profile");
+      navigate("/profile", { replace: true });
     }
   }
 

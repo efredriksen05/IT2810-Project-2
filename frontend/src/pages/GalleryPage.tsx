@@ -138,6 +138,8 @@ export default function GalleryPage() {
             titleInput={titleInput}
             renaming={renaming}
             renameError={renameError}
+            onDelete={() => setShowDeleteDialog(true)}
+            deleteDisabled={renaming || removingId !== null}
             onTitleChange={setTitleInput}
             onToggleEditing={handleToggleEditing}
             onStartRenaming={handleStartRenaming}
@@ -154,15 +156,6 @@ export default function GalleryPage() {
                 Removing an artwork saves immediately and only removes it from
                 this gallery.
               </p>
-
-              <button
-                type="button"
-                onClick={() => setShowDeleteDialog(true)}
-                disabled={renaming || removingId !== null}
-                className="min-h-11 shrink-0 cursor-pointer self-start rounded border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"
-              >
-                Delete gallery
-              </button>
             </div>
           )}
 

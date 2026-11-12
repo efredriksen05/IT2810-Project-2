@@ -1,6 +1,5 @@
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LucideArrowLeft } from "lucide-react";
 
 // Hooks
 import { useRegister } from "../hooks/auth/useRegister";
@@ -34,13 +33,6 @@ export default function CreateAccount() {
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
       >
         <div className="w-full max-w-sm">
-          <Link
-            to="/"
-            className="absolute left-4 top-4 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-3 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-          >
-            <LucideArrowLeft size="18" />
-          </Link>
-
           <h1 id="create-account-heading" className="mb-8 text-4xl md:text-5xl">
             Create account
           </h1>

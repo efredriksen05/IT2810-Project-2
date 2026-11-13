@@ -3,6 +3,10 @@ import { normalizeArtworkDates } from "./normalizeArtworkDates.js";
 
 const mongoUri = process.env.MONGODB_URI;
 const IMPORT_LIMIT = 1000;
+// Used only until the first checkpoint has been saved in MongoDB.
+const INITIAL_OFFSET = 1900;
+const PAGE_SIZE = 100;
+const IMPORT_PROGRESS_ID = "met-artworks";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -15,6 +19,7 @@ const client = new MongoClient(mongoUri);
 type MetArtwork = {
   objectID: number;
   title: string;
+  objectName: string;
   artistDisplayName: string;
   objectDate: string;
   objectBeginDate: number;
@@ -36,9 +41,25 @@ async function importArtworks() {
     const database = client.db("artex");
     const collection = database.collection("met_artworks");
 
+    const progressCollection = database.collection<{
+      _id: string;
+      offset: number;
+      updatedAt: Date;
+    }>("import_progress");
+    const progress = await progressCollection.findOne({ _id: IMPORT_PROGRESS_ID });
+
     let imported = 0;
-    let offset = 0;
-    const PAGE_SIZE = 100;
+    let offset = progress?.offset ?? INITIAL_OFFSET;
+
+    console.log(`Resuming import from offset ${offset}`);
+
+    async function saveProgress() {
+      await progressCollection.updateOne(
+        { _id: IMPORT_PROGRESS_ID },
+        { $set: { offset, updatedAt: new Date() } },
+        { upsert: true },
+      );
+    }
 
     while (imported < IMPORT_LIMIT) {
       const searchResponse = await fetch(
@@ -71,11 +92,24 @@ async function importArtworks() {
           `https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`,
         );
 
-        if (!response.ok) continue;
+        if (response.status === 404) {
+          offset++;
+          await saveProgress();
+          continue;
+        }
+        if (!response.ok) {
+          throw new Error(`Fetching artwork ${id} failed: ${response.status}`);
+        }
 
         const artwork = (await response.json()) as MetArtwork;
 
-        if (!artwork.isPublicDomain || !artwork.primaryImageSmall) {
+        if (
+          !/^paintings?$/i.test(artwork.objectName?.trim() ?? "") ||
+          !artwork.isPublicDomain ||
+          !artwork.primaryImageSmall?.trim()
+        ) {
+          offset++;
+          await saveProgress();
           continue;
         }
 
@@ -100,11 +134,12 @@ async function importArtworks() {
           { upsert: true },
         );
 
+        offset++;
+        await saveProgress();
         imported++;
         console.log(`Imported ${imported}/${IMPORT_LIMIT}: ${artwork.title}`);
       }
 
-      offset += PAGE_SIZE;
       await sleep(2000);
     }
 
@@ -114,4 +149,7 @@ async function importArtworks() {
   }
 }
 
-importArtworks().catch(console.error);
+importArtworks().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

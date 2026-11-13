@@ -165,7 +165,7 @@ export default function GalleryPage() {
             </p>
           ) : (
             <>
-              <div className="[&_.artwork-grid]:mx-0!">
+              <div className="[&>ul]:mx-0!">
                 <ArtworkGrid
                   artworks={gallery.artworks}
                   showGalleryActions={false}

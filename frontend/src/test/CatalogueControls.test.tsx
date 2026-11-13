@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router-dom";
-import CatalogueControls from "../components/CatalogueControls";
+import CatalogueControls from "../components/catalogue/CatalogueControls";
 import { useArtworkFacets } from "../hooks/artwork/useArtworkFacets";
 
 // Mock the same module that CatalogueControls imports
@@ -62,6 +62,22 @@ describe("CatalogueControls filters", () => {
       loading: false,
       error: "",
     });
+  });
+
+  it("moves focus into the desktop filters and restores it on close", () => {
+    const props = createProps();
+    const { rerender } = render(<CatalogueControls {...props} />, {
+      wrapper: MemoryRouter,
+    });
+
+    const toggle = screen.getByRole("button", { name: "Show filters" });
+    toggle.focus();
+
+    rerender(<CatalogueControls {...props} showFilters />);
+    expect(screen.getByRole("button", { name: "Sort" })).toHaveFocus();
+
+    rerender(<CatalogueControls {...props} />);
+    expect(toggle).toHaveFocus();
   });
 
   it("opens multiple filter categories independently", async () => {

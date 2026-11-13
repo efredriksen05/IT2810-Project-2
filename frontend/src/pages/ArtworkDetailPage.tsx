@@ -1,7 +1,7 @@
 import { Link, useParams, useLocation } from "react-router-dom";
-import { useState } from "react";
 import { LucideArrowLeft } from "lucide-react";
 import { LucidePlus } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -22,6 +22,15 @@ export default function ArtworkDetailPage() {
   // Hooks
   const artworkId = Number(id);
   const { artwork, loading, error } = useArtwork(artworkId);
+
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (loading || error || !artwork) return;
+    if (document.activeElement !== document.body) return;
+
+    titleRef.current?.focus();
+  }, [artwork, loading, error]);
 
   // Navigation
   const from = location.state?.from;
@@ -68,7 +77,11 @@ export default function ArtworkDetailPage() {
       <div className="grid gap-12 md:mt-10 lg:grid-cols-2 lg:items-start lg:gap-20">
         <div className="mt-14 lg:mt-0">
           <div className="flex items-center gap-5">
-            <h1 className="font-serif text-5xl leading-tight sm:text-6xl">
+            <h1
+              ref={titleRef}
+              tabIndex={-1}
+              className="font-serif text-5xl leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-6xl"
+            >
               {artwork.title}
             </h1>
 

@@ -5,12 +5,11 @@ import { connectToDatabase } from "./db.js";
 import { typeDefs } from "./graphql/typeDefs.js";
 import { createResolvers } from "./graphql/resolvers/index.js";
 import { verifyToken } from "./utils/token.js";
+import { createIndexes } from "./createIndexes.js";
 
 // Connect to MongoDB
 const db = await connectToDatabase();
-
-// Prevent duplicate usernames at the database level
-await db.collection("users").createIndex({ username: 1 }, { unique: true });
+await createIndexes(db);
 
 const resolvers = createResolvers(db);
 

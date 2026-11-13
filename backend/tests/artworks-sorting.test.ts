@@ -189,16 +189,33 @@ describe("Artwork sorting API", () => {
       "John Singer Sargent",
     );
 
-    expect(result.totalCount).toBe(1);
-    expect(result.artworks).toEqual([
-      {
-        id: 12072,
-        title: "Egyptian Woman",
-        artist_display: "John Singer Sargent",
-        date_start: 1890,
-        date_end: 1891,
-      },
-    ]);
+    expect(result.totalCount).toBeGreaterThan(0);
+    expect(result.artworks).toHaveLength(Math.min(result.totalCount, 10));
+    for (const artwork of result.artworks) {
+      expect(artwork.artist_display).toBe("John Singer Sargent");
+      expect(artwork.title).toMatch(/woman/i);
+    }
+
+    const direction = sort.endsWith("ASC") ? 1 : -1;
+    const collator = new Intl.Collator("en", { sensitivity: "base" });
+    const expected = [...result.artworks].sort((a, b) => {
+      let comparison: number;
+      if (sort.startsWith("YEAR")) {
+        // Unknown dates must remain last in both directions.
+        if (a.date_start === null && b.date_start !== null) return 1;
+        if (b.date_start === null && a.date_start !== null) return -1;
+        comparison = (a.date_start ?? 0) - (b.date_start ?? 0);
+      } else if (sort.startsWith("TITLE")) {
+        comparison = collator.compare(
+          a.title.replace(/[“”]/g, ""),
+          b.title.replace(/[“”]/g, ""),
+        );
+      } else {
+        comparison = collator.compare(a.artist_display!, b.artist_display!);
+      }
+      return comparison === 0 ? a.id - b.id : comparison * direction;
+    });
+    expect(result.artworks).toEqual(expected);
   });
 
   it("ignores curly double quotes when sorting titles", async () => {

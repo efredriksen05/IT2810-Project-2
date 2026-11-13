@@ -1,0 +1,154 @@
+import { CircleUserRound, Search, SlidersHorizontal } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAuthStore } from "../../store/authStore";
+import type { useCatalogueControls } from "../../hooks/catalogue/useCatalogueControls";
+import ThemeToggleButton from "../ThemeToggleButton";
+
+type CatalogueToolbarProps = Pick<
+  ReturnType<typeof useCatalogueControls>,
+  | "desktopFilterButtonRef"
+  | "mobileFilterButtonRef"
+  | "mobileSearchButtonRef"
+  | "searchInput"
+  | "setSearchInput"
+  | "handleSubmit"
+  | "isMobileSearchVisible"
+  | "toggleMobileSearch"
+> & {
+  showFilters: boolean;
+  onToggleFilters: () => void;
+  totalCount: number;
+  galleryVisible: boolean;
+  paginationVisible: boolean;
+};
+
+export default function CatalogueToolbar({
+  desktopFilterButtonRef,
+  mobileFilterButtonRef,
+  mobileSearchButtonRef,
+  searchInput,
+  setSearchInput,
+  handleSubmit,
+  isMobileSearchVisible,
+  toggleMobileSearch,
+  showFilters,
+  onToggleFilters,
+  totalCount,
+  galleryVisible,
+  paginationVisible,
+}: CatalogueToolbarProps) {
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
+  return (
+    <>
+      <div
+        id="catalogue-controls"
+        tabIndex={-1}
+        className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/90 lg:flex lg:gap-5 lg:px-4 lg:py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+      >
+        <button
+          type="button"
+          ref={desktopFilterButtonRef}
+          onClick={onToggleFilters}
+          aria-expanded={showFilters}
+          aria-controls="catalogue-filters"
+          className="inline-flex cursor-pointer items-center gap-3 border-0 bg-transparent px-0 py-1 text-[0.95rem] text-[#80766f] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-[#c0b5aa] dark:hover:text-white lg:text-base"
+        >
+          <SlidersHorizontal size={19} strokeWidth={1.5} aria-hidden="true" />
+          {showFilters ? "Hide filters" : "Show filters"}
+        </button>
+
+        <Link
+          to={isLoggedIn ? "/profile" : "/login"}
+          aria-label={isLoggedIn ? "Open profile" : "Open login"}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#80766f] transition-colors hover:bg-[#f4f1ee] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-[#c0b5aa] dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <CircleUserRound size={23} strokeWidth={1.5} aria-hidden="true" />
+        </Link>
+        <ThemeToggleButton className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-[#80766f] transition-colors hover:bg-[#f4f1ee] hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-[#c0b5aa] dark:hover:bg-white/10 dark:hover:text-white" />
+
+        <form
+          role="search"
+          onSubmit={handleSubmit}
+          className="ml-auto flex min-w-0 flex-1 lg:max-w-108"
+        >
+          <label htmlFor="artwork-search" className="sr-only">
+            Search artworks by title or artist
+          </label>
+
+          <input
+            id="artwork-search"
+            name="search"
+            type="search"
+            placeholder="Search by artist or artwork..."
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            className="min-w-0 flex-1 rounded-none border border-r-0 border-[#d7d3d0] bg-white px-2.5 py-2 text-sm text-[#292624] placeholder:text-gray-500 focus:border-[#80766f] focus:outline-2 focus:outline-gray-700 dark:focus:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea] dark:placeholder:text-gray-400 lg:px-3"
+          />
+
+          <button
+            type="submit"
+            className="grid shrink-0 cursor-pointer place-items-center border border-[#d7d3d0] bg-white px-3 text-[#514943] hover:bg-[#f4f1ee] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:bg-[#35322e] lg:px-4"
+            aria-label="Search artworks"
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+        </form>
+        <p className="m-0 hidden shrink-0 whitespace-nowrap text-[0.95rem] text-[#80766f] dark:text-[#b6aaa0] lg:block">
+          {totalCount} {totalCount === 1 ? "result" : "results"}
+        </p>
+      </div>
+      <div
+        className={`fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[#dedbd8] bg-white/95 p-2 shadow-lg backdrop-blur transition duration-200 dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:hidden ${galleryVisible && !paginationVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0"}`}
+      >
+        <button
+          type="button"
+          ref={mobileFilterButtonRef}
+          onClick={onToggleFilters}
+          aria-expanded={showFilters}
+          aria-controls="catalogue-filters"
+          className="inline-flex min-h-12 cursor-pointer items-center gap-2 border-0 bg-white px-4 text-base text-[#80766f] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#c0b5aa]"
+        >
+          <SlidersHorizontal size={19} strokeWidth={1.5} aria-hidden="true" />
+          Filter
+        </button>
+        <button
+          type="button"
+          ref={mobileSearchButtonRef}
+          onClick={toggleMobileSearch}
+          aria-expanded={isMobileSearchVisible}
+          aria-label={isMobileSearchVisible ? "Close search" : "Open search"}
+          className="grid min-h-12 min-w-12 cursor-pointer place-items-center border-0 bg-white text-[#292624] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:bg-[#292724] dark:text-[#f3f0ea]"
+        >
+          <Search size={21} aria-hidden="true" />
+        </button>
+      </div>
+      {isMobileSearchVisible && (
+        <form
+          role="search"
+          onSubmit={handleSubmit}
+          className="fixed bottom-24 left-4 right-4 z-40 flex border border-[#d7d3d0] bg-white p-2 shadow-lg dark:border-[#504b46] dark:bg-[#242321] lg:hidden"
+        >
+          <label htmlFor="mobile-artwork-search" className="sr-only">
+            Search artworks by title or artist
+          </label>
+          <input
+            id="mobile-artwork-search"
+            name="mobile-search"
+            type="search"
+            placeholder="Search by artist or artwork..."
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            className="min-w-0 flex-1 border border-r-0 border-[#d7d3d0] px-3 py-2 text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
+          />
+          <button
+            type="submit"
+            aria-label="Search artworks"
+            className="grid cursor-pointer place-items-center border border-[#d7d3d0] bg-white px-4 text-[#514943] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]"
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+        </form>
+      )}
+    </>
+  );
+}

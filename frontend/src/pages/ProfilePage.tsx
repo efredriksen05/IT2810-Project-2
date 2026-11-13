@@ -10,7 +10,7 @@ import ProfileHeader from "../components/profile/ProfileHeader";
 // Hooks
 import { useGalleryCoverImages } from "../hooks/gallery/useGalleryCoverImages";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
-import { useUploadProfileImage } from "../hooks/profile/useUploadProfileImage";
+import { useProfileImageActions } from "../hooks/profile/useProfileImageActions";
 import { useMyGalleries } from "../hooks/gallery/useMyGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
@@ -63,8 +63,8 @@ export default function ProfilePage() {
   const galleryCoverImages = useGalleryCoverImages(galleries);
 
   // Profile image hooks
-  const { uploadImage, removeImage, isUploading, removalError } =
-    useUploadProfileImage(token);
+  const { uploadImage, removeImage, isUpdating, removalError } =
+    useProfileImageActions(token);
 
   const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
@@ -72,13 +72,17 @@ export default function ProfilePage() {
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    await uploadImage(event, "cover");
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) await uploadImage(file, "cover");
   }
 
   async function handleProfileImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
-    await uploadImage(event, "profile");
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) await uploadImage(file, "profile");
   }
 
   // Logout
@@ -110,7 +114,7 @@ export default function ProfilePage() {
         coverImage={coverImage}
         profileImage={profileImage}
         isLoadingImages={isLoadingImages}
-        isUpdatingImages={isUploading}
+        isUpdatingImages={isUpdating}
         onRemoveCoverImage={() => void removeImage("cover")}
         onRemoveProfileImage={() => void removeImage("profile")}
         onCoverImageChange={handleCoverImageChange}

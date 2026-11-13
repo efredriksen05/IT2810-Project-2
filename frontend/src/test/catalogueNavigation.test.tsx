@@ -82,9 +82,10 @@ describe("catalogue browser navigation", () => {
     expect(
       screen.getByRole("heading", { name: "Test artwork", level: 1 }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /back/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "← Back" })).toHaveAttribute(
+      "href",
+      "/?search=Test",
+    );
     await user.click(screen.getByRole("button", { name: "Browser back" }));
     expect(
       screen.getByRole("button", { name: "Hide filters" }),
@@ -92,6 +93,19 @@ describe("catalogue browser navigation", () => {
     expect(
       screen.getByLabelText("Search artworks by title or artist"),
     ).toHaveValue("Test");
+  });
+
+  it("restores the open filters when using the artwork back link", async () => {
+    const user = userEvent.setup();
+    renderCatalogue();
+    await user.click(screen.getByRole("button", { name: "Show filters" }));
+    await user.click(
+      screen.getByRole("heading", { name: "Test artwork", level: 3 }),
+    );
+    await user.click(screen.getByRole("link", { name: "← Back" }));
+    expect(
+      screen.getByRole("button", { name: "Hide filters" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps the filter panel closed when it was closed before opening an artwork", async () => {

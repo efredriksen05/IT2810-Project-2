@@ -1,5 +1,7 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import { useState } from "react";
+import { LucideArrowLeft } from "lucide-react";
+import { LucidePlus } from "lucide-react";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -12,6 +14,7 @@ import { useArtwork } from "../hooks/artwork/useArtwork";
 export default function ArtworkDetailPage() {
   // Router
   const { id } = useParams();
+  const location = useLocation();
 
   // State
   const [showGalleryModal, setShowGalleryModal] = useState(false);
@@ -19,6 +22,16 @@ export default function ArtworkDetailPage() {
   // Hooks
   const artworkId = Number(id);
   const { artwork, loading, error } = useArtwork(artworkId);
+
+  // Navigation
+  const from = location.state?.from;
+
+  const showFilters = location.state?.showFilters === true;
+
+  const backTo =
+    typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
+      ? from
+      : "/";
 
   if (loading) {
     return (
@@ -43,9 +56,16 @@ export default function ArtworkDetailPage() {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
 
   return (
-    <section className="relative mx-auto w-full max-w-7xl px-6 pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
+    <section className="mx-auto w-full max-w-7xl pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
+      <Link
+        to={backTo}
+        state={{ showFilters }}
+        className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
+      >
+        <LucideArrowLeft size={18} />
+      </Link>
+
       <div className="grid gap-12 md:mt-10 lg:grid-cols-2 lg:items-start lg:gap-20">
-        {/* Artwork information */}
         <div className="mt-14 lg:mt-0">
           <div className="flex items-center gap-5">
             <h1 className="font-serif text-5xl leading-tight sm:text-6xl">
@@ -56,9 +76,11 @@ export default function ArtworkDetailPage() {
               type="button"
               aria-label="Add artwork to gallery"
               onClick={() => setShowGalleryModal(true)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition-[background-color,border-color,color] hover:border-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:text-gray-300 dark:hover:border-gray-400 dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
+              className="flex p-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition-[background-color,border-color,color] hover:border-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:text-gray-300 dark:hover:border-gray-400 dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
             >
-              <span className="-translate-y-0.75">+</span>
+              <span className="flex items-center justify-center">
+                <LucidePlus size={20} />
+              </span>
             </button>
           </div>
 

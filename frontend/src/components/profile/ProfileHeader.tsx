@@ -1,5 +1,13 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Ellipsis, LogOut, Pencil, UserRound, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Ellipsis,
+  LogOut,
+  Pencil,
+  UserRound,
+  X,
+} from "lucide-react";
 
 type ProfileHeaderProps = {
   username: string;
@@ -57,6 +65,13 @@ export default function ProfileHeader({
         className="group/cover cover relative h-50 w-full"
         style={{ backgroundColor: isLoadingImages ? "#D1D5DB" : coverColor }}
       >
+        <Link
+          to="/"
+          aria-label="Back to catalogue"
+          className="absolute left-6 top-6 z-20 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-3 text-sm text-[#514943] shadow-sm backdrop-blur transition-[opacity,background-color] opacity-0 group-hover/cover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />
+        </Link>
         {isLoadingImages ? (
           <div className="h-full w-full animate-pulse bg-gray-300" />
         ) : (

@@ -65,7 +65,7 @@ export default function ArtworkDetailPage() {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
 
   return (
-    <section className="mx-auto w-full max-w-7xl pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
+    <section className="mx-auto px-5 w-full max-w-7xl pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
       <Link
         to={backTo}
         state={{ showFilters }}

@@ -1,16 +1,6 @@
-
 import { Link } from "react-router-dom";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import {
-  ArrowLeft,
-  Ellipsis,
-  LogOut,
-  Pencil,
-  UserRound,
-  X,
-} from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
-import { Pencil, UserRound } from "lucide-react";
+import { ArrowLeft, Pencil, UserRound } from "lucide-react";
 import EditProfileDialog from "./EditProfileDialog";
 import ProfileOptionsMenu from "./ProfileOptionsMenu";
 

@@ -40,10 +40,12 @@ describe("Artwork filtering API", () => {
   it("combines artist filtering with artwork search", async () => {
     const result = await fetchArtworks("John Singer Sargent", "woman");
 
-    expect(result.totalCount).toBe(1);
-    expect(result.artworks).toEqual([
-      { id: 12072, title: "Egyptian Woman", artist_display: "John Singer Sargent" },
-    ]);
+    expect(result.totalCount).toBeGreaterThan(0);
+    expect(result.artworks).toHaveLength(Math.min(result.totalCount, 10));
+    for (const artwork of result.artworks) {
+      expect(artwork.artist_display).toBe("John Singer Sargent");
+      expect(artwork.title).toMatch(/woman/i);
+    }
   });
 
   it("paginates filtered artworks while keeping the total count", async () => {

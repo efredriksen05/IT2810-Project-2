@@ -93,7 +93,10 @@ test("core user flow", async ({ page }) => {
   ).toBeVisible();
 
   // Go back to the catalogue and create a new account through the UI.
-  await page.getByRole("link", { name: "← Back" }).click();
+  await page.goBack();
+  await expect(
+    page.getByRole("button", { name: "Hide filters" }),
+  ).toBeVisible();
 
   // Use the desktop login link specifically because the page contains multiple links with the same accessible name.
   await page
@@ -239,7 +242,10 @@ test("core user flow", async ({ page }) => {
   await expect(addToGalleryDialog).not.toBeVisible();
 
   // Return to the catalogue and open the profile.
-  await page.getByRole("link", { name: "← Back" }).click();
+  await page.goBack();
+  await expect(
+    page.getByRole("button", { name: "Hide filters" }),
+  ).toBeVisible();
 
   // Use the desktop profile link specifically because the page contains multiple links with the same accessible name.
   await page

@@ -1,3 +1,4 @@
+import { LucideArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 
@@ -22,12 +23,12 @@ function Login() {
     const success = await login(username, password);
 
     if (success) {
-      navigate("/profile");
+      navigate("/profile", { replace: true });
     }
   }
 
   return (
-    <div className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
+    <section className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <section
         aria-labelledby="login-heading"
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
@@ -35,9 +36,9 @@ function Login() {
         <div className="w-full max-w-sm">
           <Link
             to="/"
-            className="absolute left-4 top-4 z-10 inline-flex items-center rounded-md border border-[#dedbd8] bg-white/90 px-4 py-2 text-sm text-[#514943] shadow-sm backdrop-blur transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
+            className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
           >
-            ← Back
+            <LucideArrowLeft size="18" />
           </Link>
 
           <h1 id="login-heading" className="mb-8 text-4xl md:text-5xl">
@@ -118,7 +119,7 @@ function Login() {
           className="absolute inset-0 h-full w-full object-cover"
         />
       </aside>
-    </div>
+    </section>
   );
 }
 

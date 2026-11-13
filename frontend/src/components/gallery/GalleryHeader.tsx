@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 type GalleryHeaderProps = {
   title: string;
@@ -13,6 +13,8 @@ type GalleryHeaderProps = {
   onStartRenaming: (title: string) => void;
   onCancelRenaming: () => void;
   onRename: () => void;
+  onDelete: () => void;
+  deleteDisabled: boolean;
 };
 
 // Displays gallery details and controls for editing the gallery name
@@ -29,6 +31,8 @@ export default function GalleryHeader({
   onStartRenaming,
   onCancelRenaming,
   onRename,
+  onDelete,
+  deleteDisabled,
 }: GalleryHeaderProps) {
   return (
     <header className="mb-8 flex flex-col gap-3 border-b border-gray-300 pb-6 dark:border-[#504b46] sm:flex-row sm:items-end sm:justify-between sm:gap-8">
@@ -87,15 +91,27 @@ export default function GalleryHeader({
             </h1>
 
             {isEditing && (
-              <button
-                type="button"
-                onClick={() => onStartRenaming(title)}
-                aria-label="Rename gallery"
-                title="Rename gallery"
-                className="inline-flex ml-3 align-middle sm:ml-0 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-gray-300 dark:hover:bg-[#302e2a]"
-              >
-                <Pencil size={20} aria-hidden="true" />
-              </button>
+              <span className="ml-3 inline-flex shrink-0 items-center gap-2 align-middle sm:ml-0">
+                <button
+                  type="button"
+                  onClick={() => onStartRenaming(title)}
+                  aria-label="Rename gallery"
+                  title="Rename gallery"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-gray-300 dark:hover:bg-[#302e2a]"
+                >
+                  <Pencil size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onDelete}
+                  disabled={deleteDisabled}
+                  aria-label="Delete gallery"
+                  title="Delete gallery"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-red-400"
+                >
+                  <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </span>
             )}
           </div>
         )}

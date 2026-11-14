@@ -38,14 +38,20 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
 
   const [period, setPeriod] = useState<ArtworkPeriod | undefined>(() => {
     const value = searchParams.get("period");
-    return [
-      "BEFORE_1500",
-      "YEARS_1500_1799",
-      "YEARS_1800_1899",
-      "YEARS_1900_PLUS",
-    ].includes(value ?? "")
-      ? (value as ArtworkPeriod)
-      : undefined;
+    // Keep bookmarked links working after the period values were renamed.
+    switch (value) {
+      case "CENTURY_19":
+      case "YEARS_1800_1899":
+        return "YEARS_1800_1899";
+      case "CENTURY_20_PLUS":
+      case "YEARS_1900_PLUS":
+        return "YEARS_1900_PLUS";
+      case "BEFORE_1500":
+      case "YEARS_1500_1799":
+        return value;
+      default:
+        return undefined;
+    }
   });
 
   const [dateFrom, setDateFrom] = useState<number | undefined>(() => {

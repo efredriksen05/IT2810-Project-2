@@ -45,9 +45,8 @@ export function createUserResolvers(db: Db) {
       if (!user) {
         throw new GraphQLError("User not found");
       }
-      
-      return toUser(user);
 
+      return toUser(user);
     },
 
     // Updates the authenticated user's cover image

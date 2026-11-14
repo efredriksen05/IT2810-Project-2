@@ -143,18 +143,18 @@ export default function DateRangeFilter({
       {(dateFrom !== undefined ||
         dateTo !== undefined ||
         hasUnappliedDateRange) && (
-          <button
-            type="button"
-            onClick={() => {
-              setDraftFrom(minYear);
-              setDraftTo(maxYear);
-              onDateRangeChange(undefined, undefined);
-            }}
-            className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
-          >
-            Clear date range
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setDraftFrom(minYear);
+            setDraftTo(maxYear);
+            onDateRangeChange(undefined, undefined);
+          }}
+          className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        >
+          Clear date range
+        </button>
+      )}
     </div>
   );
 }

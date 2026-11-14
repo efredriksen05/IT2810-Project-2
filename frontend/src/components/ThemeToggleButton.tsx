@@ -6,7 +6,10 @@ type ThemeToggleButtonProps = {
   showLabel?: boolean;
 };
 
-export default function ThemeToggleButton({ className, showLabel = false }: ThemeToggleButtonProps) {
+export default function ThemeToggleButton({
+  className,
+  showLabel = false,
+}: ThemeToggleButtonProps) {
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const label = isDarkMode ? "Switch to light theme" : "Switch to dark theme";
@@ -20,7 +23,11 @@ export default function ThemeToggleButton({ className, showLabel = false }: Them
       title={label}
       className={className}
     >
-      {isDarkMode ? <Sun size={22} strokeWidth={1.5} aria-hidden="true" /> : <Moon size={22} strokeWidth={1.5} aria-hidden="true" />}
+      {isDarkMode ? (
+        <Sun size={22} strokeWidth={1.5} aria-hidden="true" />
+      ) : (
+        <Moon size={22} strokeWidth={1.5} aria-hidden="true" />
+      )}
       {showLabel && <span>{isDarkMode ? "Light theme" : "Dark theme"}</span>}
     </button>
   );

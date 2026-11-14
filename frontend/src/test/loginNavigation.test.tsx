@@ -27,9 +27,7 @@ describe("login navigation", () => {
     );
     await user.type(screen.getByLabelText("Username"), "test-user");
     await user.type(screen.getByLabelText("Password"), "TestPassword123!");
-    await user.click(
-      screen.getByRole("button", { name: "Login" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Login" }));
     await user.click(
       await screen.findByRole("button", { name: "Browser back" }),
     );

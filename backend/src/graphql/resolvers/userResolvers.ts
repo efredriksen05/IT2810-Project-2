@@ -24,7 +24,7 @@ export function createUserResolvers(db: Db) {
 
       return {
         id: user._id.toString(),
-        username: user.username,
+        username: user.displayUsername ?? user.username,
         profileImage: user.profileImage ?? null,
         coverImage: user.coverImage ?? null,
       };
@@ -76,7 +76,7 @@ export function createUserResolvers(db: Db) {
 
       return {
         id: user._id.toString(),
-        username: user.username,
+        username: user.displayUsername ?? user.username,
         profileImage: user.profileImage ?? null,
         coverImage: user.coverImage,
       };
@@ -128,7 +128,7 @@ export function createUserResolvers(db: Db) {
 
       return {
         id: result._id.toString(),
-        username: result.username,
+        username: result.displayUsername ?? result.username,
         profileImage: result.profileImage,
       };
     },
@@ -160,7 +160,7 @@ export function createUserResolvers(db: Db) {
       return {
         user: {
           id: user._id.toString(),
-          username: user.username,
+          username: user.displayUsername ?? user.username,
         },
         token,
       };
@@ -171,7 +171,8 @@ export function createUserResolvers(db: Db) {
       _parent: unknown,
       args: { username: string; password: string },
     ) => {
-      const username = args.username.trim().toLowerCase();
+      const displayUsername = args.username.trim();
+      const username = displayUsername.toLowerCase();
 
       if (username.length < 3 || username.length > 20) {
         throw new GraphQLError("Username must be between 3 and 20 characters");
@@ -194,13 +195,14 @@ export function createUserResolvers(db: Db) {
       try {
         const result = await users.insertOne({
           username,
+          displayUsername,
           passwordHash,
           createdAt: new Date(),
         });
 
         return {
           id: result.insertedId.toString(),
-          username,
+          username: displayUsername,
         };
       } catch (err: unknown) {
         if (

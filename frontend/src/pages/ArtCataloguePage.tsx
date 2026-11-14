@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import {
   Link,
   useLocation,
@@ -20,6 +20,7 @@ import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
+import { useCatalogueScroll } from "../hooks/catalogue/useCatalogueScroll";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
 
 // Store
@@ -48,9 +49,6 @@ export default function ArtCataloguePage() {
       state: { ...location.state, showFilters: !showFilters },
     });
   }
-
-  // Refs
-  const shouldScrollToPageRef = useRef(false);
 
   // Authentication
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
@@ -114,62 +112,16 @@ export default function ArtCataloguePage() {
   // Loading and scrolling restoration
   const showLoading = useDelayedLoading(loading);
   useCatalogueScrollRestoration(loading);
+  const { requestPageScroll, handleExploreArtworks } = useCatalogueScroll(
+    page,
+    loading,
+  );
 
   // Dervived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
-  // Align the catalogue content with the viewport after loading. Measure from
-  // the section so sticky toolbar positioning cannot affect the destination.
-  useEffect(() => {
-    if (!shouldScrollToPageRef.current || loading) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      const catalogue = document.getElementById("artwork-catalogue");
-      if (!catalogue) return;
-
-      shouldScrollToPageRef.current = false;
-      catalogue.focus({ preventScroll: true });
-      const desktop = window.matchMedia("(min-width: 1024px)").matches;
-      const paddingTop =
-        Number.parseFloat(window.getComputedStyle(catalogue).paddingTop) || 0;
-      const navbarHeight = desktop
-        ? 0
-        : (document.getElementById("catalogue-navbar")?.offsetHeight ?? 0);
-      const top =
-        window.scrollY +
-        catalogue.getBoundingClientRect().top +
-        paddingTop -
-        navbarHeight;
-      window.scrollTo({
-        top,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [page, loading]);
-
-  // Handlers
-  function handleExploreArtworks() {
-    const targetId = window.matchMedia("(min-width: 1024px)").matches
-      ? "catalogue-controls"
-      : "artwork-catalogue";
-    const target = document.getElementById(targetId);
-    if (!target) return;
-
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-      block: "start",
-    });
-  }
-
   function handlePageChange(value: number) {
-    shouldScrollToPageRef.current = true;
+    requestPageScroll();
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
   }

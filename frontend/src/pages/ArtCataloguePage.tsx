@@ -51,7 +51,6 @@ export default function ArtCataloguePage() {
   }
 
   // Refs
-  const artworkResultsRef = useRef<HTMLDivElement>(null);
   const shouldScrollToPageRef = useRef(false);
 
   // Authentication
@@ -114,23 +113,38 @@ export default function ArtCataloguePage() {
   // Dervived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
-  // Scroll down to artworks when paging (skip hero)
+  // Align the catalogue content with the viewport after loading. Measure from
+  // the section so sticky toolbar positioning cannot affect the destination.
   useEffect(() => {
-    if (!shouldScrollToPageRef.current) return;
-    shouldScrollToPageRef.current = false;
+    if (!shouldScrollToPageRef.current || loading) return;
 
-    window.requestAnimationFrame(() => {
-      const results = artworkResultsRef.current;
-      if (!results) return;
+    const frame = window.requestAnimationFrame(() => {
+      const catalogue = document.getElementById("artwork-catalogue");
+      if (!catalogue) return;
 
-      results.scrollIntoView({
+      shouldScrollToPageRef.current = false;
+      catalogue.focus({ preventScroll: true });
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const paddingTop =
+        Number.parseFloat(window.getComputedStyle(catalogue).paddingTop) || 0;
+      const navbarHeight = desktop
+        ? 0
+        : (document.getElementById("catalogue-navbar")?.offsetHeight ?? 0);
+      const top =
+        window.scrollY +
+        catalogue.getBoundingClientRect().top +
+        paddingTop -
+        navbarHeight;
+      window.scrollTo({
+        top,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"
           : "smooth",
-        block: "start",
       });
     });
-  }, [page]);
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [page, loading]);
 
   // Handlers
   function handleExploreArtworks() {
@@ -150,7 +164,6 @@ export default function ArtCataloguePage() {
   }
 
   function handlePageChange(value: number) {
-    artworkResultsRef.current?.focus({ preventScroll: true });
     shouldScrollToPageRef.current = true;
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
@@ -221,7 +234,6 @@ export default function ArtCataloguePage() {
         </div>
 
         <div
-          ref={artworkResultsRef}
           tabIndex={-1}
           role="region"
           aria-label="Catalogue results"

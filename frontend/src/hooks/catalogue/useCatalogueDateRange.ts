@@ -16,6 +16,23 @@ export function useCatalogueDateRange({
   const [activeRangeThumb, setActiveRangeThumb] = useState<"from" | "to">("to");
   const [draftFrom, setDraftFrom] = useState(dateFrom ?? minYear);
   const [draftTo, setDraftTo] = useState(dateTo ?? maxYear);
+  const [previousInputs, setPreviousInputs] = useState({
+    minYear,
+    maxYear,
+    dateFrom,
+    dateTo,
+  });
+  if (
+    previousInputs.minYear !== minYear ||
+    previousInputs.maxYear !== maxYear ||
+    previousInputs.dateFrom !== dateFrom ||
+    previousInputs.dateTo !== dateTo
+  ) {
+    setPreviousInputs({ minYear, maxYear, dateFrom, dateTo });
+    const from = Math.min(maxYear, Math.max(minYear, dateFrom ?? minYear));
+    setDraftFrom(from);
+    setDraftTo(Math.max(from, Math.min(maxYear, dateTo ?? maxYear)));
+  }
   const rangeStart = draftFrom;
   const rangeEnd = draftTo;
   const rangeSpan = Math.max(1, maxYear - minYear);

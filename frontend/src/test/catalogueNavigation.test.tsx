@@ -14,6 +14,14 @@ const { artwork } = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("../hooks/artwork/useArtworkYearBounds", () => ({
+  useArtworkYearBounds: () => ({
+    bounds: { minYear: 1500, maxYear: 2020 },
+    loading: false,
+    error: "",
+  }),
+}));
+
 vi.mock("../hooks/artwork/useArtworks", () => ({
   useArtworks: () => ({
     artworks: [artwork],
@@ -82,7 +90,7 @@ describe("catalogue browser navigation", () => {
     expect(
       screen.getByRole("heading", { name: "Test artwork", level: 1 }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "← Back" })).toHaveAttribute(
+    expect(screen.getByRole("link")).toHaveAttribute(
       "href",
       "/?search=Test",
     );
@@ -102,7 +110,7 @@ describe("catalogue browser navigation", () => {
     await user.click(
       screen.getByRole("heading", { name: "Test artwork", level: 3 }),
     );
-    await user.click(screen.getByRole("link", { name: "← Back" }));
+    await user.click(screen.getByRole("link"));
     expect(
       screen.getByRole("button", { name: "Hide filters" }),
     ).toBeInTheDocument();

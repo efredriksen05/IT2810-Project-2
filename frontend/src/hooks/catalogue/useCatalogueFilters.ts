@@ -41,8 +41,8 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     return [
       "BEFORE_1500",
       "YEARS_1500_1799",
-      "CENTURY_19",
-      "CENTURY_20_PLUS",
+      "YEARS_1800_1899",
+      "YEARS_1900_PLUS",
     ].includes(value ?? "")
       ? (value as ArtworkPeriod)
       : undefined;

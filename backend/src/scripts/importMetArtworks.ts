@@ -6,7 +6,7 @@ const mongoUri = process.env.MONGODB_URI;
 const IMPORT_LIMIT = 1000;
 
 // Used only until the first checkpoint has been saved in MongoDB
-const INITIAL_OFFSET = 1900;
+const INITIAL_OFFSET = 0;
 const PAGE_SIZE = 100;
 const IMPORT_PROGRESS_ID = "met-artworks";
 

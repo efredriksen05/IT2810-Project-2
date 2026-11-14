@@ -61,12 +61,37 @@ describe("shared validation and mappings", () => {
     });
   });
 
-  it("keeps missing or invalid tokens anonymous and recognizes valid tokens", () => {
+  it("keeps missing or invalid tokens anonymous and recognizes existing users", async () => {
     vi.stubEnv("JWT_SECRET", "refactor-unit-test-secret");
-    expect(createContext()).toEqual({ userId: null });
-    expect(createContext("Bearer invalid")).toEqual({ userId: null });
-    const id = new ObjectId().toString();
-    expect(createContext(`Bearer ${createToken(id)}`)).toEqual({ userId: id });
+    const id = new ObjectId();
+    const findOne = vi.fn().mockResolvedValue({ _id: id });
+    const db = { collection: () => ({ findOne }) } as unknown as Db;
+    expect(await createContext(db)).toEqual({ userId: null });
+    expect(await createContext(db, "Bearer invalid")).toEqual({ userId: null });
+    expect(findOne).not.toHaveBeenCalled();
+    expect(
+      await createContext(db, `Bearer ${createToken(id.toString())}`),
+    ).toEqual({ userId: id.toString() });
+    expect(findOne).toHaveBeenCalledWith(
+      { _id: id },
+      { projection: { _id: 1 } },
+    );
+  });
+
+  it("does not authenticate deleted accounts or tokens with invalid user IDs", async () => {
+    vi.stubEnv("JWT_SECRET", "refactor-unit-test-secret");
+    const findOne = vi.fn().mockResolvedValue(null);
+    const db = { collection: () => ({ findOne }) } as unknown as Db;
+    expect(
+      await createContext(db, `Bearer ${createToken("invalid-id")}`),
+    ).toEqual({ userId: null });
+    expect(findOne).not.toHaveBeenCalled();
+    expect(
+      await createContext(
+        db,
+        `Bearer ${createToken(new ObjectId().toString())}`,
+      ),
+    ).toEqual({ userId: null });
   });
 });
 

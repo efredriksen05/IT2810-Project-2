@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import {
   Link,
   useLocation,
@@ -20,6 +20,7 @@ import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
+import { useCatalogueScroll } from "../hooks/catalogue/useCatalogueScroll";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
 
 // Store
@@ -48,10 +49,6 @@ export default function ArtCataloguePage() {
       state: { ...location.state, showFilters: !showFilters },
     });
   }
-
-  // Refs
-  const artworkResultsRef = useRef<HTMLDivElement>(null);
-  const shouldScrollToPageRef = useRef(false);
 
   // Authentication
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
@@ -115,48 +112,16 @@ export default function ArtCataloguePage() {
   // Loading and scrolling restoration
   const showLoading = useDelayedLoading(loading);
   useCatalogueScrollRestoration(loading);
+  const { requestPageScroll, handleExploreArtworks } = useCatalogueScroll(
+    page,
+    loading,
+  );
 
   // Dervived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
-  // Scroll down to artworks when paging (skip hero)
-  useEffect(() => {
-    if (!shouldScrollToPageRef.current) return;
-    shouldScrollToPageRef.current = false;
-
-    window.requestAnimationFrame(() => {
-      const results = artworkResultsRef.current;
-      if (!results) return;
-
-      results.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "start",
-      });
-    });
-  }, [page]);
-
-  // Handlers
-  function handleExploreArtworks() {
-    const targetId = window.matchMedia("(min-width: 1024px)").matches
-      ? "catalogue-controls"
-      : "artwork-catalogue";
-    const target = document.getElementById(targetId);
-    if (!target) return;
-
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-      block: "start",
-    });
-  }
-
   function handlePageChange(value: number) {
-    artworkResultsRef.current?.focus({ preventScroll: true });
-    shouldScrollToPageRef.current = true;
+    requestPageScroll();
     setPage(value);
     updateQuery({ page: value === 1 ? undefined : String(value) });
   }
@@ -229,7 +194,6 @@ export default function ArtCataloguePage() {
         </div>
 
         <div
-          ref={artworkResultsRef}
           tabIndex={-1}
           role="region"
           aria-label="Catalogue results"

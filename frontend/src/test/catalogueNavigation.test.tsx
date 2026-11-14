@@ -90,10 +90,9 @@ describe("catalogue browser navigation", () => {
     expect(
       screen.getByRole("heading", { name: "Test artwork", level: 1 }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link")).toHaveAttribute(
-      "href",
-      "/?search=Test",
-    );
+    expect(
+      screen.getByRole("link", { name: "Back to catalogue" }),
+    ).toHaveAttribute("href", "/?search=Test");
     await user.click(screen.getByRole("button", { name: "Browser back" }));
     expect(
       screen.getByRole("button", { name: "Hide filters" }),
@@ -110,7 +109,7 @@ describe("catalogue browser navigation", () => {
     await user.click(
       screen.getByRole("heading", { name: "Test artwork", level: 3 }),
     );
-    await user.click(screen.getByRole("link"));
+    await user.click(screen.getByRole("link", { name: "Back to catalogue" }));
     expect(
       screen.getByRole("button", { name: "Hide filters" }),
     ).toBeInTheDocument();

@@ -45,8 +45,9 @@ export function createUserResolvers(db: Db) {
       if (!user) {
         throw new GraphQLError("User not found");
       }
-
+      
       return toUser(user);
+
     },
 
     // Updates the authenticated user's cover image
@@ -119,7 +120,7 @@ export function createUserResolvers(db: Db) {
       _parent: unknown,
       args: { username: string; password: string },
     ) => {
-      // Normalizes the username
+      const displayUsername = args.username.trim();
       const username = args.username.trim().toLowerCase();
 
       // Validates the username length
@@ -148,6 +149,7 @@ export function createUserResolvers(db: Db) {
         // Saves the new user in MongoDB
         const result = await users.insertOne({
           username,
+          displayUsername,
           passwordHash,
           createdAt: new Date(),
         });
@@ -155,7 +157,7 @@ export function createUserResolvers(db: Db) {
         // Returns the newly created user's identity
         return {
           id: result.insertedId.toString(),
-          username,
+          username: displayUsername,
         };
       } catch (err: unknown) {
         // Handles duplicate usernames caused by concurrent registrations

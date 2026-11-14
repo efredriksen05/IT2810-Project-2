@@ -1,0 +1,176 @@
+import { randomUUID } from "node:crypto";
+import { MongoClient } from "mongodb";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createArtworkResolvers } from "../src/graphql/resolvers/artworkResolvers.js";
+
+const client = new MongoClient(
+  process.env.TEST_MONGODB_URI ?? "mongodb://127.0.0.1:27018",
+  { serverSelectionTimeoutMS: 5000 },
+);
+const db = client.db(`artex_artwork_refactor_${randomUUID()}`);
+const resolvers = createArtworkResolvers(db);
+let connected = false;
+
+beforeAll(async () => {
+  await client.connect();
+  connected = true;
+  await db.collection("met_artworks").insertMany([
+    {
+      id: 1,
+      title: "“Alpha”",
+      artist_display: "Alice",
+      country: "France",
+      culture: "French",
+      period: "Modern",
+      date_start: 1800,
+      date_end: 1850,
+    },
+    {
+      id: 2,
+      title: "Alpha",
+      artist_display: "Bob",
+      country: "UK",
+      culture: "British",
+      period: "Modern",
+      date_start: 1890,
+      date_end: 1910,
+    },
+    {
+      id: 3,
+      title: "Beta",
+      artist_display: "Alice",
+      country: " France ",
+      culture: "French",
+      period: "Earlier",
+      date_start: 1500,
+      date_end: 1600,
+    },
+    {
+      id: 4,
+      title: "Literal .*",
+      artist_display: "unknown",
+      country: "UK",
+      culture: "British",
+      period: "Modern",
+      date_start: null,
+      date_end: null,
+    },
+    {
+      id: 5,
+      title: "Gamma",
+      artist_display: null,
+      country: "France",
+      culture: "French",
+      period: "Earlier",
+      date_start: 1400,
+      date_end: 1400,
+    },
+  ]);
+}, 15000);
+afterAll(async () => {
+  try {
+    if (connected) await db.dropDatabase();
+  } finally {
+    await client.close();
+  }
+});
+
+async function list(
+  filters: Parameters<typeof resolvers.artworks>[1] = { limit: 100, offset: 0 },
+) {
+  return resolvers.artworks(null, { limit: 100, offset: 0, ...filters });
+}
+
+describe("refactored artwork queries against MongoDB", () => {
+  it("returns global year bounds, including end years and start-year fallbacks", async () => {
+    expect(await resolvers.artworkYearBounds()).toEqual({
+      minYear: 1400,
+      maxYear: 1910,
+    });
+  });
+
+  it("returns null when the database has no dated artworks", async () => {
+    const emptyResolvers = createArtworkResolvers(
+      client.db(`artex_empty_${randomUUID()}`),
+    );
+    expect(await emptyResolvers.artworkYearBounds()).toBeNull();
+  });
+
+  it("preserves default order, quoted-title sorting and stable pagination", async () => {
+    const all = await list();
+    expect(all.artworks.map((row) => row.id)).toEqual([1, 2, 3, 4, 5]);
+    const sorted = await list({ limit: 100, offset: 0, sort: "TITLE_ASC" });
+    expect(sorted.artworks.map((row) => row.id)).toEqual([1, 2, 3, 5, 4]);
+    const secondPage = await list({ limit: 2, offset: 2, sort: "TITLE_ASC" });
+    expect(secondPage.totalCount).toBe(5);
+    expect(secondPage.artworks.map((row) => row.id)).toEqual([3, 5]);
+  });
+
+  it("escapes literal search patterns and preserves singular filter compatibility", async () => {
+    expect(
+      (await list({ limit: 100, offset: 0, search: ".*" })).artworks.map(
+        (row) => row.id,
+      ),
+    ).toEqual([4]);
+    expect(
+      (
+        await list({
+          limit: 100,
+          offset: 0,
+          artist: "Alice",
+          country: "France",
+        })
+      ).artworks.map((row) => row.id),
+    ).toEqual([1, 3]);
+    expect(
+      (
+        await list({
+          limit: 100,
+          offset: 0,
+          country: "UK",
+          countries: ["France"],
+        })
+      ).artworks.map((row) => row.id),
+    ).toEqual([1, 3, 5]);
+  });
+
+  it("keeps period/date overlap behavior and excludes unknown dates from ranges", async () => {
+    const period = await list({
+      limit: 100,
+      offset: 0,
+      period: "YEARS_1800_1899",
+    });
+    expect(period.artworks.map((row) => row.id)).toEqual([1, 2]);
+    const range = await list({
+      limit: 100,
+      offset: 0,
+      dateFrom: 1840,
+      dateTo: 1900,
+    });
+    expect(range.artworks.map((row) => row.id)).toEqual([1, 2]);
+    const sorted = await list({ limit: 100, offset: 0, sort: "YEAR_ASC" });
+    expect(sorted.artworks.map((row) => row.id)).toEqual([5, 3, 1, 2, 4]);
+  });
+
+  it("computes facet counts using the other filters while omitting its own", async () => {
+    const facets = await resolvers.artworkFilterOptions(null, {
+      countries: ["France"],
+      artists: ["Alice"],
+      period: "YEARS_1800_1899",
+    });
+    expect(facets.countries).toEqual([{ value: "France", count: 1 }]);
+    expect(facets.artists).toEqual([{ value: "Alice", count: 1 }]);
+    expect(facets.periods).toEqual([
+      { value: "YEARS_1500_1799", count: 1 },
+      { value: "YEARS_1800_1899", count: 1 },
+    ]);
+    const filtered = await list({
+      limit: 100,
+      offset: 0,
+      countries: ["France"],
+      artists: ["Alice"],
+      period: "YEARS_1800_1899",
+    });
+    expect(filtered.totalCount).toBe(1);
+  });
+});

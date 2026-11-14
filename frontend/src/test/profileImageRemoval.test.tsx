@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ApolloProvider } from "@apollo/client/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apolloClient } from "../lib/apolloClient";
 import { useAuthStore } from "../store/authStore";
@@ -51,6 +52,7 @@ const renderProfile = () =>
     <ApolloProvider client={apolloClient}>
       <Profile />
     </ApolloProvider>,
+    { wrapper: MemoryRouter },
   );
 
 describe("Profile image removal", () => {

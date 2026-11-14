@@ -1,9 +1,13 @@
 import { GraphQLError } from "graphql";
 
 // Validates the format and size of a profile or cover image
-export function validateProfileImage(image: string | null) {
+export function validateProfileImage(image: unknown) {
   // Allows null to remove an existing image
   if (image === null) return;
+
+  if (typeof image !== "string") {
+    throw new GraphQLError("Invalid image format");
+  }
 
   // Rejects images that exceed the maximum allowed size
   if (Buffer.byteLength(image, "utf8") > 7_000_000) {

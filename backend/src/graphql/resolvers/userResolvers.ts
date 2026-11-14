@@ -5,6 +5,30 @@ import { createToken } from "../../utils/token.js";
 
 export function createUserResolvers(db: Db) {
   return {
+    deleteAccount: async (
+      _parent: unknown,
+      _args: unknown,
+      context: { userId: string | null },
+    ) => {
+      if (!context.userId || !ObjectId.isValid(context.userId)) {
+        throw new GraphQLError("You must be logged in");
+      }
+
+      const userId = new ObjectId(context.userId);
+      const users = db.collection("users");
+      if (!(await users.findOne({ _id: userId }))) {
+        throw new GraphQLError("User not found");
+      }
+
+      // Keep the account available for retry if removing galleries fails.
+      await db.collection("galleries").deleteMany({ userId });
+      const result = await users.deleteOne({ _id: userId });
+      if (result.deletedCount !== 1) {
+        throw new GraphQLError("User not found");
+      }
+      return true;
+    },
+
     me: async (
       _parent: unknown,
       _args: unknown,

@@ -4,7 +4,7 @@ import { startStandaloneServer } from "@apollo/server/standalone";
 import { connectToDatabase } from "./db.js";
 import { typeDefs } from "./graphql/typeDefs.js";
 import { createResolvers } from "./graphql/resolvers/index.js";
-import { verifyToken } from "./utils/token.js";
+import { authenticateUser } from "./utils/auth.js";
 import { createIndexes } from "./createIndexes.js";
 
 // Connect to MongoDB
@@ -28,20 +28,7 @@ const { url } = await startStandaloneServer(server, {
   listen: { port: 3001, host: "127.0.0.1" },
 
   context: async ({ req }): Promise<Context> => {
-    const authorization = req.headers.authorization;
-
-    if (!authorization?.startsWith("Bearer ")) {
-      return { userId: null };
-    }
-
-    const token = authorization.slice(7);
-
-    try {
-      const userId = verifyToken(token);
-      return { userId };
-    } catch {
-      return { userId: null };
-    }
+    return { userId: await authenticateUser(db, req.headers.authorization) };
   },
 });
 

@@ -10,7 +10,8 @@ export default defineConfig({
 
   webServer: [
     {
-      command: "MONGODB_URI=mongodb://127.0.0.1:27018 MONGODB_DB=artex_e2e_test npx tsx src/seedE2eDatabase.ts && MONGODB_URI=mongodb://127.0.0.1:27018 MONGODB_DB=artex_e2e_test npm run dev",
+      command:
+        "MONGODB_URI=mongodb://127.0.0.1:27018 MONGODB_DB=artex_e2e_test npm run seed:e2e && MONGODB_URI=mongodb://127.0.0.1:27018 MONGODB_DB=artex_e2e_test npm run dev",
       cwd: "./backend",
       url: "http://127.0.0.1:3001",
       reuseExistingServer: false,

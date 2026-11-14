@@ -56,7 +56,7 @@ export default function ProfileHeader({
         <Link
           to="/"
           aria-label="Back to catalogue"
-          className="absolute left-6 top-6 z-20 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-3 text-sm text-[#514943] shadow-sm backdrop-blur transition-[opacity,background-color] opacity-0 group-hover/cover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
+          className="absolute left-6 top-6 z-20 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-3 text-sm text-[#514943] shadow-sm backdrop-blur transition-[opacity,background-color] opacity-0 group-hover/cover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
         >
           <ArrowLeft size={18} aria-hidden="true" />
         </Link>
@@ -76,7 +76,7 @@ export default function ProfileHeader({
           disabled={busy}
           aria-label="Change cover image"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute right-4 top-4 z-20 px-4 py-3 text-sm grid cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e]"
+          className="absolute right-4 top-4 z-20 px-4 py-3 text-sm grid cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         >
           Change
         </button>

@@ -4,7 +4,7 @@ Artex uses Node.js, TypeScript, Apollo Server and MongoDB. The backend provides 
 
 ## Local setup
 
-Run backend commands from `backend`:
+Select the shared Node version from the repository root with `nvm install` and `nvm use` (see `.nvmrc`). Then run backend commands from `backend`:
 
 ```bash
 npm ci

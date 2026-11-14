@@ -22,7 +22,15 @@ For the third delivery, the project represents a first complete prototype of the
 
 ## Getting started
 
-Before running the project, make sure Node.js and npm are installed.
+Use the Node.js version in `.nvmrc` (22.23.3). From the repository root:
+
+```bash
+nvm install
+nvm use
+npm ci
+```
+
+Run `nvm use` in each new terminal before starting the frontend or backend. Node 20 is not supported by the current test dependencies.
 
 The repository contains separate `frontend` and `backend` directories.
 
@@ -100,27 +108,27 @@ To run the complete application locally, the SSH tunnel, backend and frontend mu
 
 ## Code quality and testing
 
-The project uses ESLint and Prettier to maintain consistent and readable code.
-
-Frontend linting can be checked with:
+The project uses ESLint and Prettier. After installing the root, frontend and backend dependencies, run these commands from the repository root:
 
 ```bash
-cd frontend
-npm run lint
+npm run check         # Formatting, lint and production builds for both projects
+npm run format        # Fix formatting
+npm run format:check  # Check formatting without changing files
 ```
 
-Backend linting can be checked with:
+You can also run `npm run lint` and `npm run build` separately from the root, frontend or backend directory.
+
+Check dependency security in all three packages:
 
 ```bash
-cd backend
-npm run lint
+npm audit
+npm --prefix frontend audit
+npm --prefix backend audit
 ```
 
-Formatting can be checked with:
+The frontend and backend override `minimatch` to a patched 11.x release because their lint dependencies still request vulnerable 10.x versions. See the [security advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249). Review this override when updating ESLint or typescript-eslint; remove it once their dependency versions include the fix.
 
-```bash
-npx prettier . --check
-```
+The `packages are looking for funding` message is informational and does not indicate an error or vulnerability.
 
 The application is structured into pages, reusable components, hooks, stores and types to separate responsibilities and make the code easier to maintain and test.
 

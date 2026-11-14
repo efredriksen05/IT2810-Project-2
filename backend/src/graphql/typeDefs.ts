@@ -132,6 +132,7 @@ export const typeDefs = `#graphql
   type Mutation {
     register(username: String!, password: String!): User!
     login(username: String!, password: String!): AuthPayload!
+    deleteAccount: Boolean!
     createGallery(title: String!): Gallery!
     addArtworkToGallery(galleryId: ID!, artworkId: Int!): Gallery!
     removeArtworkFromGallery(galleryId: ID!, artworkId: Int!): Gallery!

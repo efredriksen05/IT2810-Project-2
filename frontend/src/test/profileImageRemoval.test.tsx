@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { ApolloProvider } from "@apollo/client/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +27,7 @@ function Profile() {
     <>
       <ProfileHeader
         onLogout={logout}
+        onDeleteAccount={() => {}}
         imageError={removalError}
         username="Alice"
         coverColor="#F3CA34"
@@ -50,7 +52,9 @@ function Profile() {
 const renderProfile = () =>
   render(
     <ApolloProvider client={apolloClient}>
-      <Profile />
+      <MemoryRouter>
+        <Profile />
+      </MemoryRouter>
     </ApolloProvider>,
     { wrapper: MemoryRouter },
   );

@@ -13,7 +13,28 @@ import { updateUserImage } from "../../features/users/profileImages.js";
 // Creates GraphQL resolvers for user authentication and profile management
 export function createUserResolvers(db: Db) {
   return {
-    // Returns the currently authenticated user
+    // Deletes the account only after its galleries have been removed successfully.
+    deleteAccount: async (
+      _parent: unknown,
+      _args: unknown,
+      context: Context,
+    ) => {
+      const userId = requireUserId(context);
+      const users = db.collection<UserDocument>("users");
+      if (!(await users.findOne({ _id: userId }))) {
+        throw new GraphQLError("User not found");
+      }
+
+      // Keep the account available for retry if removing galleries fails.
+      await db.collection("galleries").deleteMany({ userId });
+      const result = await users.deleteOne({ _id: userId });
+      if (result.deletedCount !== 1) {
+        throw new GraphQLError("User not found");
+      }
+      return true;
+    },
+
+    // Returns the currently authenticated user.
     me: async (_parent: unknown, _args: unknown, context: Context) => {
       const userId = requireUserId(context);
 

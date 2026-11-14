@@ -23,6 +23,7 @@ export function createResolvers(db: Db) {
     Mutation: {
       login: userResolvers.login,
       register: userResolvers.register,
+      deleteAccount: userResolvers.deleteAccount,
       updateProfileImage: userResolvers.updateProfileImage,
       createGallery: galleryResolvers.createGallery,
       renameGallery: galleryResolvers.renameGallery,

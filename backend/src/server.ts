@@ -25,7 +25,7 @@ const { url } = await startStandaloneServer(server, {
   listen: { port: 3001, host: "127.0.0.1" },
 
   context: async ({ req }): Promise<Context> =>
-    createContext(req.headers.authorization),
+    createContext(db, req.headers.authorization),
 });
 
 console.log(`Server running at ${url}`);

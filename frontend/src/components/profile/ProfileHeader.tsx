@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { useRef, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { ArrowLeft, Pencil, UserRound } from "lucide-react";
+import DeleteAccountDialog from "./DeleteAccountDialog";
 import EditProfileDialog from "./EditProfileDialog";
 import ProfileOptionsMenu from "./ProfileOptionsMenu";
 
@@ -13,6 +14,9 @@ type ProfileHeaderProps = {
   isUpdatingImages: boolean;
   imageError?: string;
   onLogout: () => void;
+  onDeleteAccount: () => void;
+  deletingAccount?: boolean;
+  accountError?: string;
   onRemoveCoverImage: () => void;
   onRemoveProfileImage: () => void;
   onCoverImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -28,6 +32,9 @@ export default function ProfileHeader({
   isUpdatingImages,
   imageError,
   onLogout,
+  onDeleteAccount,
+  deletingAccount = false,
+  accountError = "",
   onRemoveCoverImage,
   onRemoveProfileImage,
   onCoverImageChange,
@@ -37,6 +44,7 @@ export default function ProfileHeader({
   const profileInputRef = useRef<HTMLInputElement>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
   const optionsButtonRef = useRef<HTMLButtonElement>(null);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const busy = isUpdatingImages || isLoadingImages;
 
   return (
@@ -116,9 +124,22 @@ export default function ProfileHeader({
             buttonRef={optionsButtonRef}
             onEdit={() => editDialogRef.current?.showModal()}
             onLogout={onLogout}
+            onDeleteAccount={() => setShowDeleteAccount(true)}
           />
         </div>
       </div>
+
+      {showDeleteAccount && (
+        <DeleteAccountDialog
+          deleting={deletingAccount}
+          error={accountError}
+          onCancel={() => {
+            setShowDeleteAccount(false);
+            optionsButtonRef.current?.focus();
+          }}
+          onConfirm={onDeleteAccount}
+        />
+      )}
 
       <EditProfileDialog
         dialogRef={editDialogRef}

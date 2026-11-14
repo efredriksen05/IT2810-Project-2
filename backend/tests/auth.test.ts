@@ -63,7 +63,7 @@ describe("Authentication API", () => {
       {
         query: registerMutation,
         variables: {
-          username: "TestUser",
+          username: " TestUser ",
           password: "Password123!",
         },
       },
@@ -80,7 +80,7 @@ describe("Authentication API", () => {
 
     expect(response.body.singleResult.data?.register).toEqual({
       id: expect.any(String),
-      username: "testuser",
+      username: "TestUser",
     });
 
     // Verify that registration also persists the user in MongoDB.
@@ -90,6 +90,7 @@ describe("Authentication API", () => {
 
     expect(storedUser).not.toBeNull();
     expect(storedUser?.username).toBe("testuser");
+    expect(storedUser?.displayUsername).toBe("TestUser");
     expect(typeof storedUser?.passwordHash).toBe("string");
     expect(storedUser?.passwordHash).not.toBe("Password123!");
   });
@@ -205,12 +206,40 @@ describe("Authentication API", () => {
     expect(login).toEqual({
       user: {
         id: expect.any(String),
-        username: "testuser",
+        username: "TestUser",
       },
       token: expect.any(String),
     });
 
     expect(login?.token.length).toBeGreaterThan(0);
+    const profile = await server.executeOperation(
+      { query: "{ me { username } }" },
+      { contextValue: { userId: login!.user.id } },
+    );
+    if (profile.body.kind !== "single")
+      throw new Error("Expected a single response");
+    expect(profile.body.singleResult.errors).toBeUndefined();
+    expect(profile.body.singleResult.data?.me).toEqual({
+      username: "TestUser",
+    });
+  });
+
+  it("keeps existing accounts without a display username working", async () => {
+    const { hashPassword } = await import("../src/utils/password.js");
+    await database.collection("users").insertOne({
+      username: "legacyuser",
+      passwordHash: await hashPassword("Password123!"),
+    });
+    const response = await server.executeOperation({
+      query: `mutation { login(username: "LegacyUser", password: "Password123!") { user { username } token } }`,
+    });
+    if (response.body.kind !== "single")
+      throw new Error("Expected a single response");
+    expect(response.body.singleResult.errors).toBeUndefined();
+    expect(response.body.singleResult.data?.login).toEqual({
+      user: { username: "legacyuser" },
+      token: expect.any(String),
+    });
   });
 
   it("rejects login with invalid credentials", async () => {

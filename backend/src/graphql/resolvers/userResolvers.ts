@@ -1,151 +1,79 @@
-import { ObjectId, type Db } from "mongodb";
 import { GraphQLError } from "graphql";
 import { hashPassword, verifyPassword } from "../../utils/password.js";
 import { createToken } from "../../utils/token.js";
 
+import type { Db } from "mongodb";
+import type { Context } from "../context.js";
+import type { UserDocument } from "../../types/documents.js";
+
+import { requireUserId } from "../../validation/identity.js";
+import { toUser, toUserIdentity } from "../../features/users/mapping.js";
+import { updateUserImage } from "../../features/users/profileImages.js";
+
+// Creates GraphQL resolvers for user authentication and profile management
 export function createUserResolvers(db: Db) {
   return {
-    me: async (
-      _parent: unknown,
-      _args: unknown,
-      context: { userId: string | null },
-    ) => {
-      if (!context.userId || !ObjectId.isValid(context.userId)) {
-        throw new GraphQLError("You must be logged in");
-      }
+    // Returns the currently authenticated user
+    me: async (_parent: unknown, _args: unknown, context: Context) => {
+      const userId = requireUserId(context);
 
-      const user = await db.collection("users").findOne({
-        _id: new ObjectId(context.userId),
+      const user = await db.collection<UserDocument>("users").findOne({
+        _id: userId,
       });
 
       if (!user) {
         throw new GraphQLError("User not found");
       }
 
-      return {
-        id: user._id.toString(),
-        username: user.username,
-        profileImage: user.profileImage ?? null,
-        coverImage: user.coverImage ?? null,
-      };
+      return toUser(user);
     },
 
-    //Cover Image
+    // Updates the authenticated user's cover image
     updateCoverImage: async (
       _parent: unknown,
       args: { image: string | null },
-      context: { userId: string | null },
+      context: Context,
     ) => {
-      if (!context.userId) {
-        throw new GraphQLError("You must be logged in");
-      }
-
-      if (!ObjectId.isValid(context.userId)) {
-        throw new GraphQLError("Invalid user ID");
-      }
-
-      // Only accept JPEG, PNG and WebP
-      if (
-        args.image !== null &&
-        !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
-          args.image,
-        )
-      ) {
-        throw new GraphQLError("Invalid image format");
-      }
-
-      // Limit image size to approximately 2 MB
-      if (
-        args.image !== null &&
-        Buffer.byteLength(args.image, "utf8") > 2_800_000
-      ) {
-        throw new GraphQLError("Image is too large");
-      }
-
-      const user = await db
-        .collection("users")
-        .findOneAndUpdate(
-          { _id: new ObjectId(context.userId) },
-          { $set: { coverImage: args.image } },
-          { returnDocument: "after" },
-        );
-
-      if (!user) {
-        throw new GraphQLError("User not found");
-      }
-
-      return {
-        id: user._id.toString(),
-        username: user.username,
-        profileImage: user.profileImage ?? null,
-        coverImage: user.coverImage,
-      };
+      // Validates and updates the cover image
+      const user = await updateUserImage(db, context, "coverImage", args.image);
+      return toUser(user);
     },
 
-    //Profile image
+    // Updates the authenticated user's profile image
     updateProfileImage: async (
       _parent: unknown,
       args: { image: string | null },
-      context: { userId: string | null },
+      context: Context,
     ) => {
-      if (!context.userId) {
-        throw new GraphQLError("You must be logged in");
-      }
-
-      if (!ObjectId.isValid(context.userId)) {
-        throw new GraphQLError("Invalid user ID");
-      }
-
-      // Only accept JPEG, PNG and WebP images encoded as Base64
-      if (
-        args.image !== null &&
-        !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
-          args.image,
-        )
-      ) {
-        throw new GraphQLError("Invalid image format");
-      }
-
-      // Limit the image to approximately 2 MB
-      if (
-        args.image !== null &&
-        Buffer.byteLength(args.image, "utf8") > 2_800_000
-      ) {
-        throw new GraphQLError("Image is too large");
-      }
-
-      const result = await db
-        .collection("users")
-        .findOneAndUpdate(
-          { _id: new ObjectId(context.userId) },
-          { $set: { profileImage: args.image } },
-          { returnDocument: "after" },
-        );
-
-      if (!result) {
-        throw new GraphQLError("User not found");
-      }
-
-      return {
-        id: result._id.toString(),
-        username: result.username,
-        profileImage: result.profileImage,
-      };
+      // Validates and updates the profile image
+      const user = await updateUserImage(
+        db,
+        context,
+        "profileImage",
+        args.image,
+      );
+      return toUser(user);
     },
 
-    //Login
+    // Authenticates a user and returns an access token
     login: async (
       _parent: unknown,
       args: { username: string; password: string },
     ) => {
+      // Normalizes the username before searching
       const username = args.username.trim().toLowerCase();
 
-      const user = await db.collection("users").findOne({ username });
+      // Finds the user by username
+      const user = await db
+        .collection<UserDocument>("users")
+        .findOne({ username });
 
+      // Rejects unknown users or accounts without a valid password hash
       if (!user || typeof user.passwordHash !== "string") {
         throw new GraphQLError("Incorrect username or password");
       }
 
+      // Verifies the password against the stored hash
       const passwordIsCorrect = await verifyPassword(
         args.password,
         user.passwordHash,
@@ -155,54 +83,61 @@ export function createUserResolvers(db: Db) {
         throw new GraphQLError("Incorrect username or password");
       }
 
+      // Creates an authentication token for the user
       const token = createToken(user._id.toString());
 
+      // Returns basic user information and the token
       return {
-        user: {
-          id: user._id.toString(),
-          username: user.username,
-        },
+        user: toUserIdentity(user),
         token,
       };
     },
 
-    // Register
+    // Registers a new user account
     register: async (
       _parent: unknown,
       args: { username: string; password: string },
     ) => {
+      // Normalizes the username
       const username = args.username.trim().toLowerCase();
 
+      // Validates the username length
       if (username.length < 3 || username.length > 20) {
         throw new GraphQLError("Username must be between 3 and 20 characters");
       }
 
+      // Validates the password length
       if (args.password.length < 8 || args.password.length > 100) {
         throw new GraphQLError("Password must be between 8 and 100 characters");
       }
 
-      const users = db.collection("users");
+      const users = db.collection<UserDocument>("users");
 
+      // Checks whether the username is already taken
       const existing = await users.findOne({ username });
 
       if (existing) {
         throw new GraphQLError("Username is already taken");
       }
 
+      // Hashes the password before storing it
       const passwordHash = await hashPassword(args.password);
 
       try {
+        // Saves the new user in MongoDB
         const result = await users.insertOne({
           username,
           passwordHash,
           createdAt: new Date(),
         });
 
+        // Returns the newly created user's identity
         return {
           id: result.insertedId.toString(),
           username,
         };
       } catch (err: unknown) {
+        // Handles duplicate usernames caused by concurrent registrations
         if (
           typeof err === "object" &&
           err !== null &&
@@ -211,7 +146,7 @@ export function createUserResolvers(db: Db) {
         ) {
           throw new GraphQLError("Username is already taken");
         }
-
+        // Rethrows unexpected database errors
         throw err;
       }
     },

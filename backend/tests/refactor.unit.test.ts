@@ -45,7 +45,7 @@ describe("shared validation and mappings", () => {
       "Invalid image format",
     );
     expect(() =>
-      validateProfileImage(`data:image/png;base64,${"A".repeat(2_800_000)}`),
+      validateProfileImage(`data:image/png;base64,${"A".repeat(7_000_000)}`),
     ).toThrow("Image is too large");
   });
 

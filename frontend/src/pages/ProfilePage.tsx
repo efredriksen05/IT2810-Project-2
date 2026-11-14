@@ -11,6 +11,7 @@ import ProfileHeader from "../components/profile/ProfileHeader";
 import { useGalleryCoverImages } from "../hooks/gallery/useGalleryCoverImages";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
 import { useProfileImageActions } from "../hooks/profile/useProfileImageActions";
+import { useDeleteAccount } from "../hooks/profile/useDeleteAccount";
 import { useMyGalleries } from "../hooks/gallery/useMyGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
@@ -68,6 +69,14 @@ export default function ProfilePage() {
 
   const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
+  const { deleteAccount, deleting, error: deletionError } = useDeleteAccount();
+
+  async function handleDeleteAccount() {
+    if (!(await deleteAccount())) return;
+    logout();
+    navigate("/", { replace: true });
+  }
+
   // Handlers
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -109,6 +118,9 @@ export default function ProfilePage() {
       <ProfileHeader
         imageError={removalError}
         onLogout={handleLogout}
+        onDeleteAccount={() => void handleDeleteAccount()}
+        deletingAccount={deleting}
+        accountError={deletionError}
         username={user?.username ?? "Not logged in"}
         coverColor={coverColor}
         coverImage={coverImage}

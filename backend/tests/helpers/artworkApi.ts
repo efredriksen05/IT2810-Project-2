@@ -4,7 +4,8 @@ export type ArtworkFilters = {
   countries?: string[];
   cultures?: string[];
   artPeriods?: string[];
-  period?: "BEFORE_1500" | "YEARS_1500_1799" | "CENTURY_19" | "CENTURY_20_PLUS";
+  period?:
+    "BEFORE_1500" | "YEARS_1500_1799" | "YEARS_1800_1899" | "YEARS_1900_PLUS";
   dateFrom?: number;
   dateTo?: number;
 };
@@ -29,18 +30,26 @@ export type ArtworkFacets = {
   periods: FacetOption[];
 };
 
-async function queryApi<T>(query: string, variables: Record<string, unknown> = {}) {
+async function queryApi<T>(
+  query: string,
+  variables: Record<string, unknown> = {},
+) {
   const response = await fetch("http://127.0.0.1:3001/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
   });
 
-  if (!response.ok) throw new Error(`GraphQL request failed: HTTP ${response.status}`);
+  if (!response.ok)
+    throw new Error(`GraphQL request failed: HTTP ${response.status}`);
 
   const result = await response.json();
   if (result.errors?.length) {
-    throw new Error(result.errors.map((error: { message: string }) => error.message).join("; "));
+    throw new Error(
+      result.errors
+        .map((error: { message: string }) => error.message)
+        .join("; "),
+    );
   }
 
   return result.data as T;

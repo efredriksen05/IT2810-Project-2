@@ -14,6 +14,14 @@ const { artwork } = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("../hooks/artwork/useArtworkYearBounds", () => ({
+  useArtworkYearBounds: () => ({
+    bounds: { minYear: 1500, maxYear: 2020 },
+    loading: false,
+    error: "",
+  }),
+}));
+
 vi.mock("../hooks/artwork/useArtworks", () => ({
   useArtworks: () => ({
     artworks: [artwork],

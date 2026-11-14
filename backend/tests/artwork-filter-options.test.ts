@@ -29,10 +29,22 @@ describe("Artwork filter options API", () => {
   it("returns positive facet counts that match filtered artwork totals", async () => {
     const facets = await fetchArtworkFacets();
     const checks = [
-      { option: facets.artists[0], makeFilter: (value: string) => ({ artists: [value] }) },
-      { option: facets.countries[0], makeFilter: (value: string) => ({ countries: [value] }) },
-      { option: facets.cultures[0], makeFilter: (value: string) => ({ cultures: [value] }) },
-      { option: facets.artPeriods[0], makeFilter: (value: string) => ({ artPeriods: [value] }) },
+      {
+        option: facets.artists[0],
+        makeFilter: (value: string) => ({ artists: [value] }),
+      },
+      {
+        option: facets.countries[0],
+        makeFilter: (value: string) => ({ countries: [value] }),
+      },
+      {
+        option: facets.cultures[0],
+        makeFilter: (value: string) => ({ cultures: [value] }),
+      },
+      {
+        option: facets.artPeriods[0],
+        makeFilter: (value: string) => ({ artPeriods: [value] }),
+      },
     ];
 
     for (const { option, makeFilter } of checks) {
@@ -43,45 +55,77 @@ describe("Artwork filter options API", () => {
       expect(result.totalCount).toBe(option!.count);
     }
 
-    for (const group of [facets.artists, facets.countries, facets.cultures, facets.artPeriods]) {
+    for (const group of [
+      facets.artists,
+      facets.countries,
+      facets.cultures,
+      facets.artPeriods,
+    ]) {
       expect(group.every((option) => option.count > 0)).toBe(true);
     }
   });
 
   it("removes countries that cannot match a selected culture", async () => {
     const allFacets = await fetchArtworkFacets();
-    const culturesByRarity = [...allFacets.cultures].sort((a, b) => a.count - b.count);
-    let unavailableCombination: { country: string; culture: string } | undefined;
+    const culturesByRarity = [...allFacets.cultures].sort(
+      (a, b) => a.count - b.count,
+    );
+    let unavailableCombination:
+      { country: string; culture: string } | undefined;
 
     for (const culture of culturesByRarity) {
-      const cultureFacets = await fetchArtworkFacets({ cultures: [culture.value] });
-      const availableCountries = new Set(cultureFacets.countries.map(({ value }) => value));
-      const unavailableCountry = allFacets.countries.find(({ value }) => !availableCountries.has(value));
+      const cultureFacets = await fetchArtworkFacets({
+        cultures: [culture.value],
+      });
+      const availableCountries = new Set(
+        cultureFacets.countries.map(({ value }) => value),
+      );
+      const unavailableCountry = allFacets.countries.find(
+        ({ value }) => !availableCountries.has(value),
+      );
 
       if (unavailableCountry) {
-        unavailableCombination = { country: unavailableCountry.value, culture: culture.value };
+        unavailableCombination = {
+          country: unavailableCountry.value,
+          culture: culture.value,
+        };
         break;
       }
     }
     expect(unavailableCombination).toBeDefined();
 
-    const result = await fetchFilteredArtworks({
-      countries: [unavailableCombination!.country],
-      cultures: [unavailableCombination!.culture],
-    }, 1);
+    const result = await fetchFilteredArtworks(
+      {
+        countries: [unavailableCombination!.country],
+        cultures: [unavailableCombination!.culture],
+      },
+      1,
+    );
     expect(result.totalCount).toBe(0);
   });
 
   it("narrows culture and art-period options as other filters are selected", async () => {
     const allFacets = await fetchArtworkFacets();
     let filteredSelection:
-      | { country: string; culture: string; unavailableCulture: string; artPeriod: string }
+      | {
+          country: string;
+          culture: string;
+          unavailableCulture: string;
+          artPeriod: string;
+        }
       | undefined;
 
-    for (const countryOption of [...allFacets.countries].sort((a, b) => b.count - a.count)) {
-      const countryFacets = await fetchArtworkFacets({ countries: [countryOption.value] });
+    for (const countryOption of [...allFacets.countries].sort(
+      (a, b) => b.count - a.count,
+    )) {
+      const countryFacets = await fetchArtworkFacets({
+        countries: [countryOption.value],
+      });
       const unavailableCulture = allFacets.cultures.find(
-        ({ value }) => !countryFacets.cultures.some((candidate) => candidate.value === value),
+        ({ value }) =>
+          !countryFacets.cultures.some(
+            (candidate) => candidate.value === value,
+          ),
       );
 
       for (const cultureOption of countryFacets.cultures) {
@@ -90,7 +134,10 @@ describe("Artwork filter options API", () => {
           cultures: [cultureOption.value],
         });
         const unavailableArtPeriod = allFacets.artPeriods.find(
-          ({ value }) => !cultureFacets.artPeriods.some((candidate) => candidate.value === value),
+          ({ value }) =>
+            !cultureFacets.artPeriods.some(
+              (candidate) => candidate.value === value,
+            ),
         );
 
         if (unavailableCulture && unavailableArtPeriod) {
@@ -107,15 +154,21 @@ describe("Artwork filter options API", () => {
     }
     expect(filteredSelection).toBeDefined();
 
-    const unavailableCultureResult = await fetchFilteredArtworks({
-      countries: [filteredSelection!.country],
-      cultures: [filteredSelection!.unavailableCulture],
-    }, 1);
-    const unavailableArtPeriodResult = await fetchFilteredArtworks({
-      countries: [filteredSelection!.country],
-      cultures: [filteredSelection!.culture],
-      artPeriods: [filteredSelection!.artPeriod],
-    }, 1);
+    const unavailableCultureResult = await fetchFilteredArtworks(
+      {
+        countries: [filteredSelection!.country],
+        cultures: [filteredSelection!.unavailableCulture],
+      },
+      1,
+    );
+    const unavailableArtPeriodResult = await fetchFilteredArtworks(
+      {
+        countries: [filteredSelection!.country],
+        cultures: [filteredSelection!.culture],
+        artPeriods: [filteredSelection!.artPeriod],
+      },
+      1,
+    );
     expect(unavailableCultureResult.totalCount).toBe(0);
     expect(unavailableArtPeriodResult.totalCount).toBe(0);
   });
@@ -129,13 +182,18 @@ describe("Artwork filter options API", () => {
     const periods = [
       "BEFORE_1500",
       "YEARS_1500_1799",
-      "CENTURY_19",
-      "CENTURY_20_PLUS",
+      "YEARS_1800_1899",
+      "YEARS_1900_PLUS",
     ] as const;
 
     for (const period of periods) {
-      const result = await fetchFilteredArtworks({ countries: [country!], period }, 1);
-      const option = countryFacets.periods.find((candidate) => candidate.value === period);
+      const result = await fetchFilteredArtworks(
+        { countries: [country!], period },
+        1,
+      );
+      const option = countryFacets.periods.find(
+        (candidate) => candidate.value === period,
+      );
       expect(option !== undefined).toBe(result.totalCount > 0);
       if (option) expect(option.count).toBe(result.totalCount);
     }
@@ -143,22 +201,34 @@ describe("Artwork filter options API", () => {
 
   it("keeps selected filter groups available when calculating another group", async () => {
     const allFacets = await fetchArtworkFacets();
-    let selection: { country: string; culture: string; count: number } | undefined;
+    let selection:
+      { country: string; culture: string; count: number } | undefined;
 
-    for (const country of [...allFacets.countries].sort((a, b) => b.count - a.count)) {
-      const countryFacets = await fetchArtworkFacets({ countries: [country.value] });
+    for (const country of [...allFacets.countries].sort(
+      (a, b) => b.count - a.count,
+    )) {
+      const countryFacets = await fetchArtworkFacets({
+        countries: [country.value],
+      });
       const culture = countryFacets.cultures[0];
       if (culture) {
-        selection = { country: country.value, culture: culture.value, count: culture.count };
+        selection = {
+          country: country.value,
+          culture: culture.value,
+          count: culture.count,
+        };
         break;
       }
     }
     expect(selection).toBeDefined();
 
-    const result = await fetchFilteredArtworks({
-      countries: [selection!.country],
-      cultures: [selection!.culture],
-    }, 1);
+    const result = await fetchFilteredArtworks(
+      {
+        countries: [selection!.country],
+        cultures: [selection!.culture],
+      },
+      1,
+    );
     expect(result.totalCount).toBe(selection!.count);
   });
 });

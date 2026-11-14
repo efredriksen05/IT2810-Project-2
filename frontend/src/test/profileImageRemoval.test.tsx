@@ -26,6 +26,7 @@ function Profile() {
     <>
       <ProfileHeader
         onLogout={logout}
+        onDeleteAccount={() => {}}
         imageError={removalError}
         username="Alice"
         coverColor="#F3CA34"
@@ -54,6 +55,7 @@ const renderProfile = () =>
         <Profile />
       </MemoryRouter>
     </ApolloProvider>,
+    { wrapper: MemoryRouter },
   );
 
 describe("Profile image removal", () => {

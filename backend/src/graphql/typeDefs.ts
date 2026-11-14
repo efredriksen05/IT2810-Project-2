@@ -71,11 +71,17 @@ export const typeDefs = `#graphql
   enum ArtworkPeriod {
     BEFORE_1500
     YEARS_1500_1799
-    CENTURY_19
-    CENTURY_20_PLUS
+    YEARS_1800_1899
+    YEARS_1900_PLUS
+  }
+
+  type ArtworkYearBounds {
+    minYear: Int!
+    maxYear: Int!
   }
 
   type Query {
+    artworkYearBounds: ArtworkYearBounds
     artwork(id: Int!): Artwork
     hello: String!
     me: User!
@@ -132,6 +138,7 @@ export const typeDefs = `#graphql
   type Mutation {
     register(username: String!, password: String!): User!
     login(username: String!, password: String!): AuthPayload!
+    deleteAccount: Boolean!
     createGallery(title: String!): Gallery!
     addArtworkToGallery(galleryId: ID!, artworkId: Int!): Gallery!
     removeArtworkFromGallery(galleryId: ID!, artworkId: Int!): Gallery!

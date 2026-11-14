@@ -4,45 +4,28 @@ import { startStandaloneServer } from "@apollo/server/standalone";
 import { connectToDatabase } from "./db.js";
 import { typeDefs } from "./graphql/typeDefs.js";
 import { createResolvers } from "./graphql/resolvers/index.js";
-import { verifyToken } from "./utils/token.js";
+import { createContext, type Context } from "./graphql/context.js";
 import { createIndexes } from "./createIndexes.js";
 
-// Connect to MongoDB
+// Connects to MongoDB and ensures the required indexes exist
 const db = await connectToDatabase();
 await createIndexes(db);
 
+// Creates the GraphQL resolvers with access to the database
 const resolvers = createResolvers(db);
 
-type Context = {
-  userId: string | null;
-};
-
-// Create the Apollo Server
+// Configures the Apollo GraphQL server
 const server = new ApolloServer<Context>({
   typeDefs,
   resolvers,
 });
 
-// Start the server
+// Starts the server and creates the authentication context for each request
 const { url } = await startStandaloneServer(server, {
   listen: { port: 3001, host: "127.0.0.1" },
 
-  context: async ({ req }): Promise<Context> => {
-    const authorization = req.headers.authorization;
-
-    if (!authorization?.startsWith("Bearer ")) {
-      return { userId: null };
-    }
-
-    const token = authorization.slice(7);
-
-    try {
-      const userId = verifyToken(token);
-      return { userId };
-    } catch {
-      return { userId: null };
-    }
-  },
+  context: async ({ req }): Promise<Context> =>
+    createContext(db, req.headers.authorization),
 });
 
 console.log(`Server running at ${url}`);

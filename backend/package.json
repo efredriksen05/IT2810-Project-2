@@ -9,7 +9,10 @@
     "start": "node dist/server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "import:artworks": "tsx src/scripts/importMetArtworks.ts",
+    "backfill:dates": "tsx src/scripts/backfillArtworkDates.ts",
+    "seed:e2e": "tsx src/scripts/seedE2eDatabase.ts"
   },
   "keywords": [],
   "author": "",

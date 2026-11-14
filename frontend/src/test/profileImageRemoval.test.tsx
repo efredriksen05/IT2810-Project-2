@@ -51,10 +51,9 @@ function Profile() {
 const renderProfile = () =>
   render(
     <ApolloProvider client={apolloClient}>
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>
+      <Profile />
     </ApolloProvider>,
+    { wrapper: MemoryRouter },
   );
 
 describe("Profile image removal", () => {

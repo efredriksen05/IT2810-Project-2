@@ -15,6 +15,7 @@ import CatalogueControls from "../components/catalogue/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
 // Hooks
+import { useArtworkYearBounds } from "../hooks/artwork/useArtworkYearBounds";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
@@ -26,8 +27,6 @@ import { useAuthStore } from "../store/authStore";
 
 // Constants
 const PAGE_SIZE = 12;
-const MIN_ARTWORK_YEAR = -8000;
-const MAX_ARTWORK_YEAR = new Date().getFullYear();
 
 export default function ArtCataloguePage() {
   // URL and pagination state
@@ -91,6 +90,12 @@ export default function ArtCataloguePage() {
     useElementVisibility<HTMLDivElement>({
       rootMargin: "0px 0px 96px 0px",
     });
+
+  const {
+    bounds: yearBounds,
+    loading: yearBoundsLoading,
+    error: yearBoundsError,
+  } = useArtworkYearBounds();
 
   // Artwork data
   const { artworks, totalCount, loading, error } = useArtworks(
@@ -204,8 +209,11 @@ export default function ArtCataloguePage() {
           dateFrom={dateFrom}
           dateTo={dateTo}
           onDateRangeChange={handleDateRangeChange}
-          minYear={MIN_ARTWORK_YEAR}
-          maxYear={MAX_ARTWORK_YEAR}
+          minYear={yearBounds?.minYear ?? 0}
+          maxYear={yearBounds?.maxYear ?? 0}
+          dateRangeAvailable={yearBounds !== null}
+          dateRangeLoading={yearBoundsLoading}
+          dateRangeError={yearBoundsError}
           totalCount={totalCount}
           onReset={handleReset}
           showFilters={showFilters}

@@ -1,7 +1,12 @@
 import "dotenv/config";
 import { MongoClient } from "mongodb";
 
-const mongoUri = process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017";
+// Configures the MongoDB connection and source and test databases
+const mongoUri = process.env.MONGODB_URI;
+
+if (!mongoUri) {
+  throw new Error("MONGODB_URI is missing");
+}
 
 const sourceDatabaseName = process.env.E2E_SOURCE_DB ?? "artex";
 const targetDatabaseName = process.env.MONGODB_DB ?? "artex_e2e_test";
@@ -10,7 +15,9 @@ const ARTWORK_LIMIT = 50;
 
 const client = new MongoClient(mongoUri);
 
+// Prepares a clean database with artwork data for E2E tests
 async function seedE2eDatabase() {
+  // Prevents the source database from being cleared
   if (sourceDatabaseName === targetDatabaseName) {
     throw new Error(
       "E2E source and target database cannot be the same database.",
@@ -26,26 +33,27 @@ async function seedE2eDatabase() {
     const sourceArtworks = sourceDatabase.collection("met_artworks");
     const targetArtworks = targetDatabase.collection("met_artworks");
 
-    // Start every E2E run without data created by previous test runs.
-    await Promise.all([
-      targetDatabase.collection("users").deleteMany({}),
-      targetDatabase.collection("galleries").deleteMany({}),
-      targetArtworks.deleteMany({}),
-    ]);
-
-    // Copy a small deterministic subset of real artwork data for the E2E tests.
+    // Copies a consistent subset of artwork data into the test database
     const artworks = await sourceArtworks
       .find({}, { projection: { _id: 0 } })
       .sort({ id: 1 })
       .limit(ARTWORK_LIMIT)
       .toArray();
 
+    // Stops if the source database contains no artworks
     if (artworks.length === 0) {
       throw new Error(
         `No artworks found in source database "${sourceDatabaseName}".`,
       );
     }
+    // Removes data created by previous E2E test runs
+    await Promise.all([
+      targetDatabase.collection("users").deleteMany({}),
+      targetDatabase.collection("galleries").deleteMany({}),
+      targetArtworks.deleteMany({}),
+    ]);
 
+    // Inserts the selected artworks into the test database
     await targetArtworks.insertMany(artworks);
 
     console.log(
@@ -56,6 +64,7 @@ async function seedE2eDatabase() {
   }
 }
 
+// Runs the seed script and reports any errors
 seedE2eDatabase().catch((error: unknown) => {
   console.error("Failed to seed E2E database:", error);
   process.exitCode = 1;

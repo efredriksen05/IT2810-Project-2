@@ -28,6 +28,9 @@ type CatalogueControlsProps = {
   dateFrom: number | undefined;
   dateTo: number | undefined;
   onDateRangeChange: (from: number | undefined, to: number | undefined) => void;
+  dateRangeAvailable?: boolean;
+  dateRangeLoading?: boolean;
+  dateRangeError?: string;
   minYear: number;
   maxYear: number;
   totalCount: number;
@@ -56,6 +59,9 @@ export default function CatalogueControls({
   dateFrom,
   dateTo,
   onDateRangeChange,
+  dateRangeAvailable = true,
+  dateRangeLoading = false,
+  dateRangeError = "",
   minYear,
   maxYear,
   totalCount,
@@ -275,14 +281,34 @@ export default function CatalogueControls({
                 isSearchable={false}
                 isDisabled={facetsLoading}
               />
-              <DateRangeFilter
-                {...dateRange}
-                dateFrom={dateFrom}
-                dateTo={dateTo}
-                minYear={minYear}
-                maxYear={maxYear}
-                onDateRangeChange={onDateRangeChange}
-              />
+              {dateRangeLoading ? (
+                <p
+                  role="status"
+                  className="mt-3 text-sm text-[#80766f] dark:text-[#b6aaa0]"
+                >
+                  Loading year range...
+                </p>
+              ) : dateRangeError ? (
+                <p
+                  role="alert"
+                  className="mt-3 text-sm text-red-700 dark:text-red-400"
+                >
+                  Could not load year range: {dateRangeError}
+                </p>
+              ) : dateRangeAvailable ? (
+                <DateRangeFilter
+                  {...dateRange}
+                  dateFrom={dateFrom}
+                  dateTo={dateTo}
+                  minYear={minYear}
+                  maxYear={maxYear}
+                  onDateRangeChange={onDateRangeChange}
+                />
+              ) : (
+                <p className="mt-3 text-sm text-[#80766f] dark:text-[#b6aaa0]">
+                  No dated artworks available.
+                </p>
+              )}
             </div>
           </FilterSection>
 
@@ -306,7 +332,9 @@ export default function CatalogueControls({
               serverSearch
               menuPlacement="auto"
               menuPortalTarget={
-                isMobileLayout ? undefined : document.getElementById("app-shell")
+                isMobileLayout
+                  ? undefined
+                  : document.getElementById("app-shell")
               }
             />
           </FilterSection>

@@ -1,0 +1,369 @@
+import type { Db, Filter } from "mongodb";
+import type { ArtworkDocument } from "../../types/documents.js";
+import type { ArtworkFacetFilters, ArtworkQueryArgs } from "./types.js";
+import { makeArtworkFilter, makePeriodFilter } from "./filters.js";
+import { getArtworkSort } from "./sorting.js";
+import { validatePagination } from "../../validation/pagination.js";
+
+// Returns unique, non-empty values for a selected artwork field
+export async function distinctArtworkValues(
+  db: Db,
+  field: "country" | "culture" | "period",
+) {
+  const values = await db
+    .collection<ArtworkDocument>("met_artworks")
+    .aggregate<{ name: string }>([
+      // Only includes documents where the field contains a string
+      { $match: { [field]: { $type: "string" } } },
+
+      // Removes extra spaces from the field value
+      { $project: { name: { $trim: { input: `$${field}` } } } },
+
+      // Excludes empty values
+      { $match: { name: { $regex: "\\S" } } },
+
+      // Groups identical values to avoid duplicates
+      { $group: { _id: "$name" } },
+
+      // Sorts the values alphabetically
+      { $sort: { _id: 1 } },
+
+      // Renames _id to name
+      { $project: { _id: 0, name: "$_id" } },
+    ])
+    .toArray();
+
+  // Returns an array containing only the names
+  return values.map(({ name }) => name);
+}
+
+// Returns filter options with the number of matching artworks
+async function countFacetOptions(
+  db: Db,
+  field: "artist_display" | "country" | "culture" | "period",
+  filter: Filter<ArtworkDocument>,
+  search = "",
+) {
+  // Prepares the search term for a case-insensitive regex search
+  const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rows = await db
+    .collection<ArtworkDocument>("met_artworks")
+    .aggregate<{ value: string; count: number }>([
+      // Applies the currently selected filters
+      { $match: filter },
+
+      // Only includes documents where the field is a string
+      { $match: { [field]: { $type: "string" } } },
+
+      // Removes extra spaces from the field value
+      { $project: { value: { $trim: { input: `$${field}` } } } },
+
+      // Filters options by the search term or excludes empty values
+      {
+        $match: {
+          value: { $regex: escapedSearch || "\\S", $options: "i" },
+        },
+      },
+
+      // Groups identical values and counts matching artworks
+      { $group: { _id: "$value", count: { $sum: 1 } } },
+
+      // Sorts the options alphabetically
+      { $sort: { _id: 1 } },
+
+      // Returns each option with its value and count
+      { $project: { _id: 0, value: "$_id", count: 1 } },
+    ])
+    .toArray();
+
+  // Removes any remaining empty values
+  return rows.filter(({ value }) => value.trim() !== "");
+}
+
+// Returns available filter options and their artwork counts
+export async function getArtworkFilterOptions(
+  db: Db,
+  {
+    search,
+    artistSearch,
+    artists,
+    countries,
+    cultures,
+    artPeriods,
+    period,
+    dateFrom,
+    dateTo,
+  }: ArtworkFacetFilters & { artistSearch?: string | null },
+) {
+  const filters = {
+    search,
+    artists,
+    countries,
+    cultures,
+    artPeriods,
+    period,
+    dateFrom,
+    dateTo,
+  };
+
+  // Fetches filter options in parallel, excluding each option's own category
+  const [artistOptions, countryOptions, cultureOptions, artPeriodOptions] =
+    await Promise.all([
+      countFacetOptions(
+        db,
+        "artist_display",
+        makeArtworkFilter(filters, "artists"),
+        artistSearch ?? "",
+      ),
+      countFacetOptions(db, "country", makeArtworkFilter(filters, "countries")),
+      countFacetOptions(db, "culture", makeArtworkFilter(filters, "cultures")),
+      countFacetOptions(db, "period", makeArtworkFilter(filters, "artPeriods")),
+    ]);
+  // Applies all selected filters except the time filter
+  const timeFilter = makeArtworkFilter(filters, "time");
+
+  // Creates a MongoDB filter for each predefined time period
+  const periodBuckets = (
+    [
+      "BEFORE_1500",
+      "YEARS_1500_1799",
+      "YEARS_1800_1899",
+      "YEARS_1900_PLUS",
+    ] as const
+  ).map((value) => [value, makePeriodFilter(value)] as const);
+
+  // Counts matching artworks for each time period in parallel
+  const periodOptions = await Promise.all(
+    periodBuckets.map(async ([value, periodFilter]) => ({
+      value,
+      count: await db
+        .collection<ArtworkDocument>("met_artworks")
+        .countDocuments(
+          { $and: [timeFilter, periodFilter] },
+          { collation: { locale: "en", strength: 1 } },
+        ),
+    })),
+  );
+
+  // Returns all filter options and excludes time periods with no matches
+  return {
+    artists: artistOptions,
+    countries: countryOptions,
+    cultures: cultureOptions,
+    artPeriods: artPeriodOptions,
+    periods: periodOptions.filter((option) => option.count > 0),
+  };
+}
+
+// Returns a searchable and paginated list of unique artist names
+export async function getArtists(
+  db: Db,
+  {
+    limit,
+    offset,
+    search,
+  }: { limit: number; offset: number; search?: string | null },
+) {
+  // Validates the pagination values
+  validatePagination(limit, offset);
+  const collection = db.collection<ArtworkDocument>("met_artworks");
+  const searchTerm = search?.trim() ?? "";
+
+  // Prepares the search term and escapes special characters
+  const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const artists = await collection
+    .aggregate<{ name: string }>([
+      // Only includes documents with artist names stored as strings
+      {
+        $match: {
+          artist_display: { $type: "string" },
+        },
+      },
+
+      // Removes extra spaces from artist names
+      {
+        $project: {
+          name: { $trim: { input: "$artist_display" } },
+        },
+      },
+
+      // Searches for artist names, ignoring uppercase and lowercase
+      {
+        $match: {
+          name: {
+            $regex: escapedSearchTerm,
+            $options: "i",
+          },
+        },
+      },
+
+      // Excludes empty artist names
+      {
+        $match: {
+          name: { $regex: "\\S" },
+        },
+      },
+
+      // Groups identical artist names to remove duplicates
+      {
+        $group: {
+          _id: "$name",
+        },
+      },
+
+      // Sorts artists alphabetically
+      { $sort: { _id: 1 } },
+
+      // Applies pagination
+      { $skip: offset },
+      { $limit: limit },
+
+      // Renames _id to name
+      {
+        $project: {
+          _id: 0,
+          name: "$_id",
+        },
+      },
+    ])
+    .toArray();
+
+  // Returns an array of artist names
+  return artists.map((artist) => artist.name);
+}
+
+// Returns artworks with filtering, sorting and pagination
+export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
+  const { limit, offset, sort } = args;
+
+  // Validates the pagination values
+  validatePagination(limit, offset);
+  const collection = db.collection<ArtworkDocument>("met_artworks");
+
+  // Builds the MongoDB filter based on the selected options
+  const filter = makeArtworkFilter(args);
+
+  // Gets the selected sort order
+  const sortOrder = getArtworkSort(sort);
+
+  // Fetches the artworks and total matching count in parallel
+  const [artworks, totalCount] = await Promise.all([
+    collection
+      .aggregate(
+        [
+          // Applies the selected filters
+          { $match: filter },
+
+          // Creates temporary fields to handle sorting
+          {
+            $set: {
+              // Marks artworks with missing dates so they can be sorted separately
+              dateUnknown: {
+                $cond: [{ $isNumber: "$date_start" }, 0, 1],
+              },
+
+              // Marks artworks with missing or unknown artist names
+              artistUnknown: {
+                $cond: [
+                  {
+                    $in: [
+                      {
+                        $toLower: {
+                          $trim: {
+                            input: {
+                              $ifNull: ["$artist_display", ""],
+                            },
+                          },
+                        },
+                      },
+                      ["", "unknown"],
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+              // Removes quotation marks from titles for sorting
+              titleSort: {
+                $reduce: {
+                  input: ['"', "“", "”"],
+                  initialValue: "$title",
+                  in: {
+                    $replaceAll: {
+                      input: "$$value",
+                      find: "$$this",
+                      replacement: "",
+                    },
+                  },
+                },
+              },
+            },
+          },
+          // Sorts artworks using the selected sort order
+          { $sort: sortOrder },
+
+          // Applies pagination
+          { $skip: offset },
+          { $limit: limit },
+
+          // Removes temporary sorting fields from the results
+          { $unset: ["titleSort", "artistUnknown", "dateUnknown"] },
+        ],
+        // Uses case-insensitive comparisons when supported by the operation
+        {
+          collation: {
+            locale: "en",
+            strength: 1,
+          },
+        },
+      )
+      .toArray(),
+
+    // Counts all matching artworks without pagination
+    collection.countDocuments(filter, {
+      collation: {
+        locale: "en",
+        strength: 1,
+      },
+    }),
+  ]);
+
+  // Returns the artworks and the total number of matching results
+  return {
+    artworks,
+    totalCount,
+  };
+}
+
+// Returns the earliest and latest artwork years for the date range filter
+export async function getArtworkYearBounds(db: Db) {
+  const [bounds] = await db
+    .collection<ArtworkDocument>("met_artworks")
+    .aggregate<{ minYear: number; maxYear: number }>([
+      // Only includes artworks with a numeric start year
+      { $match: { date_start: { $type: "number" } } },
+      {
+        // Finds the earliest start year and latest end year
+        $group: {
+          _id: null,
+          minYear: { $min: "$date_start" },
+          maxYear: {
+            $max: {
+              $cond: [
+                { $isNumber: "$date_end" },
+                { $max: ["$date_start", "$date_end"] },
+                "$date_start",
+              ],
+            },
+          },
+        },
+      },
+      // Returns only the minimum and maximum years
+      { $project: { _id: 0, minYear: 1, maxYear: 1 } },
+    ])
+    .toArray();
+
+  // Returns null if no artworks with valid start years are found
+  return bounds ?? null;
+}

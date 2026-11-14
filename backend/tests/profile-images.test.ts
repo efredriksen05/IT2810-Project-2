@@ -93,6 +93,24 @@ describe("Profile image removal API", () => {
   );
 
   it.each(["Profile", "Cover"])(
+    "rejects a missing %s image argument without updating saved images",
+    async (type) => {
+      const response = await server.executeOperation(
+        { query: `mutation { update${type}Image { id } }` },
+        { contextValue: { userId: userId.toString() } },
+      );
+      if (response.body.kind !== "single")
+        throw new Error("Expected single response");
+      expect(response.body.singleResult.errors?.[0].message).toBe(
+        "Invalid image format",
+      );
+      expect(update).not.toHaveBeenCalled();
+      expect(user.profileImage).toBe("profile.png");
+      expect(user.coverImage).toBe("cover.png");
+    },
+  );
+
+  it.each(["Profile", "Cover"])(
     "still rejects invalid %s image uploads",
     async (type) => {
       const response = await server.executeOperation(

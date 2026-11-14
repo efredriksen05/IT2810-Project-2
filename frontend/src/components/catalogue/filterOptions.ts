@@ -18,6 +18,6 @@ export const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
   { value: "", label: "Any time" },
   { value: "BEFORE_1500", label: "Before 1500" },
   { value: "YEARS_1500_1799", label: "1500–1799" },
-  { value: "CENTURY_19", label: "1800s" },
-  { value: "CENTURY_20_PLUS", label: "1900 and later" },
+  { value: "YEARS_1800_1899", label: "1800s" },
+  { value: "YEARS_1900_PLUS", label: "1900 and later" },
 ];

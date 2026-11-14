@@ -4,7 +4,12 @@ import {
   fetchFilteredArtworks,
 } from "./helpers/artworkApi.js";
 
-async function fetchArtworks(artist?: string, search?: string, limit = 10, offset = 0) {
+async function fetchArtworks(
+  artist?: string,
+  search?: string,
+  limit = 10,
+  offset = 0,
+) {
   const response = await fetch("http://127.0.0.1:3001/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -34,7 +39,12 @@ describe("Artwork filtering API", () => {
 
     expect(result.totalCount).toBeGreaterThan(0);
     expect(result.artworks.length).toBeGreaterThan(0);
-    expect(result.artworks.every((artwork: { artist_display: string }) => artwork.artist_display === artist)).toBe(true);
+    expect(
+      result.artworks.every(
+        (artwork: { artist_display: string }) =>
+          artwork.artist_display === artist,
+      ),
+    ).toBe(true);
   });
 
   it("combines artist filtering with artwork search", async () => {
@@ -57,7 +67,9 @@ describe("Artwork filtering API", () => {
     expect(combined.totalCount).toBeGreaterThanOrEqual(2);
     expect(firstPage.totalCount).toBe(combined.totalCount);
     expect(secondPage.totalCount).toBe(combined.totalCount);
-    expect([...firstPage.artworks, ...secondPage.artworks]).toEqual(combined.artworks);
+    expect([...firstPage.artworks, ...secondPage.artworks]).toEqual(
+      combined.artworks,
+    );
     expect(firstPage.artworks[0].id).not.toBe(secondPage.artworks[0].id);
   });
 
@@ -74,7 +86,9 @@ describe("Artwork filtering API", () => {
     expect(selected).toHaveLength(2);
 
     const individualResults = await Promise.all(
-      selected.map(({ value }) => fetchFilteredArtworks({ artists: [value] }, 1)),
+      selected.map(({ value }) =>
+        fetchFilteredArtworks({ artists: [value] }, 1),
+      ),
     );
     const combined = await fetchFilteredArtworks({
       artists: selected.map(({ value }) => value),
@@ -84,7 +98,9 @@ describe("Artwork filtering API", () => {
       individualResults.reduce((sum, result) => sum + result.totalCount, 0),
     );
     for (const artwork of combined.artworks) {
-      expect(selected.map(({ value }) => value)).toContain(artwork.artist_display?.trim());
+      expect(selected.map(({ value }) => value)).toContain(
+        artwork.artist_display?.trim(),
+      );
     }
   });
 
@@ -94,7 +110,9 @@ describe("Artwork filtering API", () => {
     expect(selected).toHaveLength(2);
 
     const individualResults = await Promise.all(
-      selected.map(({ value }) => fetchFilteredArtworks({ countries: [value] }, 1)),
+      selected.map(({ value }) =>
+        fetchFilteredArtworks({ countries: [value] }, 1),
+      ),
     );
     const combined = await fetchFilteredArtworks({
       countries: selected.map(({ value }) => value),
@@ -104,7 +122,9 @@ describe("Artwork filtering API", () => {
       individualResults.reduce((sum, result) => sum + result.totalCount, 0),
     );
     for (const artwork of combined.artworks) {
-      expect(selected.map(({ value }) => value)).toContain(artwork.country?.trim());
+      expect(selected.map(({ value }) => value)).toContain(
+        artwork.country?.trim(),
+      );
     }
   });
 
@@ -115,11 +135,26 @@ describe("Artwork filtering API", () => {
     expect(cultures).toHaveLength(2);
     expect(artPeriods).toHaveLength(2);
 
-    const [cultureSingles, cultureCombined, artPeriodSingles, artPeriodCombined] = await Promise.all([
-      Promise.all(cultures.map(({ value }) => fetchFilteredArtworks({ cultures: [value] }, 1))),
+    const [
+      cultureSingles,
+      cultureCombined,
+      artPeriodSingles,
+      artPeriodCombined,
+    ] = await Promise.all([
+      Promise.all(
+        cultures.map(({ value }) =>
+          fetchFilteredArtworks({ cultures: [value] }, 1),
+        ),
+      ),
       fetchFilteredArtworks({ cultures: cultures.map(({ value }) => value) }),
-      Promise.all(artPeriods.map(({ value }) => fetchFilteredArtworks({ artPeriods: [value] }, 1))),
-      fetchFilteredArtworks({ artPeriods: artPeriods.map(({ value }) => value) }),
+      Promise.all(
+        artPeriods.map(({ value }) =>
+          fetchFilteredArtworks({ artPeriods: [value] }, 1),
+        ),
+      ),
+      fetchFilteredArtworks({
+        artPeriods: artPeriods.map(({ value }) => value),
+      }),
     ]);
 
     expect(cultureCombined.totalCount).toBe(
@@ -129,10 +164,14 @@ describe("Artwork filtering API", () => {
       artPeriodSingles.reduce((sum, result) => sum + result.totalCount, 0),
     );
     for (const artwork of cultureCombined.artworks) {
-      expect(cultures.map(({ value }) => value)).toContain(artwork.culture?.trim());
+      expect(cultures.map(({ value }) => value)).toContain(
+        artwork.culture?.trim(),
+      );
     }
     for (const artwork of artPeriodCombined.artworks) {
-      expect(artPeriods.map(({ value }) => value)).toContain(artwork.period?.trim());
+      expect(artPeriods.map(({ value }) => value)).toContain(
+        artwork.period?.trim(),
+      );
     }
   });
 
@@ -140,10 +179,17 @@ describe("Artwork filtering API", () => {
     const facets = await fetchArtworkFacets();
     let countryAndCulture: { country: string; culture: string } | undefined;
 
-    for (const country of [...facets.countries].sort((a, b) => b.count - a.count)) {
-      const countryFacets = await fetchArtworkFacets({ countries: [country.value] });
+    for (const country of [...facets.countries].sort(
+      (a, b) => b.count - a.count,
+    )) {
+      const countryFacets = await fetchArtworkFacets({
+        countries: [country.value],
+      });
       if (countryFacets.cultures[0]) {
-        countryAndCulture = { country: country.value, culture: countryFacets.cultures[0].value };
+        countryAndCulture = {
+          country: country.value,
+          culture: countryFacets.cultures[0].value,
+        };
         break;
       }
     }
@@ -164,10 +210,12 @@ describe("Artwork filtering API", () => {
   it("filters by each available historical period", async () => {
     const facets = await fetchArtworkFacets();
     const buckets = {
-      BEFORE_1500: (start: number, _end: number) => start <= 1499,
-      YEARS_1500_1799: (start: number, end: number) => start <= 1799 && end >= 1500,
-      CENTURY_19: (start: number, end: number) => start <= 1899 && end >= 1800,
-      CENTURY_20_PLUS: (_start: number, end: number) => end >= 1900,
+      BEFORE_1500: (start: number) => start <= 1499,
+      YEARS_1500_1799: (start: number, end: number) =>
+        start <= 1799 && end >= 1500,
+      YEARS_1800_1899: (start: number, end: number) =>
+        start <= 1899 && end >= 1800,
+      YEARS_1900_PLUS: (_start: number, end: number) => end >= 1900,
     } as const;
 
     for (const option of facets.periods) {
@@ -197,7 +245,9 @@ describe("Artwork filtering API", () => {
       expect(artwork.title.toLowerCase()).toContain("woman");
       expect(artwork.date_start).not.toBeNull();
       expect(artwork.date_start!).toBeLessThanOrEqual(1900);
-      expect(artwork.date_end ?? artwork.date_start!).toBeGreaterThanOrEqual(1800);
+      expect(artwork.date_end ?? artwork.date_start!).toBeGreaterThanOrEqual(
+        1800,
+      );
     }
   });
 });

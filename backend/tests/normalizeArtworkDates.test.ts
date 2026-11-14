@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeArtworkDates } from "../src/normalizeArtworkDates.js";
+import { normalizeArtworkDates } from "../src/features/artworks/normalizeDates.js";
 
 describe("normalizeArtworkDates", () => {
   it("preserves numeric dates when display text is empty", () => {

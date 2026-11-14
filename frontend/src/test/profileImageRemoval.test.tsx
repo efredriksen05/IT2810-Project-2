@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { ApolloProvider } from "@apollo/client/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apolloClient } from "../lib/apolloClient";
@@ -49,7 +50,9 @@ function Profile() {
 const renderProfile = () =>
   render(
     <ApolloProvider client={apolloClient}>
-      <Profile />
+      <MemoryRouter>
+        <Profile />
+      </MemoryRouter>
     </ApolloProvider>,
   );
 

@@ -55,7 +55,6 @@ const renderProfile = () =>
         <Profile />
       </MemoryRouter>
     </ApolloProvider>,
-    { wrapper: MemoryRouter },
   );
 
 describe("Profile image removal", () => {

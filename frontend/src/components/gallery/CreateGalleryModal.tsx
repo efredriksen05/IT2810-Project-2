@@ -79,10 +79,11 @@ export default function CreateGalleryModal({
         type="button"
         onClick={handleCreateGallery}
         disabled={!title.trim() || isCreating}
-        className={`w-full rounded-full h-15 text-xl mt-10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] ${title.trim() && !isCreating
-          ? "bg-amber-300 cursor-pointer hover:bg-amber-400 text-gray-900"
-          : "bg-gray-300 text-gray-500 cursor-not-allowed"
-          }`}
+        className={`w-full rounded-full h-15 text-xl mt-10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] ${
+          title.trim() && !isCreating
+            ? "bg-amber-300 cursor-pointer hover:bg-amber-400 text-gray-900"
+            : "bg-gray-300 text-gray-500 cursor-not-allowed"
+        }`}
       >
         {isCreating ? "Creating..." : "Create"}
       </button>

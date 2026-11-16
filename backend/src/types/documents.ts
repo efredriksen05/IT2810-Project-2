@@ -28,6 +28,7 @@ export type GalleryDocument = {
 // Defines the structure of user documents stored in MongoDB
 export type UserDocument = {
   username: string;
+  displayUsername?: string;
   passwordHash?: string;
   profileImage?: string | null;
   coverImage?: string | null;

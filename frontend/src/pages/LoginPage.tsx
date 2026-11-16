@@ -83,7 +83,8 @@ function Login() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-lg bg-gray-900 py-3 text-white transition-[background-color,scale] hover:bg-gray-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:hover:bg-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"            >
+              className="w-full rounded-lg bg-gray-900 py-3 text-white transition-[background-color,scale] hover:bg-gray-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:hover:bg-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+            >
               {isSubmitting ? "Logging in..." : "Login"}
             </button>
 

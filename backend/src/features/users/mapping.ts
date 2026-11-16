@@ -3,7 +3,10 @@ import type { UserDocument } from "../../types/documents.js";
 
 // Converts a MongoDB user document into basic user identity data
 export function toUserIdentity(user: WithId<UserDocument>) {
-  return { id: user._id.toString(), username: user.username };
+  return {
+    id: user._id.toString(),
+    username: user.displayUsername ?? user.username,
+  };
 }
 
 // Returns user identity data along with profile and cover images

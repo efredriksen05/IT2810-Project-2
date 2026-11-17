@@ -1,0 +1,71 @@
+import { Link } from "react-router-dom";
+
+type GalleryCardProps = {
+  id: string;
+  title: string;
+  artworkCount: number;
+  imageUrls: string[];
+};
+
+export default function GalleryCard({
+  id,
+  title,
+  artworkCount,
+  imageUrls,
+}: GalleryCardProps) {
+  return (
+    <Link
+      to={`/galleries/${id}`}
+      className="block w-full sm:w-64 max-w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+    >
+      {imageUrls.length === 0 ? (
+        <div className="flex aspect-[8/5] w-full items-center justify-center rounded-xl bg-gray-200 dark:bg-[#302e2a]">
+          <span className="text-gray-500 dark:text-gray-400">No image yet</span>
+        </div>
+      ) : imageUrls.length === 1 ? (
+        <img
+          src={imageUrls[0]}
+          alt=""
+          className="aspect-[8/5] w-full rounded-xl object-cover"
+        />
+      ) : imageUrls.length === 2 ? (
+        <div className="grid aspect-[8/5] grid-cols-2 overflow-hidden rounded-xl">
+          {imageUrls.map((imageUrl) => (
+            <img
+              key={imageUrl}
+              src={imageUrl}
+              alt=""
+              className="h-full w-full object-cover"
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="grid aspect-[8/5] grid-cols-[1.6fr_1fr] grid-rows-2 overflow-hidden rounded-xl">
+          <img
+            src={imageUrls[0]}
+            alt=""
+            className="row-span-2 h-full w-full object-cover"
+          />
+
+          <img
+            src={imageUrls[1]}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+
+          <img
+            src={imageUrls[2]}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+
+      <h2 className="mt-3 text-lg font-bold wrap-anywhere">{title}</h2>
+
+      <p className="text-sm text-gray-700 dark:text-gray-300">
+        {artworkCount} {artworkCount === 1 ? "artwork" : "artworks"}
+      </p>
+    </Link>
+  );
+}

@@ -1,116 +1,34 @@
+import { LucideArrowLeft } from "lucide-react";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { User } from "../types/User";
-import { useAuthStore } from "../store/authStore";
 
-type RegisterResponse = {
-  data?: { register?: User };
-  errors?: Array<{ message: string }>;
-};
-
-type LoginResponse = {
-  data?: {
-    login: {
-      user: User;
-      token: string;
-    };
-  };
-  errors?: { message: string }[];
-};
+// Hooks
+import { useRegister } from "../hooks/auth/useRegister";
 
 export default function CreateAccount() {
+  // Router
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
 
+  // State
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Hooks
+  const { register, isSubmitting, error } = useRegister();
+
+  // Handlers
   async function handleRegister(event: ReactSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("");
-    setIsSubmitting(true);
 
-    const query = `
-      mutation Register($username: String!, $password: String!) {
-        register(username: $username, password: $password) {
-          id
-          username
-        }
-      }
-    `;
+    const success = await register(username, password);
 
-    try {
-      const response = await fetch("/graphql", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, variables: { username, password } }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Server error (${response.status}).`);
-      }
-
-      const result = (await response.json()) as RegisterResponse;
-      if (result.errors?.length) {
-        throw new Error(result.errors[0].message);
-      }
-      if (!result.data?.register) {
-        throw new Error("The server did not return the new account.");
-      }
-
-      const loginQuery = `
-        mutation Login($username: String!, $password: String!) {
-          login(username: $username, password: $password) {
-            user {
-              id
-              username
-            }
-            token
-          }
-        }
-      `;
-
-      const loginResponse = await fetch("/graphql", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: loginQuery,
-          variables: { username, password },
-        }),
-      });
-
-      if (!loginResponse.ok) {
-        throw new Error(`Server error (${loginResponse.status}).`);
-      }
-
-      const loginResult = (await loginResponse.json()) as LoginResponse;
-
-      if (loginResult.errors?.length) {
-        throw new Error(loginResult.errors[0].message);
-      }
-
-      if (!loginResult.data?.login) {
-        throw new Error("Account was created, but login failed.");
-      }
-
-      const { user, token } = loginResult.data.login;
-
-      setAuth(user, token);
-
+    if (success) {
       navigate("/profile");
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Something went wrong.",
-      );
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
   return (
-    <main className="flex min-h-dvh">
+    <section className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <section
         aria-labelledby="create-account-heading"
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
@@ -118,9 +36,9 @@ export default function CreateAccount() {
         <div className="w-full max-w-sm">
           <Link
             to="/"
-            className="absolute left-4 top-4 z-10 p-2 hover:text-gray-500"
+            className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
           >
-            ← Back
+            <LucideArrowLeft size="18" />
           </Link>
 
           <h1 id="create-account-heading" className="mb-8 text-4xl md:text-5xl">
@@ -143,7 +61,7 @@ export default function CreateAccount() {
                 minLength={3}
                 maxLength={20}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black outline-none transition placeholder:text-gray-400 hover:bg-gray-200 focus:bg-white focus:ring-2 focus:ring-gray-400"
+                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
@@ -162,34 +80,33 @@ export default function CreateAccount() {
                 minLength={8}
                 maxLength={100}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black outline-none transition placeholder:text-gray-400 hover:bg-gray-200 focus:bg-white focus:ring-2 focus:ring-gray-400"
+                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-lg bg-gray-900 py-3 text-white transition hover:bg-gray-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+              disabled={isSubmitting || !username.trim() || !password}
+              className="w-full rounded-lg bg-gray-900 py-3 text-white transition-[background-color,scale] enabled:hover:bg-gray-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
             >
               {isSubmitting ? "Creating account..." : "Create account"}
             </button>
 
-            {message && (
+            {error && (
               <p
-                role="status"
-                aria-live="polite"
-                className="text-sm text-gray-700"
+                role="alert"
+                className="text-sm text-red-700 dark:text-red-400"
               >
-                {message}
+                {error}
               </p>
             )}
           </form>
 
-          <p className="mt-6 text-gray-500">
+          <p className="mt-6 text-gray-500 dark:text-gray-400">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="text-gray-900 underline underline-offset-4 hover:text-gray-600"
+              className="text-gray-900 underline underline-offset-4 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-100 dark:hover:text-gray-300 dark:focus-visible:outline-[#e6dfd6]"
             >
               Login
             </Link>
@@ -207,6 +124,6 @@ export default function CreateAccount() {
           className="absolute inset-0 h-full w-full object-cover"
         />
       </aside>
-    </main>
+    </section>
   );
 }

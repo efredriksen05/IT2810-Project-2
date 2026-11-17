@@ -85,14 +85,9 @@ describe("Artwork search API", () => {
 
     expect(result.totalCount).toBeGreaterThan(0);
 
-    expect(result.artworks).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          id: 12072,
-          title: "Egyptian Woman",
-          artist_display: "John Singer Sargent",
-        }),
-      ]),
-    );
+    expect(result.artworks).toHaveLength(Math.min(result.totalCount, 3));
+    for (const artwork of result.artworks) {
+      expect(artwork.artist_display).toMatch(/sargent/i);
+    }
   });
 });

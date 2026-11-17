@@ -9,7 +9,10 @@
     "start": "node dist/server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "import:artworks": "tsx src/scripts/importMetArtworks.ts",
+    "backfill:dates": "tsx src/scripts/backfillArtworkDates.ts",
+    "seed:e2e": "tsx src/scripts/seedE2eDatabase.ts"
   },
   "keywords": [],
   "author": "",
@@ -33,5 +36,11 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.2",
     "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8"
   }
 }

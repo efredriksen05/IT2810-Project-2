@@ -1,10 +1,21 @@
-import GalleryCard from "../components/GalleryCard";
 import { LucidePlus } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { Gallery } from "../types/Gallery";
-import CreateGalleryModal from "../components/CreateGalleryModal";
-import { useGalleryCoverImages } from "../hooks/useGalleryCoverImages";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+
+// Components
+import GalleryCard from "../components/gallery/GalleryCard";
+import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
+import ProfileHeader from "../components/profile/ProfileHeader";
+
+// Hooks
+import { useGalleryCoverImages } from "../hooks/gallery/useGalleryCoverImages";
+import { useProfileImages } from "../hooks/profile/useProfileImages";
+import { useProfileImageActions } from "../hooks/profile/useProfileImageActions";
+import { useDeleteAccount } from "../hooks/profile/useDeleteAccount";
+import { useMyGalleries } from "../hooks/gallery/useMyGallery";
+import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
+
+// Store
 import { useAuthStore } from "../store/authStore";
 
 const coverColors = [
@@ -17,356 +28,142 @@ const coverColors = [
 ];
 
 export default function ProfilePage() {
+  // Router
   const navigate = useNavigate();
+  const { pathname, search, hash, state } = useLocation();
 
+  // Success message
+  const { successMessage, setSuccessMessage } = useSuccessMessage();
+
+  useEffect(() => {
+    if (typeof state?.successMessage !== "string") return;
+
+    setSuccessMessage(state.successMessage);
+
+    navigate(`${pathname}${search}${hash}`, {
+      replace: true,
+      state: null,
+    });
+  }, [state, navigate, pathname, search, hash, setSuccessMessage]);
+
+  // Auth
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
 
+  // UI state
   const [coverColor] = useState(() => {
     const randomIndex = Math.floor(Math.random() * coverColors.length);
     return coverColors[randomIndex];
   });
-  const [coverImage, setCoverImage] = useState<string | null>(null);
 
   const [showCreateGallery, setShowCreateGallery] = useState(false);
-  const [profileImage, setProfileImage] = useState<string | null>(null);
 
-  const [galleries, setGalleries] = useState<Gallery[]>([]);
+  // Galleries
+  const { galleries, isLoading, error } = useMyGalleries();
   const galleryCoverImages = useGalleryCoverImages(galleries);
-  const [isLoading, setIsLoading] = useState(true); // Galleries
-  const [isLoadingImages, setIsLoadingImages] = useState(true);
-  const [refreshGalleries, setRefreshGalleries] = useState(0);
 
-  useEffect(() => {
-    async function fetchProfileImage() {
-      const query = `
-      query {
-        me {
-          profileImage
-          coverImage
-        }
-      }
-    `;
+  // Profile image hooks
+  const { uploadImage, removeImage, isUpdating, removalError } =
+    useProfileImageActions(token);
 
-      try {
-        const response = await fetch("/graphql", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({ query }),
-        });
+  const { profileImage, coverImage, isLoadingImages } = useProfileImages(token);
 
-        if (!response.ok) {
-          throw new Error("Could not fetch profile image");
-        }
+  const { deleteAccount, deleting, error: deletionError } = useDeleteAccount();
 
-        const result = await response.json();
+  async function handleDeleteAccount() {
+    if (!(await deleteAccount())) return;
+    logout();
+    navigate("/", { replace: true });
+  }
 
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setProfileImage(result.data.me.profileImage);
-        setCoverImage(result.data.me.coverImage);
-      } catch (error) {
-        console.error("Error fetching profile images:", error);
-      } finally {
-        setIsLoadingImages(false);
-      }
-    }
-
-    void fetchProfileImage();
-  }, [token]);
-
-  useEffect(() => {
-    async function fetchGalleries() {
-      const query = `
-      query {
-        myGalleries {
-          id
-          userId
-          title
-          artworkIds
-        }
-      }
-    `;
-
-      try {
-        const response = await fetch("/graphql", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({ query }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not fetch galleries");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setGalleries(result.data.myGalleries);
-      } catch (error) {
-        console.error("Error fetching galleries:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    void fetchGalleries();
-  }, [refreshGalleries, token]);
-
+  // Handlers
   async function handleCoverImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
     const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("Please select a JPEG, PNG or WebP image");
-      return;
-    }
-
-    if (file.size > 2_000_000) {
-      alert("Image must be smaller than 2 MB");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = async () => {
-      const image = reader.result;
-      if (typeof image !== "string") return;
-
-      const mutation = `
-      mutation UpdateCoverImage($image: String!) {
-        updateCoverImage(image: $image) {
-          coverImage
-        }
-      }
-    `;
-
-      try {
-        const response = await fetch("/graphql", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({
-            query: mutation,
-            variables: { image },
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not upload cover image");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setCoverImage(result.data.updateCoverImage.coverImage);
-      } catch (error) {
-        console.error("Error uploading cover image:", error);
-        alert("Could not save cover image");
-      }
-    };
-
-    reader.readAsDataURL(file);
+    event.target.value = "";
+    if (file) await uploadImage(file, "cover");
   }
 
   async function handleProfileImageChange(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
     const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("Please select a JPEG, PNG or WebP image");
-      return;
-    }
-
-    if (file.size > 2_000_000) {
-      alert("Image must be smaller than 2 MB");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = async () => {
-      const image = reader.result;
-      if (typeof image !== "string") return;
-
-      const mutation = `
-      mutation UpdateProfileImage($image: String!) {
-        updateProfileImage(image: $image) {
-          id
-          username
-          profileImage
-        }
-      }
-    `;
-
-      try {
-        const response = await fetch("/graphql", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token ?? ""}`,
-          },
-          body: JSON.stringify({
-            query: mutation,
-            variables: { image },
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not upload profile image");
-        }
-
-        const result = await response.json();
-
-        if (result.errors?.length) {
-          throw new Error(result.errors[0].message);
-        }
-
-        setProfileImage(result.data.updateProfileImage.profileImage);
-      } catch (error) {
-        console.error("Error uploading profile image:", error);
-        alert("Could not save profile image");
-      }
-    };
-
-    reader.readAsDataURL(file);
+    event.target.value = "";
+    if (file) await uploadImage(file, "profile");
   }
 
+  // Logout
   function handleLogout() {
     logout();
     navigate("/");
   }
 
   return (
-    <div className="profile">
-      <Link
-        to="/"
-        className="absolute left-4 top-4 z-20 p-2 hover:text-gray-500"
-      >
-        ← Back
-      </Link>
-
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="absolute right-4 top-4 z-20 cursor-pointer p-2 hover:text-gray-500"
-      >
-        Log out
-      </button>
-
+    <div className="profile min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <div
-        className="group cover relative h-50 w-full"
-        style={{
-          backgroundColor: isLoadingImages ? "#D1D5DB" : coverColor,
-        }}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
       >
-        {isLoadingImages ? (
-          <div className="h-full w-full animate-pulse bg-gray-300" />
-        ) : (
-          coverImage && (
-            <img
-              src={coverImage}
-              alt="Cover"
-              className="h-full w-full object-cover"
-            />
-          )
+        {successMessage && (
+          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
+            {successMessage}
+          </p>
         )}
-
-        <label
-          htmlFor="cover-image-input"
-          className="absolute bottom-4 right-4 z-20 cursor-pointer rounded-full bg-white px-4 py-2 text-sm text-gray-700 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100 hover:bg-gray-100"
-        >
-          Change
-        </label>
-
-        <input
-          id="cover-image-input"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleCoverImageChange}
-          className="hidden"
-        />
       </div>
-      <div className="picture-and-username relative z-10 -mt-16 ml-20 flex items-center gap-6">
-        <label className="profile-pic group relative block h-44 w-44 shrink-0 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gray-300">
-          {isLoadingImages ? (
-            <div className="h-full w-full animate-pulse rounded-full bg-gray-300" />
-          ) : profileImage ? (
-            <img
-              src={profileImage}
-              alt="Profile"
-              className="h-full w-full rounded-full object-cover"
-            />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center text-gray-500">
-              Choose image
-            </span>
-          )}
 
-          {/* Hover overlay */}
-          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-            <span className="text-sm font-medium text-white">Change image</span>
-          </div>
-
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleProfileImageChange}
-            className="hidden"
-          />
-        </label>
-        <h1 className="font-bold text-4xl mt-16">
-          {user ? user.username : "Not logged in"}
-        </h1>
-      </div>
-      <div className="flex items-center gap-4 ml-20 mt-20">
+      <ProfileHeader
+        imageError={removalError}
+        onLogout={handleLogout}
+        onDeleteAccount={() => void handleDeleteAccount()}
+        deletingAccount={deleting}
+        accountError={deletionError}
+        username={user?.username ?? "Not logged in"}
+        coverColor={coverColor}
+        coverImage={coverImage}
+        profileImage={profileImage}
+        isLoadingImages={isLoadingImages}
+        isUpdatingImages={isUpdating}
+        onRemoveCoverImage={() => void removeImage("cover")}
+        onRemoveProfileImage={() => void removeImage("profile")}
+        onCoverImageChange={handleCoverImageChange}
+        onProfileImageChange={handleProfileImageChange}
+      />
+      <div className="mx-8 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
         <h1 className="text-3xl font-light">Your Gallery</h1>
 
         <button
           type="button"
           onClick={() => setShowCreateGallery(true)}
-          className="rounded-full h-12 w-12 border-gray-200 border-2 flex items-center justify-center cursor-pointer hover:bg-gray-100"
+          aria-label="Create gallery"
+          className="flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
         >
-          <LucidePlus />
+          <LucidePlus aria-hidden="true" className="size-5 md:size-auto" />
         </button>
       </div>
       {showCreateGallery && (
-        <CreateGalleryModal
-          onClose={() => setShowCreateGallery(false)}
-          onCreated={() => setRefreshGalleries((prev) => prev + 1)}
-        />
+        <CreateGalleryModal onClose={() => setShowCreateGallery(false)} />
       )}
-      <div className="mt-6 mb-16 ml-20">
+      <div className="mx-8 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (
           <p>Loading galleries...</p>
+        ) : error ? (
+          <p role="alert" className="text-red-600">
+            {error}
+          </p>
         ) : galleries.length === 0 ? (
-          <p className="text-gray-500">No galleries created</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            No galleries created
+          </p>
         ) : (
           <div className="flex flex-wrap gap-6">
             {galleries.map((gallery) => (
               <GalleryCard
                 key={gallery.id}
+                id={gallery.id}
                 title={gallery.title}
                 artworkCount={gallery.artworkIds.length}
                 imageUrls={galleryCoverImages[gallery.id] ?? []}

@@ -20,6 +20,122 @@ Users can search, filter and sort the artwork catalogue, browse results using pa
 
 For the third delivery, the project represents a first complete prototype of the application, with particular focus on catalogue functionality, frontend/backend integration, accessibility and sustainable web development.
 
+## Getting started
+
+Use the Node.js version in `.nvmrc` (22.23.3). From the repository root:
+
+```bash
+nvm install
+nvm use
+npm ci
+```
+
+Run `nvm use` in each new terminal before starting the frontend or backend. Node 20 is not supported by the current test dependencies.
+
+The repository contains separate `frontend` and `backend` directories.
+
+### Frontend
+
+Navigate to the frontend directory and install the dependencies:
+
+```bash
+cd frontend
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+The application will normally be available at:
+
+```text
+http://localhost:5173/
+```
+
+### Database connection
+
+The MongoDB database is hosted on the group's virtual machine.
+
+When running the backend locally, an SSH tunnel can be used to connect to the database.
+
+Open a separate terminal and run:
+
+```bash
+ssh -N -L 27018:127.0.0.1:27017 <username>@it2810-12.idi.ntnu.no
+```
+
+Replace `<username>` with your NTNU username and keep the terminal open while running the backend.
+
+### Backend
+
+Navigate to the backend directory and install the dependencies:
+
+```bash
+cd backend
+npm install
+```
+
+The backend requires a `JWT_SECRET` for authentication.
+
+Create a `.env` file in the backend directory and add:
+
+```env
+JWT_SECRET=<your-secret>
+```
+
+A random secret can for example be generated with:
+
+```bash
+openssl rand -hex 32
+```
+
+Start the backend while connected to the database through the SSH tunnel:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27018 npm run dev
+```
+
+The GraphQL backend is available locally at:
+
+```text
+http://localhost:3001/
+```
+
+To run the complete application locally, the SSH tunnel, backend and frontend must run at the same time.
+
+## Code quality and testing
+
+The project uses ESLint and Prettier. After installing the root, frontend and backend dependencies, run these commands from the repository root:
+
+```bash
+npm run check         # Formatting, lint and production builds for both projects
+npm run format        # Fix formatting
+npm run format:check  # Check formatting without changing files
+```
+
+You can also run `npm run lint` and `npm run build` separately from the root, frontend or backend directory.
+
+Check dependency security in all three packages:
+
+```bash
+npm audit
+npm --prefix frontend audit
+npm --prefix backend audit
+```
+
+The frontend and backend override `minimatch` to a patched 11.x release because their lint dependencies still request vulnerable 10.x versions. See the [security advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249). Review this override when updating ESLint or typescript-eslint; remove it once their dependency versions include the fix.
+
+The `packages are looking for funding` message is informational and does not indicate an error or vulnerability.
+
+The application is structured into pages, reusable components, hooks, stores and types to separate responsibilities and make the code easier to maintain and test.
+
+Testing will be expanded further towards the final delivery. The final project will include component testing using Vitest, API testing and automated end-to-end testing of important user flows.
+
+For the third delivery, the primary focus has been completing and validating the functional prototype, including search, pagination, filtering, sorting, authentication, galleries, accessibility and sustainable development choices.
+
 ## Main functionality
 
 The application currently supports:
@@ -116,114 +232,6 @@ GraphQL allows each view to request only the fields it needs. The catalogue view
 Artwork listings use smaller artwork image variants where available rather than unnecessarily requesting higher-resolution images. Missing images are handled using placeholders.
 
 Together, these choices reduce network traffic, browser memory usage and unnecessary client-side computation while also improving the scalability of the application.
-
-## Getting started
-
-Before running the project, make sure Node.js and npm are installed.
-
-The repository contains separate `frontend` and `backend` directories.
-
-### Frontend
-
-Navigate to the frontend directory and install the dependencies:
-
-```bash
-cd frontend
-npm install
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-The application will normally be available at:
-
-```text
-http://localhost:5173/
-```
-
-### Database connection
-
-The MongoDB database is hosted on the group's virtual machine.
-
-When running the backend locally, an SSH tunnel can be used to connect to the database.
-
-Open a separate terminal and run:
-
-```bash
-ssh -N -L 27018:127.0.0.1:27017 <username>@it2810-12.idi.ntnu.no
-```
-
-Replace `<username>` with your NTNU username and keep the terminal open while running the backend.
-
-### Backend
-
-Navigate to the backend directory and install the dependencies:
-
-```bash
-cd backend
-npm install
-```
-
-The backend requires a `JWT_SECRET` for authentication.
-
-Create a `.env` file in the backend directory and add:
-
-```env
-JWT_SECRET=<your-secret>
-```
-
-A random secret can for example be generated with:
-
-```bash
-openssl rand -hex 32
-```
-
-Start the backend while connected to the database through the SSH tunnel:
-
-```bash
-MONGODB_URI=mongodb://127.0.0.1:27018 npm run dev
-```
-
-The GraphQL backend is available locally at:
-
-```text
-http://localhost:3001/
-```
-
-To run the complete application locally, the SSH tunnel, backend and frontend must run at the same time.
-
-## Code quality and testing
-
-The project uses ESLint and Prettier to maintain consistent and readable code.
-
-Frontend linting can be checked with:
-
-```bash
-cd frontend
-npm run lint
-```
-
-Backend linting can be checked with:
-
-```bash
-cd backend
-npm run lint
-```
-
-Formatting can be checked with:
-
-```bash
-npx prettier . --check
-```
-
-The application is structured into pages, reusable components, hooks, stores and types to separate responsibilities and make the code easier to maintain and test.
-
-Testing will be expanded further towards the final delivery. The final project will include component testing using Vitest, API testing and automated end-to-end testing of important user flows.
-
-For the third delivery, the primary focus has been completing and validating the functional prototype, including search, pagination, filtering, sorting, authentication, galleries, accessibility and sustainable development choices.
 
 ## Use of AI
 

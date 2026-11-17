@@ -1,0 +1,160 @@
+import type {
+  DateRangeOptions,
+  useCatalogueDateRange,
+} from "../../hooks/catalogue/useCatalogueDateRange";
+
+type DateRangeFilterProps = DateRangeOptions &
+  ReturnType<typeof useCatalogueDateRange> & {
+    onDateRangeChange: (
+      from: number | undefined,
+      to: number | undefined,
+    ) => void;
+  };
+
+const rangeInputClasses =
+  "absolute top-0 left-0 m-0 h-7 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#80766f] [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#80766f] [&:active::-webkit-slider-thumb]:cursor-grabbing [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:w-[14px] [&::-moz-range-thumb]:h-[14px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#80766f] [&::-moz-range-thumb]:shadow-[0_0_0_1px_#80766f] [&:active::-moz-range-thumb]:cursor-grabbing [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:appearance-none focus-visible:[outline:2px_solid_var(--year-range-focus-color)] focus-visible:outline-offset-2 [&:focus-visible::-webkit-slider-thumb]:[outline:2px_solid_var(--year-range-focus-color)] [&:focus-visible::-webkit-slider-thumb]:outline-offset-2 [&:focus-visible::-moz-range-thumb]:[outline:2px_solid_var(--year-range-focus-color)] [&:focus-visible::-moz-range-thumb]:outline-offset-2";
+
+export default function DateRangeFilter({
+  dateFrom,
+  dateTo,
+  minYear,
+  maxYear,
+  activeRangeThumb,
+  setActiveRangeThumb,
+  draftFrom,
+  setDraftFrom,
+  draftTo,
+  setDraftTo,
+  rangeStart,
+  rangeEnd,
+  rangeStartPercent,
+  rangeEndPercent,
+  hasUnappliedDateRange,
+  onDateRangeChange,
+}: DateRangeFilterProps) {
+  return (
+    <div className="mt-3 border-t border-[#eeeae7] pt-3 dark:border-[#45413c]">
+      <p className="mb-2 text-xs text-[#80766f] dark:text-[#b6aaa0]">
+        Or choose an exact range
+      </p>
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-1.5 text-xs text-[#514943] dark:text-[#d3ccc3]">
+          <span className="flex items-center justify-between gap-2">
+            <span>From</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              aria-label="From year"
+              min={minYear}
+              max={draftTo}
+              value={draftFrom}
+              onChange={(event) => {
+                const value = event.currentTarget.valueAsNumber;
+                if (!Number.isFinite(value)) return;
+                const from = Math.max(minYear, Math.min(value, draftTo));
+                setDraftFrom(from);
+              }}
+              className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea]"
+            />
+          </span>
+        </label>
+        <label className="grid min-w-0 gap-1.5 text-xs text-[#514943] dark:text-[#d3ccc3]">
+          <span className="flex items-center justify-between gap-2">
+            <span>To</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              aria-label="To year"
+              min={draftFrom}
+              max={maxYear}
+              value={draftTo}
+              onChange={(event) => {
+                const value = event.currentTarget.valueAsNumber;
+                if (!Number.isFinite(value)) return;
+                const to = Math.min(maxYear, Math.max(value, draftFrom));
+                setDraftTo(to);
+              }}
+              className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea]"
+            />
+          </span>
+        </label>
+      </div>
+      <div
+        className="relative mt-4 h-7 touch-pan-y [--year-range-focus-color:var(--color-gray-700)] dark:[--year-range-focus-color:#e6dfd6]"
+        aria-label="Select an artwork date range"
+      >
+        <div
+          className="absolute top-3 inset-x-[9px] h-1 rounded-full bg-[#e5e1de]"
+          aria-hidden="true"
+        >
+          <span
+            className="absolute top-0 h-full rounded-[inherit] bg-[#80766f]"
+            style={{
+              left: `${rangeStartPercent}%`,
+              width: `${rangeEndPercent - rangeStartPercent}%`,
+            }}
+          />
+        </div>
+        <input
+          type="range"
+          aria-label="From year slider"
+          min={minYear}
+          max={maxYear}
+          step={1}
+          value={rangeStart}
+          onFocus={() => setActiveRangeThumb("from")}
+          onPointerDown={() => setActiveRangeThumb("from")}
+          onChange={(event) => {
+            const from = Math.min(Number(event.currentTarget.value), rangeEnd);
+            setDraftFrom(from);
+          }}
+          className={`${rangeInputClasses} ${activeRangeThumb === "from" ? "z-2" : "z-1"}`}
+        />
+        <input
+          type="range"
+          aria-label="To year slider"
+          min={minYear}
+          max={maxYear}
+          step={1}
+          value={rangeEnd}
+          onFocus={() => setActiveRangeThumb("to")}
+          onPointerDown={() => setActiveRangeThumb("to")}
+          onChange={(event) => {
+            const to = Math.max(Number(event.currentTarget.value), rangeStart);
+            setDraftTo(to);
+          }}
+          className={`${rangeInputClasses} ${activeRangeThumb === "to" ? "z-2" : "z-1"}`}
+        />
+      </div>
+      {hasUnappliedDateRange && (
+        <button
+          type="button"
+          onClick={() =>
+            onDateRangeChange(
+              rangeStart <= minYear ? undefined : rangeStart,
+              rangeEnd >= maxYear ? undefined : rangeEnd,
+            )
+          }
+          className="mt-3 w-full cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-2.5 text-sm text-white hover:bg-[#6f655f] dark:border-[#a99b8d] dark:bg-[#74685c] dark:hover:bg-[#847769] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        >
+          Apply date range
+        </button>
+      )}
+      {(dateFrom !== undefined ||
+        dateTo !== undefined ||
+        hasUnappliedDateRange) && (
+        <button
+          type="button"
+          onClick={() => {
+            setDraftFrom(minYear);
+            setDraftTo(maxYear);
+            onDateRangeChange(undefined, undefined);
+          }}
+          className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        >
+          Clear date range
+        </button>
+      )}
+    </div>
+  );
+}

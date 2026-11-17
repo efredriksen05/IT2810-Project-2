@@ -137,7 +137,7 @@ export default function ArtworkDetailPage() {
           artworkId={artwork.id}
           onClose={() => setShowGalleryModal(false)}
           onAdded={(galleryTitle) =>
-            setSuccessMessage(`Artwork added to ${galleryTitle}.`)
+            setSuccessMessage(`"${artwork.title}" was added to "${galleryTitle}".`)
           }
         />
       )}

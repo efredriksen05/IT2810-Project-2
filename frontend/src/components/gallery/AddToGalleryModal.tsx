@@ -76,19 +76,29 @@ export default function AddToGalleryModal({
           You have not created any galleries yet.
         </p>
       ) : (
-        <div className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 flex flex-col gap-3" role="list">
           {galleries.map((gallery) => (
-            <button
-              key={gallery.id}
-              type="button"
-              disabled={adding}
-              onClick={() => void handleAddToGallery(gallery.id)}
-              className="rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition-[background-color,opacity] disabled:opacity-50 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:hover:bg-[#35322e] dark:focus-visible:outline-[#e6dfd6]"
-            >
-              {gallery.title}
-            </button>
+            <li key={gallery.id}>
+              {gallery.artworkIds.includes(artworkId) ? (
+                <div className="rounded-lg border border-gray-200 px-4 py-3 wrap-anywhere dark:border-[#504b46]">
+                  {gallery.title}
+                  <span className="mt-1 block text-sm text-gray-600 dark:text-gray-300">
+                    Already added
+                  </span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={adding}
+                  onClick={() => void handleAddToGallery(gallery.id)}
+                  className="w-full rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition-[background-color,opacity] disabled:opacity-50 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:hover:bg-[#35322e] dark:focus-visible:outline-[#e6dfd6]"
+                >
+                  {gallery.title}
+                </button>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
       {errorMessage && (
         <p role="alert" className="mt-4 text-sm text-red-600">

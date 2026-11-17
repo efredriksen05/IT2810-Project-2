@@ -35,7 +35,9 @@ export default function ArtworkGrid({
             <ArtworkCard
               artwork={artwork}
               onAdded={(galleryTitle) =>
-                setSuccessMessage(`"${artwork.title}" was added to "${galleryTitle}".`)
+                setSuccessMessage(
+                  `"${artwork.title}" was added to "${galleryTitle}".`,
+                )
               }
               showGalleryAction={showGalleryActions}
               showFilters={showFilters}

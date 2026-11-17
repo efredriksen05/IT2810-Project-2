@@ -5,11 +5,13 @@ import { useAddArtworkToGallery } from "../../hooks/gallery/useAddArtworkToGalle
 type AddToGalleryModalProps = {
   artworkId: number;
   onClose: () => void;
+  onAdded?: (galleryTitle: string) => void;
 };
 
 export default function AddToGalleryModal({
   artworkId,
   onClose,
+  onAdded,
 }: AddToGalleryModalProps) {
   const { galleries, isLoading, error: galleriesError } = useMyGalleries();
 
@@ -34,6 +36,7 @@ export default function AddToGalleryModal({
     const updatedGallery = await addArtwork(galleryId, artworkId);
 
     if (updatedGallery) {
+      onAdded?.(updatedGallery.title);
       onClose();
     } else {
       setMessage("Could not add artwork to gallery");

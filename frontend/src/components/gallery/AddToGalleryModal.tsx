@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useMyGalleries } from "../../hooks/gallery/useMyGallery";
 import { useAddArtworkToGallery } from "../../hooks/gallery/useAddArtworkToGallery";
 
@@ -17,7 +17,6 @@ export default function AddToGalleryModal({
 
   const { addArtwork, adding, error: addError } = useAddArtworkToGallery();
 
-  const [message, setMessage] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -31,19 +30,14 @@ export default function AddToGalleryModal({
   async function handleAddToGallery(galleryId: string) {
     if (adding) return;
 
-    setMessage("");
-
     const updatedGallery = await addArtwork(galleryId, artworkId);
+    if (!updatedGallery) return;
 
-    if (updatedGallery) {
-      onAdded?.(updatedGallery.title);
-      onClose();
-    } else {
-      setMessage("Could not add artwork to gallery");
-    }
+    onAdded?.(updatedGallery.title);
+    onClose();
   }
 
-  const errorMessage = message || addError || galleriesError;
+  const errorMessage = addError || galleriesError;
 
   return (
     <dialog
@@ -104,7 +98,7 @@ export default function AddToGalleryModal({
         </ul>
       )}
       {errorMessage && (
-        <p role="alert" className="mt-4 text-sm text-red-600">
+        <p role="alert" className="mt-4 text-sm text-red-700 dark:text-red-400">
           {errorMessage}
         </p>
       )}

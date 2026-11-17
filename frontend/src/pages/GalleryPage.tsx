@@ -1,6 +1,7 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Trash2, ArrowLeft } from "lucide-react";
+import SuccessToast from "../components/SuccessToast";
 
 // Types
 import type { Artwork } from "../types/Artwork";
@@ -99,18 +100,7 @@ export default function GalleryPage() {
         <ArrowLeft size={18} />
       </Link>
 
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
-      >
-        {successMessage && (
-          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
-            {successMessage}
-          </p>
-        )}
-      </div>
+      <SuccessToast message={successMessage} />
 
       {removeError && (
         <p role="alert" className="my-4 text-sm text-red-700 dark:text-red-400">
@@ -172,21 +162,21 @@ export default function GalleryPage() {
                   renderAction={
                     isEditing
                       ? (artwork) => (
-                          <button
-                            type="button"
-                            onClick={() => void handleRemove(artwork)}
-                            disabled={removingId !== null}
-                            aria-label={`Remove ${artwork.title} from this gallery`}
-                            title="Remove from this gallery"
-                            className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-wait disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-[#e6dfd6]"
-                          >
-                            {removingId === artwork.id ? (
-                              <span className="px-2 text-sm">Removing...</span>
-                            ) : (
-                              <Trash2 size={18} aria-hidden="true" />
-                            )}
-                          </button>
-                        )
+                        <button
+                          type="button"
+                          onClick={() => void handleRemove(artwork)}
+                          disabled={removingId !== null}
+                          aria-label={`Remove ${artwork.title} from this gallery`}
+                          title="Remove from this gallery"
+                          className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-wait disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-[#e6dfd6]"
+                        >
+                          {removingId === artwork.id ? (
+                            <span className="px-2 text-sm">Removing...</span>
+                          ) : (
+                            <Trash2 size={18} aria-hidden="true" />
+                          )}
+                        </button>
+                      )
                       : undefined
                   }
                 />

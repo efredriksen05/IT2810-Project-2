@@ -79,11 +79,7 @@ export default function CreateGalleryModal({
         type="button"
         onClick={handleCreateGallery}
         disabled={!title.trim() || isCreating}
-        className={`w-full rounded-full h-15 text-xl mt-10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] ${
-          title.trim() && !isCreating
-            ? "bg-amber-300 cursor-pointer hover:bg-amber-400 text-gray-900"
-            : "bg-gray-300 text-gray-500 cursor-not-allowed"
-        }`}
+        className="mt-10 h-15 w-full rounded-full bg-gray-900 text-xl text-white transition-[background-color] enabled:hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:disabled:bg-[#35322e] dark:disabled:text-gray-400 dark:focus-visible:outline-[#e6dfd6]"
       >
         {isCreating ? "Creating..." : "Create"}
       </button>

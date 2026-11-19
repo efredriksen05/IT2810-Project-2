@@ -9,6 +9,7 @@ type ArtworkCardProps = {
   artwork: Artwork;
   showGalleryAction?: boolean;
   showFilters?: boolean;
+  onAdded: (galleryTitle: string) => void;
 };
 
 function ArtworkImage({ src, alt }: { src: string; alt: string }) {
@@ -39,6 +40,7 @@ export default function ArtworkCard({
   artwork,
   showGalleryAction = true,
   showFilters = false,
+  onAdded,
 }: ArtworkCardProps) {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
   const location = useLocation();
@@ -111,6 +113,7 @@ export default function ArtworkCard({
       {showGalleryAction && showGalleryModal && (
         <AddToGalleryModal
           artworkId={artwork.id}
+          onAdded={onAdded}
           onClose={() => setShowGalleryModal(false)}
         />
       )}

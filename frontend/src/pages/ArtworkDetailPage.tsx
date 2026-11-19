@@ -2,6 +2,8 @@ import { Link, useParams, useLocation } from "react-router-dom";
 import { LucideArrowLeft } from "lucide-react";
 import { LucidePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import SuccessToast from "../components/SuccessToast";
+import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -18,6 +20,7 @@ export default function ArtworkDetailPage() {
 
   // State
   const [showGalleryModal, setShowGalleryModal] = useState(false);
+  const { successMessage, setSuccessMessage } = useSuccessMessage();
 
   // Hooks
   const artworkId = Number(id);
@@ -127,10 +130,17 @@ export default function ArtworkDetailPage() {
       {/* Details */}
       <ArtworkDetails artwork={artwork} className="mt-16 lg:hidden" />
 
+      <SuccessToast message={successMessage} />
+
       {showGalleryModal && (
         <AddToGalleryModal
           artworkId={artwork.id}
           onClose={() => setShowGalleryModal(false)}
+          onAdded={(galleryTitle) =>
+            setSuccessMessage(
+              `"${artwork.title}" was added to "${galleryTitle}".`,
+            )
+          }
         />
       )}
     </section>

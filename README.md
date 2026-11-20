@@ -10,6 +10,34 @@ The MongoDB database and GraphQL backend are hosted directly on the virtual mach
 
 The backend is configured to run on port `3001`.
 
+### Apache routing
+
+Apache serves the production frontend from `/var/www/html/project2`.
+The following configuration is inside the virtual host in
+`/etc/apache2/sites-available/000-default.conf`:
+
+```apache
+ProxyPass /project2/graphql http://127.0.0.1:3001/
+ProxyPassReverse /project2/graphql http://127.0.0.1:3001/
+
+<Directory "/var/www/html/project2">
+    FallbackResource /project2/index.html
+</Directory>
+```
+
+`FallbackResource` serves the React application when opening or refreshing
+client-side routes such as `/project2/login` and `/project2/artworks/57299`.
+Existing static files are served directly, and GraphQL requests use the proxy.
+
+After changing the configuration on the VM, validate it before reloading Apache:
+
+```bash
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+Only run the reload after the configuration test reports `Syntax OK`.
+
 ## Overview
 
 Artex is a searchable artwork catalogue developed as part of IT2810 Web Development at NTNU.

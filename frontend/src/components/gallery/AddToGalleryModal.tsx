@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMyGalleries } from "../../hooks/gallery/useMyGallery";
 import { useAddArtworkToGallery } from "../../hooks/gallery/useAddArtworkToGallery";
+import { useCreateGallery } from "../../hooks/gallery/useCreateGallery";
 
 type AddToGalleryModalProps = {
   artworkId: number;
@@ -16,6 +17,14 @@ export default function AddToGalleryModal({
   const { galleries, isLoading, error: galleriesError } = useMyGalleries();
 
   const { addArtwork, adding, error: addError } = useAddArtworkToGallery();
+
+  const { createGallery } = useCreateGallery();
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [title, setTitle] = useState("");
+  const [createdGalleryId, setCreatedGalleryId] = useState<string | null>(null);
+  const [createError, setCreateError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -37,7 +46,38 @@ export default function AddToGalleryModal({
     onClose();
   }
 
-  const errorMessage = addError || galleriesError;
+  async function handleCreateAndAdd() {
+    if (submittingRef.current || !title.trim()) return;
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setCreateError("");
+
+    try {
+      let galleryId = createdGalleryId;
+
+      if (!galleryId) {
+        const gallery = await createGallery(title);
+        galleryId = gallery.id;
+        setCreatedGalleryId(gallery.id);
+      }
+
+      const updatedGallery = await addArtwork(galleryId, artworkId);
+      if (!updatedGallery) return;
+
+      onAdded?.(updatedGallery.title);
+      onClose();
+    } catch (error) {
+      setCreateError(
+        error instanceof Error ? error.message : "Could not create gallery",
+      );
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  const errorMessage = createError || addError || galleriesError;
 
   return (
     <dialog
@@ -68,10 +108,59 @@ export default function AddToGalleryModal({
         <p className="mt-6 text-gray-500 dark:text-gray-400">
           Loading galleries...
         </p>
-      ) : galleries.length === 0 && !galleriesError ? (
-        <p className="mt-6 text-gray-500 dark:text-gray-400">
-          You have not created any galleries yet.
-        </p>
+      ) : showCreateForm || (galleries.length === 0 && !galleriesError) ? (
+        <div className="mt-6">
+          <p className="text-gray-500 dark:text-gray-400">
+            {createdGalleryId
+              ? "Your gallery was created. Add the artwork to finish."
+              : showCreateForm
+                ? "Create your first gallery and add this artwork."
+                : "You have not created any galleries yet."}
+          </p>
+
+          {showCreateForm ? (
+            <form
+              className="mt-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleCreateAndAdd();
+              }}
+            >
+              <label htmlFor="new-gallery-title" className="mb-2 block text-sm">
+                Gallery name
+              </label>
+              <input
+                id="new-gallery-title"
+                type="text"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                autoFocus
+                required
+                readOnly={isSubmitting || createdGalleryId !== null}
+                className="w-full rounded-lg border border-gray-300 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+              />
+              <button
+                type="submit"
+                disabled={!title.trim() || isSubmitting}
+                className="mt-4 w-full rounded-lg bg-gray-900 px-4 py-3 text-white transition-[background-color] enabled:hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:disabled:bg-[#35322e] dark:disabled:text-gray-400 dark:focus-visible:outline-[#e6dfd6]"
+              >
+                {isSubmitting
+                  ? "Saving..."
+                  : createdGalleryId
+                    ? "Retry adding artwork"
+                    : "Create gallery and add artwork"}
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(true)}
+              className="mt-4 w-full rounded-lg border border-gray-200 px-4 py-3 transition-[background-color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:hover:bg-[#35322e] dark:focus-visible:outline-[#e6dfd6]"
+            >
+              Create gallery
+            </button>
+          )}
+        </div>
       ) : (
         <ul className="mt-6 flex flex-col gap-3" role="list">
           {galleries.map((gallery) => (

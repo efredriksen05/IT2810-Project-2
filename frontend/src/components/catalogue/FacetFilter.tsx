@@ -71,7 +71,6 @@ export default function FacetFilter({
         isMulti
         isClearable
         isLoading={loading}
-        isDisabled={loading}
         placeholder={`Search or select ${noun === "artist" || noun === "art period" ? "an" : "a"} ${noun}...`}
         loadingMessage={() => `Updating available ${plural}...`}
         noOptionsMessage={() =>

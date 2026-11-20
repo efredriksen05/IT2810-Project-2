@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router-dom";
@@ -78,6 +78,73 @@ describe("CatalogueControls filters", () => {
 
     rerender(<CatalogueControls {...props} />);
     expect(toggle).toHaveFocus();
+  });
+
+  it("keeps artist search focused across debounced result updates", async () => {
+    const user = userEvent.setup();
+    const onArtistChange = vi.fn();
+    const props = createProps({
+      showFilters: true,
+      onArtistChange,
+    });
+    const options = {
+      ...facetOptions,
+      artists: [{ value: "Hokusai", count: 3 }],
+    };
+
+    mockedUseArtworkFacets.mockReturnValue({
+      options,
+      loading: false,
+      error: "",
+    });
+
+    const { rerender } = render(<CatalogueControls {...props} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Artists" }));
+
+    const input = screen.getByRole("combobox", { name: "Artist" });
+    await user.click(input);
+
+    let searchText = "";
+
+    for (const text of ["Ho", "kusai"]) {
+      await user.keyboard(text);
+      searchText += text;
+
+      await waitFor(() => {
+        expect(mockedUseArtworkFacets).toHaveBeenLastCalledWith(
+          expect.objectContaining({ artistSearch: searchText }),
+          true,
+        );
+      });
+
+      mockedUseArtworkFacets.mockReturnValue({
+        options: { ...options, artists: [] },
+        loading: true,
+        error: "",
+      });
+      rerender(<CatalogueControls {...props} />);
+
+      expect(input).toBeEnabled();
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue(searchText);
+
+      mockedUseArtworkFacets.mockReturnValue({
+        options,
+        loading: false,
+        error: "",
+      });
+      rerender(<CatalogueControls {...props} />);
+
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue(searchText);
+    }
+
+    await user.keyboard("{ArrowDown}{Enter}");
+
+    expect(onArtistChange).toHaveBeenCalledWith(["Hokusai"]);
   });
 
   it("opens multiple filter categories independently", async () => {

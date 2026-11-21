@@ -98,7 +98,7 @@ describe("shared validation and mappings", () => {
 describe("artwork query contracts", () => {
   it("uses the same conditions for result rows and total counts, with ID as the tie breaker", async () => {
     const aggregate = vi.fn(() => ({ toArray: async () => [] }));
-    const countDocuments = vi.fn(async () => 0);
+    const countDocuments = vi.fn().mockResolvedValue(0);
     const db = {
       collection: () => ({ aggregate, countDocuments }),
     } as unknown as Db;
@@ -151,7 +151,7 @@ describe("artwork query contracts", () => {
   });
 
   it("shares period boundaries between the time options and artwork list", async () => {
-    const countDocuments = vi.fn(async () => 0);
+    const countDocuments = vi.fn().mockResolvedValue(0);
     const db = {
       collection: () => ({
         aggregate: () => ({ toArray: async () => [] }),

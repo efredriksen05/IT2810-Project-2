@@ -236,6 +236,9 @@ export async function getArtists(
 // Returns artworks with filtering, sorting and pagination
 export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
   const { limit, offset, sort } = args;
+  const searchTerm = args.search?.trim() ?? "";
+  const prioritizeExactTitle = searchTerm.length > 0 && !sort;
+  const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   // Validates the pagination values
   validatePagination(limit, offset);
@@ -245,7 +248,9 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
   const filter = makeArtworkFilter(args);
 
   // Gets the selected sort order
-  const sortOrder = getArtworkSort(sort);
+  const sortOrder: Record<string, 1 | -1> = prioritizeExactTitle
+    ? { exactTitleMatch: 1, ...getArtworkSort(sort) }
+    : getArtworkSort(sort);
 
   // Fetches the artworks and total matching count in parallel
   const [artworks, totalCount] = await Promise.all([
@@ -258,6 +263,23 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
           // Creates temporary fields to handle sorting
           {
             $set: {
+              ...(prioritizeExactTitle
+                ? {
+                    exactTitleMatch: {
+                      $cond: [
+                        {
+                          $regexMatch: {
+                            input: { $ifNull: ["$title", ""] },
+                            regex: `^${escapedSearchTerm}$`,
+                            options: "i",
+                          },
+                        },
+                        0,
+                        1,
+                      ],
+                    },
+                  }
+                : {}),
               // Marks artworks with missing dates so they can be sorted separately
               dateUnknown: {
                 $cond: [{ $isNumber: "$date_start" }, 0, 1],
@@ -308,7 +330,14 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
           { $limit: limit },
 
           // Removes temporary sorting fields from the results
-          { $unset: ["titleSort", "artistUnknown", "dateUnknown"] },
+          {
+            $unset: [
+              "titleSort",
+              "artistUnknown",
+              "dateUnknown",
+              "exactTitleMatch",
+            ],
+          },
         ],
         // Uses case-insensitive comparisons when supported by the operation
         {

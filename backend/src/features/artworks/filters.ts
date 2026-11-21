@@ -98,18 +98,19 @@ export function makeArtworkFilter(
   // Gets the search term and removes extra spaces
   const searchTerm = filters.search?.trim() ?? "";
 
-  // Escapes special characters so they are treated as normal text
-  const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
   // Stores all active filter conditions
   const parts: Filter<ArtworkDocument>[] = [];
 
-  // Searches for the term in artwork titles or artist names
-  if (searchTerm) {
+  // Requires every search term to match the title or artist name.
+  const searchTerms = searchTerm ? searchTerm.split(/\s+/) : [];
+
+  for (const term of searchTerms) {
+    const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
     parts.push({
       $or: [
-        { title: { $regex: escapedSearchTerm, $options: "i" } },
-        { artist_display: { $regex: escapedSearchTerm, $options: "i" } },
+        { title: { $regex: escapedTerm, $options: "i" } },
+        { artist_display: { $regex: escapedTerm, $options: "i" } },
       ],
     });
   }

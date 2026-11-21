@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import type { Artwork } from "../../types/Artwork";
 import { useAuthStore } from "../../store/authStore";
 import AddToGalleryModal from "../gallery/AddToGalleryModal";
+import LoginRequiredDialog from "../LoginRequiredDialog";
 
 type ArtworkCardProps = {
   artwork: Artwork;
@@ -46,7 +47,34 @@ export default function ArtworkCard({
   const location = useLocation();
   const navigate = useNavigate();
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
-  const [showGalleryModal, setShowGalleryModal] = useState(false);
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const [showGalleryModal, setShowGalleryModal] = useState(
+    () =>
+      showGalleryAction &&
+      isLoggedIn &&
+      location.state?.openGallery === true &&
+      location.state?.pendingArtworkId === artwork.id,
+  );
+
+  useEffect(() => {
+    if (
+      !showGalleryAction ||
+      !isLoggedIn ||
+      location.state?.openGallery !== true ||
+      location.state?.pendingArtworkId !== artwork.id
+    ) {
+      return;
+    }
+
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: {
+        ...location.state,
+        openGallery: false,
+        pendingArtworkId: undefined,
+      },
+    });
+  }, [showGalleryAction, isLoggedIn, location, artwork.id, navigate]);
 
   // Made with AI help.
   function rememberCataloguePosition() {
@@ -101,8 +129,11 @@ export default function ArtworkCard({
           }
           title={isLoggedIn ? "Add to gallery" : "Sign in to add to a gallery"}
           onClick={() => {
-            if (isLoggedIn) setShowGalleryModal(true);
-            else navigate("/login");
+            if (isLoggedIn) {
+              setShowGalleryModal(true);
+            } else {
+              setShowLoginDialog(true);
+            }
           }}
           className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition-[background-color,border-color,color] hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#5b554e] dark:bg-[#292724]/95 dark:text-gray-200 dark:hover:border-gray-400 dark:hover:bg-[#35322e] dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
         >
@@ -115,6 +146,22 @@ export default function ArtworkCard({
           artworkId={artwork.id}
           onAdded={onAdded}
           onClose={() => setShowGalleryModal(false)}
+        />
+      )}
+      {showGalleryAction && showLoginDialog && (
+        <LoginRequiredDialog
+          onClose={() => setShowLoginDialog(false)}
+          onLogin={() => {
+            rememberCataloguePosition();
+            navigate("/login", {
+              state: {
+                pendingArtworkId: artwork.id,
+                returnToCatalogue: true,
+                from: `${location.pathname}${location.search}`,
+                showFilters,
+              },
+            });
+          }}
         />
       )}
     </article>

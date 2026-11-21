@@ -1,6 +1,7 @@
 import { LucideArrowLeft } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
+import { getAuthReturnDestination } from "../lib/authReturn";
 
 // Hooks
 import { useLogin } from "../hooks/auth/useLogin";
@@ -8,6 +9,7 @@ import { useLogin } from "../hooks/auth/useLogin";
 function Login() {
   // Router
   const navigate = useNavigate();
+  const location = useLocation();
 
   // States
   const [username, setUsername] = useState("");
@@ -23,7 +25,12 @@ function Login() {
     const success = await login(username, password);
 
     if (success) {
-      navigate("/profile", { replace: true });
+      const destination = getAuthReturnDestination(location.state);
+
+      navigate(destination.pathname, {
+        replace: true,
+        state: destination.state,
+      });
     }
   }
 
@@ -102,6 +109,7 @@ function Login() {
             Don't have an account?{" "}
             <Link
               to="/create-account"
+              state={location.state}
               className="text-gray-900 underline underline-offset-4 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-100 dark:hover:text-gray-300 dark:focus-visible:outline-[#e6dfd6]"
             >
               Create account

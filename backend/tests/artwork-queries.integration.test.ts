@@ -78,10 +78,82 @@ afterAll(async () => {
 async function list(
   filters: Parameters<typeof resolvers.artworks>[1] = { limit: 100, offset: 0 },
 ) {
-  return resolvers.artworks(null, { limit: 100, offset: 0, ...filters });
+  return resolvers.artworks(null, filters);
 }
 
 describe("refactored artwork queries against MongoDB", () => {
+  it.each([
+    { search: "Alpha Alice", expectedIds: [1] },
+    { search: "Alice Alpha", expectedIds: [1] },
+    { search: "  ALPHA   alice  ", expectedIds: [1] },
+    { search: "Alpha MissingArtist", expectedIds: [] },
+    { search: "Literal .*", expectedIds: [4] },
+  ])(
+    "matches every search term across title and artist: $search",
+    async ({ search, expectedIds }) => {
+      const result = await list({
+        limit: 100,
+        offset: 0,
+        search,
+      });
+
+      expect(result.artworks.map((artwork) => artwork.id)).toEqual(expectedIds);
+      expect(result.totalCount).toBe(expectedIds.length);
+    },
+  );
+
+  it.each(["Alpha", "ALPHA"])(
+    "ranks exact title matches first with default sorting: %s",
+    async (search) => {
+      const result = await list({
+        limit: 100,
+        offset: 0,
+        search,
+      });
+
+      expect(result.artworks.map((artwork) => artwork.id)).toEqual([2, 1]);
+      expect(result.totalCount).toBe(2);
+    },
+  );
+
+  it("paginates the ranked results without changing the total count", async () => {
+    const firstPage = await list({
+      limit: 1,
+      offset: 0,
+      search: "Alpha",
+    });
+    const secondPage = await list({
+      limit: 1,
+      offset: 1,
+      search: "Alpha",
+    });
+
+    expect(firstPage.artworks.map((artwork) => artwork.id)).toEqual([2]);
+    expect(secondPage.artworks.map((artwork) => artwork.id)).toEqual([1]);
+    expect(firstPage.totalCount).toBe(2);
+    expect(secondPage.totalCount).toBe(2);
+  });
+
+  it("preserves explicit sorting instead of prioritizing exact titles", async () => {
+    const result = await list({
+      limit: 100,
+      offset: 0,
+      search: "Alpha",
+      sort: "TITLE_ASC",
+    });
+
+    expect(result.artworks.map((artwork) => artwork.id)).toEqual([1, 2]);
+  });
+
+  it("uses the combined search when calculating facet counts", async () => {
+    const facets = await resolvers.artworkFilterOptions(null, {
+      search: "Alpha Alice",
+    });
+
+    expect(facets.artists).toEqual([{ value: "Alice", count: 1 }]);
+    expect(facets.countries).toEqual([{ value: "France", count: 1 }]);
+  });
+
   it("returns global year bounds, including end years and start-year fallbacks", async () => {
     expect(await resolvers.artworkYearBounds()).toEqual({
       minYear: 1400,

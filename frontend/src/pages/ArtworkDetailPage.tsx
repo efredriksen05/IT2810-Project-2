@@ -1,9 +1,11 @@
-import { Link, useParams, useLocation } from "react-router-dom";
+import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
 import { LucideArrowLeft } from "lucide-react";
 import { LucidePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { useAuthStore } from "../store/authStore";
 import SuccessToast from "../components/SuccessToast";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
+import LoginRequiredDialog from "../components/LoginRequiredDialog";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -18,8 +20,14 @@ export default function ArtworkDetailPage() {
   const { id } = useParams();
   const location = useLocation();
 
+  const navigate = useNavigate();
+  const isLoggedIn = useAuthStore((state) => Boolean(state.token));
+
   // State
-  const [showGalleryModal, setShowGalleryModal] = useState(false);
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const [showGalleryModal, setShowGalleryModal] = useState(
+    () => isLoggedIn && location.state?.openGallery === true,
+  );
   const { successMessage, setSuccessMessage } = useSuccessMessage();
 
   // Hooks
@@ -27,6 +35,17 @@ export default function ArtworkDetailPage() {
   const { artwork, loading, error } = useArtwork(artworkId);
 
   const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!isLoggedIn || location.state?.openGallery !== true) return;
+
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: {
+        ...location.state,
+        openGallery: false,
+      },
+    });
+  }, [isLoggedIn, location, navigate]);
 
   useEffect(() => {
     if (loading || error || !artwork) return;
@@ -91,8 +110,18 @@ export default function ArtworkDetailPage() {
 
             <button
               type="button"
-              aria-label="Add artwork to gallery"
-              onClick={() => setShowGalleryModal(true)}
+              aria-label={
+                isLoggedIn
+                  ? "Add artwork to gallery"
+                  : "Sign in to add this artwork to a gallery"
+              }
+              onClick={() => {
+                if (isLoggedIn) {
+                  setShowGalleryModal(true);
+                } else {
+                  setShowLoginDialog(true);
+                }
+              }}
               className="flex p-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition-[background-color,border-color,color] hover:border-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:text-gray-300 dark:hover:border-gray-400 dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
             >
               <span className="flex items-center justify-center">
@@ -141,6 +170,20 @@ export default function ArtworkDetailPage() {
               `"${artwork.title}" was added to "${galleryTitle}".`,
             )
           }
+        />
+      )}
+      {showLoginDialog && (
+        <LoginRequiredDialog
+          onClose={() => setShowLoginDialog(false)}
+          onLogin={() => {
+            navigate("/login", {
+              state: {
+                pendingArtworkId: artwork.id,
+                from: backTo,
+                showFilters,
+              },
+            });
+          }}
         />
       )}
     </section>

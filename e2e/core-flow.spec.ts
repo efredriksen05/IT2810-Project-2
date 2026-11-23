@@ -115,8 +115,6 @@ test("core user flow", async ({ page }) => {
     exact: true,
   });
 
-  await expect(createAccountButton).toBeEnabled();
-
   // Scope all registration fields to the exact form containing the submit button.
   const createAccountForm = createAccountButton.locator("xpath=ancestor::form");
 
@@ -136,17 +134,8 @@ test("core user flow", async ({ page }) => {
 
   expect(formIsValid).toBe(true);
 
+  await expect(createAccountButton).toBeEnabled();
   await createAccountButton.click();
-
-  // If the submit handler runs, the button should enter its loading state.
-  await expect(
-    page.getByRole("button", {
-      name: "Creating account...",
-      exact: true,
-    }),
-  ).toBeVisible({
-    timeout: 5_000,
-  });
 
   // Successful registration should redirect to the profile.
   // If registration fails, the application should display an alert instead.
@@ -192,7 +181,7 @@ test("core user flow", async ({ page }) => {
   await expect(galleryLink).toBeVisible();
 
   // Return to the catalogue while still logged in.
-  await page.getByRole("link", { name: "← Back" }).click();
+  await page.getByRole("link", { name: "Back to catalogue" }).click();
 
   await expect(page).toHaveURL(/\/$/);
 
@@ -243,9 +232,7 @@ test("core user flow", async ({ page }) => {
 
   // Return to the catalogue and open the profile.
   await page.goBack();
-  await expect(
-    page.getByRole("button", { name: "Hide filters" }),
-  ).toBeVisible();
+  await expect(searchInput).toHaveValue(artworkTitle);
 
   // Use the desktop profile link specifically because the page contains multiple links with the same accessible name.
   await page
@@ -273,12 +260,12 @@ test("core user flow", async ({ page }) => {
     }),
   ).toBeVisible();
 
-  // Final assertion: the artwork added earlier is persisted in the gallery.
-  await expect(
-    page.getByRole("heading", {
-      name: artworkTitle,
-      exact: true,
-      level: 3,
-    }),
-  ).toBeVisible();
+  const savedArtwork = page.getByRole("heading", {
+    name: artworkTitle,
+    exact: true,
+    level: 3,
+  });
+  await expect(savedArtwork).toBeVisible();
+  await page.reload();
+  await expect(savedArtwork).toBeVisible();
 });

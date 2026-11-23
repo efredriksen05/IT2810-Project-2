@@ -129,7 +129,7 @@ Backfill uses `artex`, fetches Met data for artworks missing `date_start` or `da
 MONGODB_URI="mongodb://127.0.0.1:27018" MONGODB_DB=artex_e2e_test npm run seed:e2e
 ```
 
-Seeding reads up to 50 artworks from `E2E_SOURCE_DB`, sorted by `id`, and first checks that the source contains data. It then clears the target database's `users`, `galleries` and `met_artworks` collections and inserts the selected artwork fixtures. Source and target database names must differ. Use a dedicated test database as the target.
+Seeding reads up to 50 artworks from `E2E_SOURCE_DB`, sorted by `id`, and first checks that the source contains data. It then clears the target database's `users`, `galleries` and `met_artworks` collections and inserts the selected artworks and deterministic mobile pagination fixtures. Source and target database names must differ. Use a dedicated test database as the target.
 
 ## Project structure
 

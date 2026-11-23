@@ -10,6 +10,7 @@ export function useCatalogueScrollRestoration(loading: boolean) {
     if (loading) return;
 
     let returnScrollY: number | undefined;
+    let returnArtworkId: number | undefined;
 
     try {
       const savedPosition = sessionStorage.getItem("catalogue-return");
@@ -18,10 +19,12 @@ export function useCatalogueScrollRestoration(loading: boolean) {
         const parsed = JSON.parse(savedPosition) as {
           url?: string;
           scrollY?: number;
+          artworkId?: number;
         };
 
         if (`${location.pathname}${location.search}` === parsed.url) {
           returnScrollY = parsed.scrollY;
+          returnArtworkId = parsed.artworkId;
         }
 
         sessionStorage.removeItem("catalogue-return");
@@ -37,6 +40,16 @@ export function useCatalogueScrollRestoration(loading: boolean) {
     if (typeof returnScrollY !== "number") return;
 
     window.requestAnimationFrame(() => {
+      if (
+        typeof returnArtworkId === "number" &&
+        Number.isFinite(returnArtworkId)
+      ) {
+        document
+          .querySelector<HTMLElement>(
+            `#artwork-catalogue a[data-artwork-id="${returnArtworkId}"]`,
+          )
+          ?.focus({ preventScroll: true });
+      }
       window.scrollTo(0, returnScrollY);
     });
 

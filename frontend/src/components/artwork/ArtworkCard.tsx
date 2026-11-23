@@ -84,6 +84,7 @@ export default function ArtworkCard({
         JSON.stringify({
           url: `${location.pathname}${location.search}`,
           scrollY: window.scrollY,
+          artworkId: artwork.id,
         }),
       );
     } catch (err) {
@@ -95,6 +96,7 @@ export default function ArtworkCard({
     <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
       <Link
         to={`/artworks/${artwork.id}`}
+        data-artwork-id={artwork.id}
         className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         state={{ from: `${location.pathname}${location.search}`, showFilters }}
         onClick={rememberCataloguePosition}

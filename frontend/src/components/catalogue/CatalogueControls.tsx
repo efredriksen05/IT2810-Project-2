@@ -16,10 +16,8 @@ type CatalogueControlsProps = {
   onSearch: (value: string) => void;
   artists: string[];
   onArtistChange: (value: string[]) => void;
-  countries: string[];
-  onCountryChange: (value: string[]) => void;
-  cultures: string[];
-  onCultureChange: (value: string[]) => void;
+  origins: string[];
+  onOriginChange: (value: string[]) => void;
   artPeriods: string[];
   onArtPeriodChange: (value: string[]) => void;
   sort: ArtworkSort | undefined;
@@ -47,10 +45,8 @@ export default function CatalogueControls({
   onSearch,
   artists: selectedArtists,
   onArtistChange,
-  countries: selectedCountries,
-  onCountryChange,
-  cultures: selectedCultures,
-  onCultureChange,
+  origins: selectedOrigins,
+  onOriginChange,
   artPeriods: selectedArtPeriods,
   onArtPeriodChange,
   sort,
@@ -107,8 +103,7 @@ export default function CatalogueControls({
       search,
       artistSearch,
       artists: selectedArtists,
-      countries: selectedCountries,
-      cultures: selectedCultures,
+      origins: selectedOrigins,
       artPeriods: selectedArtPeriods,
       period,
       dateFrom,
@@ -198,24 +193,6 @@ export default function CatalogueControls({
           </FilterSection>
 
           <FilterSection
-            title="Culture"
-            open={openSections.has("culture")}
-            onToggle={() => toggleSection("culture")}
-          >
-            <FacetFilter
-              id="culture-filter"
-              label="Culture"
-              noun="culture"
-              plural="cultures"
-              options={facets.cultures}
-              selected={selectedCultures}
-              onChange={onCultureChange}
-              loading={facetsLoading}
-              error={facetsError}
-            />
-          </FilterSection>
-
-          <FilterSection
             title="Art periods"
             open={openSections.has("artPeriod")}
             onToggle={() => toggleSection("artPeriod")}
@@ -235,17 +212,17 @@ export default function CatalogueControls({
 
           <FilterSection
             title="Around the world"
-            open={openSections.has("country")}
-            onToggle={() => toggleSection("country")}
+            open={openSections.has("origin")}
+            onToggle={() => toggleSection("origin")}
           >
             <FacetFilter
-              id="country-filter"
-              label="Country"
-              noun="country"
-              plural="countries"
-              options={facets.countries}
-              selected={selectedCountries}
-              onChange={onCountryChange}
+              id="origin-filter"
+              label="Origin"
+              noun="origin"
+              plural="origins"
+              options={facets.origins}
+              selected={selectedOrigins}
+              onChange={onOriginChange}
               loading={facetsLoading}
               error={facetsError}
             />

@@ -66,9 +66,25 @@ export default function FacetFilter({
     setShowChoices(fewChoices);
   }
 
+  // Wait for the first options before choosing a layout, so focus is not lost
+  // when a dropdown is swapped for a list.
+  const waitingForOptions = loading && options.length === 0 && !isSearching;
+
   return (
     <div className="grid gap-2 pb-4 pt-0.5">
-      {showChoices && choices.length === 0 ? (
+      {waitingForOptions ? (
+        <>
+          <p className="m-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
+            {label}
+          </p>
+          <p
+            role="status"
+            className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]"
+          >
+            Updating available {plural}...
+          </p>
+        </>
+      ) : showChoices && choices.length === 0 ? (
         // Nothing to choose, so show a message instead of an empty dropdown.
         <>
           <p className="m-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
@@ -114,7 +130,7 @@ export default function FacetFilter({
             isMulti
             isClearable
             isLoading={loading}
-            placeholder={`Search or select ${noun === "artist" || noun === "art period" ? "an" : "a"} ${noun}...`}
+            placeholder={`Search or select ${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}...`}
             loadingMessage={() => `Updating available ${plural}...`}
             noOptionsMessage={() =>
               loading

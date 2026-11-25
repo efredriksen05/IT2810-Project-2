@@ -7,7 +7,7 @@ import {
 } from "react";
 
 type FilterSection =
-  "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
+  "sort" | "artists" | "period" | "origin" | "artPeriod";
 
 type ControlsOptions = {
   search: string;

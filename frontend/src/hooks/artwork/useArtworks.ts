@@ -16,8 +16,7 @@ type ArtworksVariables = {
   offset: number;
   search: string;
   artists: string[];
-  countries: string[];
-  cultures: string[];
+  origins: string[];
   artPeriods: string[];
   sort?: ArtworkSort;
   period?: ArtworkPeriod;
@@ -31,8 +30,7 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
     $offset: Int!
     $search: String
     $artists: [String!]
-    $countries: [String!]
-    $cultures: [String!]
+    $origins: [String!]
     $artPeriods: [String!]
     $sort: ArtworkSort
     $period: ArtworkPeriod
@@ -44,8 +42,7 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
       offset: $offset
       search: $search
       artists: $artists
-      countries: $countries
-      cultures: $cultures
+      origins: $origins
       artPeriods: $artPeriods
       sort: $sort
       period: $period
@@ -68,8 +65,7 @@ export function useArtworks(
   pageSize = 12,
   search = "",
   artists: string[] = [],
-  countries: string[] = [],
-  cultures: string[] = [],
+  origins: string[] = [],
   artPeriods: string[] = [],
   sort?: ArtworkSort,
   period?: ArtworkPeriod,
@@ -82,8 +78,7 @@ export function useArtworks(
       offset: (page - 1) * pageSize,
       search,
       artists,
-      countries,
-      cultures,
+      origins,
       artPeriods,
       sort,
       period,

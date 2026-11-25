@@ -26,29 +26,37 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   await page.keyboard.press("Tab");
   await expect(sortSection).toBeFocused();
 
-  const countrySection = panel.getByRole("button", {
+  const originSection = panel.getByRole("button", {
     name: "Around the world",
   });
-  await countrySection.focus();
+  await originSection.focus();
   await page.keyboard.press("Enter");
-  // The seed has only two countries, so they are shown directly as checkboxes.
-  await page.keyboard.press("Tab");
-  await expect(
-    panel.getByRole("checkbox", { name: "E2E Other Country (1)" }),
-  ).toBeFocused();
-  await page.keyboard.press("Tab");
-  const country = panel.getByRole("checkbox", {
+  // The seed has only a few origins, so they are shown directly as checkboxes.
+  const origins = panel.getByRole("group", { name: "Origin" });
+  const origin = origins.getByRole("checkbox", {
     name: "E2E Test Country (14)",
   });
-  await expect(country).toBeFocused();
+  await expect(origin).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(origins.getByRole("checkbox").first()).toBeFocused();
+  // Tab through at most the five direct choices to reach the test origin.
+  for (
+    let step = 0;
+    step < 5 &&
+    !(await origin.evaluate((element) => element === document.activeElement));
+    step++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(origin).toBeFocused();
   await page.keyboard.press("Space");
-  await expect(country).toBeChecked();
+  await expect(origin).toBeChecked();
 
   const results = page.getByRole("list", { name: "Artwork results" });
   const titles = results.getByRole("heading", { level: 3 });
   const title = (number: number) =>
     `E2E Study ${String(number).padStart(2, "0")}`;
-  await expect(page).toHaveURL(/country=E2E\+Test\+Country/);
+  await expect(page).toHaveURL(/origin=E2E\+Test\+Country/);
   await expect(titles).toHaveText(
     Array.from({ length: 12 }, (_, index) => title(index + 1)),
   );
@@ -84,7 +92,7 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
 
   const catalogueUrl = new URL(page.url());
   expect(Object.fromEntries(catalogueUrl.searchParams)).toEqual({
-    country: "E2E Test Country",
+    origin: "E2E Test Country",
     sort: "TITLE_DESC",
     page: "2",
   });

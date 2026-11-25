@@ -39,8 +39,7 @@ vi.mock("../hooks/artwork/useArtworkFacets", () => ({
   useArtworkFacets: () => ({
     options: {
       artists: [],
-      countries: [],
-      cultures: [],
+      origins: [],
       artPeriods: [],
       periods: [],
     },

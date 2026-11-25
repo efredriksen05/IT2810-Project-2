@@ -1,0 +1,54 @@
+type Choice = { value: string; label: string };
+
+type ChoiceListProps = {
+  name: string;
+  legend: string;
+  type: "checkbox" | "radio";
+  choices: Choice[];
+  selected: string[];
+  onChange: (values: string[]) => void;
+};
+
+// Shows a short list of filter options directly instead of in a dropdown.
+export default function ChoiceList({
+  name,
+  legend,
+  type,
+  choices,
+  selected,
+  onChange,
+}: ChoiceListProps) {
+  function handleChange(value: string, checked: boolean) {
+    if (type === "radio") onChange([value]);
+    else
+      onChange(
+        checked
+          ? [...selected, value]
+          : selected.filter((item) => item !== value),
+      );
+  }
+
+  return (
+    <fieldset className="m-0 grid gap-1 border-0 p-0">
+      <legend className="mb-1 p-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
+        {legend}
+      </legend>
+      {choices.map(({ value, label }) => (
+        <label
+          key={value}
+          className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-[#333333] dark:text-[#eee9e2]"
+        >
+          <input
+            type={type}
+            name={name}
+            value={value}
+            checked={selected.includes(value)}
+            onChange={(event) => handleChange(value, event.target.checked)}
+            className="h-4 w-4 shrink-0 cursor-pointer accent-[#80766f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:accent-[#a99b8d] dark:focus-visible:outline-[#e6dfd6]"
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
+  );
+}

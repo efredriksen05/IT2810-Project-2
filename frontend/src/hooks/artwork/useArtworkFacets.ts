@@ -91,7 +91,7 @@ const GET_ARTWORK_FACETS: TypedDocumentNode<
 `;
 
 export function useArtworkFacets(filters: ArtworkFacetFilters, enabled = true) {
-  const { data, loading, error } = useQuery(GET_ARTWORK_FACETS, {
+  const { data, previousData, loading, error } = useQuery(GET_ARTWORK_FACETS, {
     variables: {
       search: filters.search,
       artistSearch: filters.artistSearch,
@@ -108,9 +108,10 @@ export function useArtworkFacets(filters: ArtworkFacetFilters, enabled = true) {
     notifyOnNetworkStatusChange: true,
   });
 
+  // Keep the previous options while new ones load, so filters do not empty out.
   return {
     options: enabled
-      ? (data?.artworkFilterOptions ?? emptyOptions)
+      ? ((data ?? previousData)?.artworkFilterOptions ?? emptyOptions)
       : emptyOptions,
     loading: enabled && loading,
     error: enabled ? (error?.message ?? "") : "",

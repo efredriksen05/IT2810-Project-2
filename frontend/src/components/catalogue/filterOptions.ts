@@ -1,6 +1,9 @@
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
 
+// Filters with this many options or fewer show them directly.
+export const MAX_DIRECT_OPTIONS = 5;
+
 export const sortOptions: {
   value: ArtworkSort | "";
   label: string;

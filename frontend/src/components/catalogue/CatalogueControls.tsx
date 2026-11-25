@@ -5,6 +5,7 @@ import FilterSection from "./FilterSection";
 import FacetFilter from "./FacetFilter";
 import DateRangeFilter from "./DateRangeFilter";
 import CatalogueSelect from "./CatalogueSelect";
+import ChoiceList from "./ChoiceList";
 import { sortOptions, periodOptions } from "./filterOptions";
 import { useArtworkFacets } from "../../hooks/artwork/useArtworkFacets";
 import type { ArtworkSort } from "../../types/ArtworkSort";
@@ -256,30 +257,15 @@ export default function CatalogueControls({
             onToggle={() => toggleSection("period")}
           >
             <div className="grid gap-2 pb-4 pt-0.5">
-              <label
-                htmlFor="artwork-period"
-                className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
-              >
-                Made in
-              </label>
-              <CatalogueSelect
-                inputId="artwork-period"
-                instanceId="artwork-period"
-                className="w-full text-sm"
-                options={availablePeriodOptions}
-                value={
-                  availablePeriodOptions.find(
-                    (option) => option.value === (period ?? ""),
-                  ) ??
-                  periodOptions.find(
-                    (option) => option.value === (period ?? ""),
-                  )
+              <ChoiceList
+                name="artwork-period"
+                legend="Made in"
+                type="radio"
+                choices={availablePeriodOptions}
+                selected={[period ?? ""]}
+                onChange={([value]) =>
+                  onPeriodChange((value as ArtworkPeriod) || undefined)
                 }
-                onChange={(option) =>
-                  onPeriodChange(option?.value || undefined)
-                }
-                isSearchable={false}
-                isDisabled={facetsLoading}
               />
               {dateRangeLoading ? (
                 <p
@@ -329,6 +315,7 @@ export default function CatalogueControls({
               error={facetsError}
               inputValue={artistSearchInput}
               onInputChange={setArtistSearchInput}
+              searching={Boolean(artistSearch)}
               serverSearch
               menuPlacement="auto"
               menuPortalTarget={

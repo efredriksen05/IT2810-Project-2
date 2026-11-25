@@ -31,15 +31,18 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   });
   await countrySection.focus();
   await page.keyboard.press("Enter");
+  // The seed has only two countries, so they are shown directly as checkboxes.
   await page.keyboard.press("Tab");
-  const country = panel.getByRole("combobox", { name: "Country" });
-  await expect(country).toBeFocused();
-  await page.keyboard.type("E2E Test Country");
   await expect(
-    panel.getByRole("option", { name: "E2E Test Country (14)" }),
-  ).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+    panel.getByRole("checkbox", { name: "E2E Other Country (1)" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  const country = panel.getByRole("checkbox", {
+    name: "E2E Test Country (14)",
+  });
+  await expect(country).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(country).toBeChecked();
 
   const results = page.getByRole("list", { name: "Artwork results" });
   const titles = results.getByRole("heading", { level: 3 });

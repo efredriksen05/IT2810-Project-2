@@ -13,6 +13,13 @@ vi.mock("../hooks/artwork/useArtworkFacets", () => ({
 
 const mockedUseArtworkFacets = vi.mocked(useArtworkFacets);
 
+function manyOptions(prefix: string, length: number) {
+  return Array.from({ length }, (_, index) => ({
+    value: `${prefix} ${index + 1}`,
+    count: 1,
+  }));
+}
+
 const facetOptions = {
   artists: [{ value: "Artist One", count: 4 }],
   countries: [{ value: "India", count: 3 }],
@@ -89,7 +96,7 @@ describe("CatalogueControls filters", () => {
     });
     const options = {
       ...facetOptions,
-      artists: [{ value: "Hokusai", count: 3 }],
+      artists: manyOptions("Artist", 6).concat({ value: "Hokusai", count: 3 }),
     };
 
     mockedUseArtworkFacets.mockReturnValue({
@@ -142,7 +149,7 @@ describe("CatalogueControls filters", () => {
       expect(input).toHaveValue(searchText);
     }
 
-    await user.keyboard("{ArrowDown}{Enter}");
+    await user.click(screen.getByText("Hokusai (3)"));
 
     expect(onArtistChange).toHaveBeenCalledWith(["Hokusai"]);
   });
@@ -156,8 +163,8 @@ describe("CatalogueControls filters", () => {
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
     await user.click(screen.getByRole("button", { name: "Culture" }));
 
-    expect(screen.getByLabelText("Country")).toBeInTheDocument();
-    expect(screen.getByLabelText("Culture")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Country" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Culture" })).toBeInTheDocument();
   });
 
   it("shows only country options with matching artworks", async () => {
@@ -167,10 +174,92 @@ describe("CatalogueControls filters", () => {
     });
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
-    await user.click(screen.getByLabelText("Country"));
 
-    expect(screen.getByText("India (3)")).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "India (3)" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Japan")).not.toBeInTheDocument();
+  });
+
+  it("keeps the searchable select when a filter has many options", async () => {
+    const user = userEvent.setup();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: { ...facetOptions, countries: manyOptions("Country", 6) },
+      loading: false,
+      error: "",
+    });
+    render(<CatalogueControls {...createProps({ showFilters: true })} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+
+    expect(
+      screen.getByRole("combobox", { name: "Country" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+
+  it("keeps the direct options while new options load", async () => {
+    const user = userEvent.setup();
+    const props = createProps({ showFilters: true });
+    const { rerender } = render(<CatalogueControls {...props} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    expect(screen.getByRole("checkbox", { name: "India (3)" })).toBeEnabled();
+
+    mockedUseArtworkFacets.mockReturnValue({
+      options: facetOptions,
+      loading: true,
+      error: "",
+    });
+    rerender(<CatalogueControls {...props} />);
+
+    expect(screen.getByRole("checkbox", { name: "India (3)" })).toBeEnabled();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("shows a message instead of an empty dropdown when nothing matches", async () => {
+    const user = userEvent.setup();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: { ...facetOptions, countries: [] },
+      loading: false,
+      error: "",
+    });
+    render(<CatalogueControls {...createProps({ showFilters: true })} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+
+    expect(
+      screen.getByText("No countries with matching artworks"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("shows time periods as choices that stay usable while loading", async () => {
+    const user = userEvent.setup();
+    const onPeriodChange = vi.fn();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: facetOptions,
+      loading: true,
+      error: "",
+    });
+    render(
+      <CatalogueControls
+        {...createProps({ showFilters: true, onPeriodChange })}
+      />,
+      { wrapper: MemoryRouter },
+    );
+
+    await user.click(screen.getByRole("button", { name: "Time travel" }));
+
+    expect(screen.getByRole("radio", { name: "Any time" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Before 1500 (2)" }));
+    expect(onPeriodChange).toHaveBeenCalledWith("BEFORE_1500");
   });
 
   it("allows adding another country to the current selection", async () => {
@@ -199,8 +288,7 @@ describe("CatalogueControls filters", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
-    await user.click(screen.getByLabelText("Country"));
-    await user.click(screen.getByText("France (2)"));
+    await user.click(screen.getByRole("checkbox", { name: "France (2)" }));
 
     expect(onCountryChange).toHaveBeenCalledWith(["India", "France"]);
   });
@@ -221,8 +309,9 @@ describe("CatalogueControls filters", () => {
 
     await user.click(screen.getByRole("button", { name: /Around the world/ }));
 
-    expect(screen.getByText("Japan")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Remove Japan" }));
+    const japan = screen.getByRole("checkbox", { name: "Japan" });
+    expect(japan).toBeChecked();
+    await user.click(japan);
     expect(onCountryChange).toHaveBeenCalledWith(["India"]);
   });
 

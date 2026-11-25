@@ -1,64 +1,53 @@
 import { useState } from "react";
 import type { ArtworkFacetOption } from "../../hooks/artwork/useArtworkFacets";
-import CatalogueSelect from "./CatalogueSelect";
 import ChoiceList from "./ChoiceList";
+import SearchableChoiceList from "./SearchableChoiceList";
 import { MAX_DIRECT_OPTIONS } from "./filterOptions";
 
 type FacetFilterProps = {
   id: string;
   label: string;
-  noun: string;
   plural: string;
   options: ArtworkFacetOption[];
   selected: string[];
   onChange: (values: string[]) => void;
   loading: boolean;
   error: string;
-  inputValue?: string;
-  onInputChange?: (value: string) => void;
+  // Set for filters whose search runs on the server, such as artists.
+  searchQuery?: string;
+  onSearchQueryChange?: (value: string) => void;
   searching?: boolean;
-  serverSearch?: boolean;
-  menuPortalTarget?: HTMLElement | null;
-  menuPlacement?: "auto" | "bottom";
 };
 
 export default function FacetFilter({
   id,
   label,
-  noun,
   plural,
   options,
   selected,
   onChange,
   loading,
   error,
-  inputValue,
-  onInputChange,
+  searchQuery,
+  onSearchQueryChange,
   searching = false,
-  serverSearch = false,
-  menuPortalTarget,
-  menuPlacement = "bottom",
 }: FacetFilterProps) {
-  const isSearching = searching || Boolean(inputValue);
-  const selectOptions = options.map(({ value, count }) => ({
+  const isSearching = searching || Boolean(searchQuery);
+  const optionChoices = options.map(({ value, count }) => ({
     value,
     label: `${value} (${count})`,
   }));
   // Selected values without matching artworks stay visible so they can be
   // removed, and show (0) once the options are up to date. While searching,
   // the options only cover the search, so no count is shown.
-  const selectedOptions = selected.map(
-    (value) =>
-      selectOptions.find((option) => option.value === value) ?? {
+  const choices = [
+    ...optionChoices,
+    ...selected
+      .filter((value) => !options.some((option) => option.value === value))
+      .map((value) => ({
         value,
         label: loading || isSearching ? value : `${value} (0)`,
-      },
-  );
-  const choices = [
-    ...selectOptions,
-    ...selectedOptions.filter(
-      (option) => !selectOptions.some(({ value }) => value === option.value),
-    ),
+      })),
   ];
 
   const fewChoices = !isSearching && choices.length <= MAX_DIRECT_OPTIONS;
@@ -69,11 +58,10 @@ export default function FacetFilter({
   }
 
   // Wait for the first options before choosing a layout, so focus is not lost
-  // when a dropdown is swapped for a list.
+  // when the search box appears or disappears.
   const waitingForOptions = loading && options.length === 0 && !isSearching;
 
   return (
-    // minmax(0, 1fr) stops long selected values from widening the panel.
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2 pb-4 pt-0.5">
       {waitingForOptions ? (
         <p
@@ -83,7 +71,7 @@ export default function FacetFilter({
           Updating available {plural}...
         </p>
       ) : showChoices && choices.length === 0 ? (
-        // Nothing to choose, so show a message instead of an empty dropdown.
+        // Nothing to choose, so show a message instead of an empty list.
         <p className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]">
           No {plural} with matching artworks
         </p>
@@ -97,39 +85,17 @@ export default function FacetFilter({
           onChange={onChange}
         />
       ) : (
-        <>
-          {/* The section title already names the filter visually. */}
-          <label htmlFor={id} className="sr-only">
-            {label}
-          </label>
-          <CatalogueSelect
-            inputId={id}
-            instanceId={id}
-            menuPortalTarget={menuPortalTarget}
-            menuPosition={menuPortalTarget ? "fixed" : "absolute"}
-            menuPlacement={menuPlacement}
-            styles={{ menuPortal: (base) => ({ ...base, zIndex: 52 }) }}
-            className="w-full text-sm"
-            options={selectOptions}
-            value={selectedOptions}
-            onChange={(values) =>
-              onChange(values.map((option) => option.value))
-            }
-            inputValue={inputValue}
-            onInputChange={onInputChange}
-            {...(serverSearch ? { filterOption: null } : {})}
-            isMulti
-            isClearable
-            isLoading={loading}
-            placeholder={`Search or select ${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}...`}
-            loadingMessage={() => `Updating available ${plural}...`}
-            noOptionsMessage={() =>
-              loading
-                ? `Updating available ${plural}...`
-                : `No ${plural} with matching artworks`
-            }
-          />
-        </>
+        <SearchableChoiceList
+          id={id}
+          legend={label}
+          plural={plural}
+          choices={choices}
+          selected={selected}
+          onChange={onChange}
+          loading={loading}
+          query={searchQuery}
+          onQueryChange={onSearchQueryChange}
+        />
       )}
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-700">

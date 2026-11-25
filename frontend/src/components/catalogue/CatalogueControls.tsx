@@ -197,7 +197,6 @@ export default function CatalogueControls({
             <FacetFilter
               id="art-period-filter"
               label="Art period"
-              noun="art period"
               plural="art periods"
               options={facets.artPeriods}
               selected={selectedArtPeriods}
@@ -215,7 +214,6 @@ export default function CatalogueControls({
             <FacetFilter
               id="origin-filter"
               label="Origin"
-              noun="origin"
               plural="origins"
               options={facets.origins}
               selected={selectedOrigins}
@@ -280,23 +278,15 @@ export default function CatalogueControls({
             <FacetFilter
               id="artist-filter"
               label="Artist"
-              noun="artist"
               plural="artists"
               options={facets.artists}
               selected={selectedArtists}
               onChange={onArtistChange}
               loading={facetsLoading}
               error={facetsError}
-              inputValue={artistSearchInput}
-              onInputChange={setArtistSearchInput}
+              searchQuery={artistSearchInput}
+              onSearchQueryChange={setArtistSearchInput}
               searching={Boolean(artistSearch)}
-              serverSearch
-              menuPlacement="auto"
-              menuPortalTarget={
-                isMobileLayout
-                  ? undefined
-                  : document.getElementById("app-shell")
-              }
             />
           </FilterSection>
         </div>

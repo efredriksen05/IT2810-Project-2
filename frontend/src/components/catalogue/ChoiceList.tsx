@@ -36,7 +36,7 @@ export default function ChoiceList({
       {choices.map(({ value, label }) => (
         <label
           key={value}
-          className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-[#333333] dark:text-[#eee9e2]"
+          className="flex cursor-pointer items-start gap-2.5 py-1 text-sm text-[#333333] dark:text-[#eee9e2]"
         >
           <input
             type={type}
@@ -44,7 +44,7 @@ export default function ChoiceList({
             value={value}
             checked={selected.includes(value)}
             onChange={(event) => handleChange(value, event.target.checked)}
-            className="h-4 w-4 shrink-0 cursor-pointer accent-[#80766f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:accent-[#a99b8d] dark:focus-visible:outline-[#e6dfd6]"
+            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#80766f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:accent-[#a99b8d] dark:focus-visible:outline-[#e6dfd6]"
           />
           {label}
         </label>

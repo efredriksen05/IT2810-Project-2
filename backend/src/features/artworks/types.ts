@@ -23,6 +23,7 @@ export type ArtworkFacetFilters = {
   artists?: string[] | null;
   countries?: string[] | null;
   cultures?: string[] | null;
+  origins?: string[] | null;
   artPeriods?: string[] | null;
   period?: ArtworkPeriod;
   dateFrom?: number | null;
@@ -31,7 +32,7 @@ export type ArtworkFacetFilters = {
 
 // Defines the filter categories that can be excluded
 export type ArtworkFacet =
-  "artists" | "countries" | "cultures" | "artPeriods" | "time";
+  "artists" | "countries" | "cultures" | "origins" | "artPeriods" | "time";
 
 // Combines artwork filters with pagination and sorting options
 export type ArtworkQueryArgs = ArtworkFacetFilters & {

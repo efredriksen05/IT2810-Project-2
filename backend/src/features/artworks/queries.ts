@@ -80,6 +80,47 @@ async function countFacetOptions(
   return rows.filter(({ value }) => value.trim() !== "");
 }
 
+// Returns origin options, combining each artwork's country and culture
+async function countOriginOptions(db: Db, filter: Filter<ArtworkDocument>) {
+  const trimmedText = (field: "country" | "culture") => ({
+    $cond: [
+      { $eq: [{ $type: `$${field}` }, "string"] },
+      { $trim: { input: `$${field}` } },
+      "",
+    ],
+  });
+
+  return db
+    .collection<ArtworkDocument>("met_artworks")
+    .aggregate<{ value: string; count: number }>([
+      // Applies the currently selected filters
+      { $match: filter },
+
+      // Collects the country and culture, counting a shared value only once
+      {
+        $project: {
+          value: {
+            $setUnion: [[trimmedText("country"), trimmedText("culture")]],
+          },
+        },
+      },
+      { $unwind: "$value" },
+
+      // Excludes empty values
+      { $match: { value: { $regex: "\\S" } } },
+
+      // Groups identical values and counts matching artworks
+      { $group: { _id: "$value", count: { $sum: 1 } } },
+
+      // Sorts the options alphabetically
+      { $sort: { _id: 1 } },
+
+      // Returns each option with its value and count
+      { $project: { _id: 0, value: "$_id", count: 1 } },
+    ])
+    .toArray();
+}
+
 // Returns available filter options and their artwork counts
 export async function getArtworkFilterOptions(
   db: Db,
@@ -89,6 +130,7 @@ export async function getArtworkFilterOptions(
     artists,
     countries,
     cultures,
+    origins,
     artPeriods,
     period,
     dateFrom,
@@ -100,6 +142,7 @@ export async function getArtworkFilterOptions(
     artists,
     countries,
     cultures,
+    origins,
     artPeriods,
     period,
     dateFrom,
@@ -107,18 +150,24 @@ export async function getArtworkFilterOptions(
   };
 
   // Fetches filter options in parallel, excluding each option's own category
-  const [artistOptions, countryOptions, cultureOptions, artPeriodOptions] =
-    await Promise.all([
-      countFacetOptions(
-        db,
-        "artist_display",
-        makeArtworkFilter(filters, "artists"),
-        artistSearch ?? "",
-      ),
-      countFacetOptions(db, "country", makeArtworkFilter(filters, "countries")),
-      countFacetOptions(db, "culture", makeArtworkFilter(filters, "cultures")),
-      countFacetOptions(db, "period", makeArtworkFilter(filters, "artPeriods")),
-    ]);
+  const [
+    artistOptions,
+    countryOptions,
+    cultureOptions,
+    originOptions,
+    artPeriodOptions,
+  ] = await Promise.all([
+    countFacetOptions(
+      db,
+      "artist_display",
+      makeArtworkFilter(filters, "artists"),
+      artistSearch ?? "",
+    ),
+    countFacetOptions(db, "country", makeArtworkFilter(filters, "countries")),
+    countFacetOptions(db, "culture", makeArtworkFilter(filters, "cultures")),
+    countOriginOptions(db, makeArtworkFilter(filters, "origins")),
+    countFacetOptions(db, "period", makeArtworkFilter(filters, "artPeriods")),
+  ]);
   // Applies all selected filters except the time filter
   const timeFilter = makeArtworkFilter(filters, "time");
 
@@ -150,6 +199,7 @@ export async function getArtworkFilterOptions(
     artists: artistOptions,
     countries: countryOptions,
     cultures: cultureOptions,
+    origins: originOptions,
     artPeriods: artPeriodOptions,
     periods: periodOptions.filter((option) => option.count > 0),
   };

@@ -224,6 +224,38 @@ describe("refactored artwork queries against MongoDB", () => {
     expect(sorted.artworks.map((row) => row.id)).toEqual([5, 3, 1, 2, 4]);
   });
 
+  it.each([
+    { origins: ["French"], expectedIds: [1, 3, 5] },
+    { origins: ["UK"], expectedIds: [2, 4] },
+    { origins: ["France", "British"], expectedIds: [1, 2, 3, 4, 5] },
+  ])(
+    "filters origins by country or culture: $origins",
+    async ({ origins, expectedIds }) => {
+      const result = await list({ limit: 100, offset: 0, origins });
+      expect(result.artworks.map((row) => row.id)).toEqual(expectedIds);
+    },
+  );
+
+  it("combines countries and cultures into origin facet counts", async () => {
+    const forAlice = await resolvers.artworkFilterOptions(null, {
+      artists: ["Alice"],
+    });
+    expect(forAlice.origins).toEqual([
+      { value: "France", count: 2 },
+      { value: "French", count: 2 },
+    ]);
+
+    const withOwnSelection = await resolvers.artworkFilterOptions(null, {
+      origins: ["UK"],
+    });
+    expect(withOwnSelection.origins).toEqual([
+      { value: "British", count: 2 },
+      { value: "France", count: 3 },
+      { value: "French", count: 3 },
+      { value: "UK", count: 2 },
+    ]);
+  });
+
   it("computes facet counts using the other filters while omitting its own", async () => {
     const facets = await resolvers.artworkFilterOptions(null, {
       countries: ["France"],

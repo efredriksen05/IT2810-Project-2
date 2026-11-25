@@ -134,7 +134,7 @@ export function makeArtworkFilter(
 
   // Helper function for filtering by country, culture or art period
   const addNormalizedFilter = (
-    facet: Exclude<ArtworkFacet, "artists" | "time">,
+    facet: Exclude<ArtworkFacet, "artists" | "origins" | "time">,
     field: "country" | "culture" | "period",
     values?: string[] | null,
   ) => {
@@ -171,6 +171,18 @@ export function makeArtworkFilter(
         ? [filters.culture]
         : undefined,
   );
+
+  // Filters by selected origins, which match either the country or the culture
+  if (omit !== "origins" && filters.origins?.length) {
+    const origins = filters.origins;
+    parts.push({
+      $or: (["country", "culture"] as const).map((field) => ({
+        $expr: {
+          $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, origins],
+        },
+      })),
+    });
+  }
 
   // Filters by selected art periods (supports one or multiple periods)
   addNormalizedFilter(

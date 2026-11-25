@@ -29,6 +29,7 @@ export const typeDefs = `#graphql
     artists: [ArtworkFilterOption!]!
     countries: [ArtworkFilterOption!]!
     cultures: [ArtworkFilterOption!]!
+    origins: [ArtworkFilterOption!]!
     artPeriods: [ArtworkFilterOption!]!
     periods: [ArtworkFilterOption!]!
   }
@@ -96,6 +97,7 @@ export const typeDefs = `#graphql
       countries: [String!]
       culture: String
       cultures: [String!]
+      origins: [String!]
       artPeriod: String
       artPeriods: [String!]
       sort: ArtworkSort
@@ -120,6 +122,7 @@ export const typeDefs = `#graphql
       artists: [String!]
       countries: [String!]
       cultures: [String!]
+      origins: [String!]
       artPeriods: [String!]
       period: ArtworkPeriod
       dateFrom: Int

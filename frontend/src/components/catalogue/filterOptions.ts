@@ -24,3 +24,27 @@ export const periodOptions: { value: ArtworkPeriod | ""; label: string }[] = [
   { value: "YEARS_1800_1899", label: "1800s" },
   { value: "YEARS_1900_PLUS", label: "1900 and later" },
 ];
+
+// Short text for the chosen sort order, or nothing for the default order.
+export function sortSummary(sort: ArtworkSort | undefined) {
+  return sort
+    ? sortOptions.find((option) => option.value === sort)?.label
+    : undefined;
+}
+
+// Short text for the chosen time period or year range, or nothing for any time.
+export function timeSummary(
+  period: ArtworkPeriod | undefined,
+  dateFrom: number | undefined,
+  dateTo: number | undefined,
+) {
+  if (period) {
+    return periodOptions.find((option) => option.value === period)?.label;
+  }
+  if (dateFrom !== undefined && dateTo !== undefined) {
+    return `${dateFrom}–${dateTo}`;
+  }
+  if (dateFrom !== undefined) return `From ${dateFrom}`;
+  if (dateTo !== undefined) return `Until ${dateTo}`;
+  return undefined;
+}

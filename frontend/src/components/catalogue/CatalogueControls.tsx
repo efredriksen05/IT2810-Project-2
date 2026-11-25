@@ -6,7 +6,12 @@ import FacetFilter from "./FacetFilter";
 import DateRangeFilter from "./DateRangeFilter";
 import CatalogueSelect from "./CatalogueSelect";
 import ChoiceList from "./ChoiceList";
-import { sortOptions, periodOptions } from "./filterOptions";
+import {
+  sortOptions,
+  periodOptions,
+  sortSummary,
+  timeSummary,
+} from "./filterOptions";
 import { useArtworkFacets } from "../../hooks/artwork/useArtworkFacets";
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
@@ -168,6 +173,7 @@ export default function CatalogueControls({
         <div className="min-w-0 flex-1 overflow-x-hidden scrollbar-subtle lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:px-2">
           <FilterSection
             title="Sort"
+            selectedLabel={sortSummary(sort)}
             open={openSections.has("sort")}
             onToggle={() => toggleSection("sort")}
           >
@@ -191,6 +197,7 @@ export default function CatalogueControls({
 
           <FilterSection
             title="Art periods"
+            selectedCount={selectedArtPeriods.length}
             open={openSections.has("artPeriod")}
             onToggle={() => toggleSection("artPeriod")}
           >
@@ -208,6 +215,7 @@ export default function CatalogueControls({
 
           <FilterSection
             title="Country"
+            selectedCount={selectedOrigins.length}
             open={openSections.has("origin")}
             onToggle={() => toggleSection("origin")}
           >
@@ -225,6 +233,7 @@ export default function CatalogueControls({
 
           <FilterSection
             title="Time travel"
+            selectedLabel={timeSummary(period, dateFrom, dateTo)}
             open={openSections.has("period")}
             onToggle={() => toggleSection("period")}
           >
@@ -272,6 +281,7 @@ export default function CatalogueControls({
 
           <FilterSection
             title="Artists"
+            selectedCount={selectedArtists.length}
             open={openSections.has("artists")}
             onToggle={() => toggleSection("artists")}
           >

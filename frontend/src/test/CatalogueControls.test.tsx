@@ -151,6 +151,32 @@ describe("CatalogueControls filters", () => {
     expect(onArtistChange).toHaveBeenCalledWith(["Hokusai"]);
   });
 
+  it("marks closed sections that have active filters", () => {
+    render(
+      <CatalogueControls
+        {...createProps({
+          showFilters: true,
+          sort: "TITLE_ASC",
+          artPeriods: ["Mughal", "Edo"],
+          origins: ["India"],
+          dateFrom: 1700,
+          dateTo: 1850,
+        })}
+      />,
+      { wrapper: MemoryRouter },
+    );
+
+    // The title stays the button's name, and the selection is its description.
+    const section = (name: string) => screen.getByRole("button", { name });
+    expect(section("Sort")).toHaveAccessibleDescription("Title: A-Z");
+    expect(section("Art periods")).toHaveAccessibleDescription("2 selected");
+    expect(section("Country")).toHaveAccessibleDescription("1 selected");
+    expect(section("Time travel")).toHaveAccessibleDescription("1700–1850");
+    expect(section("Artists")).not.toHaveAttribute("aria-describedby");
+    expect(section("Art periods")).toHaveAttribute("aria-expanded", "false");
+    expect(section("Art periods")).toHaveTextContent("2");
+  });
+
   it("opens multiple filter categories independently", async () => {
     const user = userEvent.setup();
     render(<CatalogueControls {...createProps({ showFilters: true })} />, {
@@ -238,7 +264,10 @@ describe("CatalogueControls filters", () => {
         .slice(0, 3)
         .map((box) => box.getAttribute("value")),
     ).toEqual(["Period 7", "Period 3", "Period 1"]);
-    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    // The count under the list, not the section button's description.
+    expect(
+      screen.getByText("2 selected", { selector: "div > span" }),
+    ).toBeInTheDocument();
 
     // Selected options that do not match the search are hidden while searching.
     const search = screen.getByRole("searchbox", {

@@ -43,7 +43,7 @@ export default function CatalogueToolbar({
       <div
         id="catalogue-controls"
         tabIndex={-1}
-        className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#1d1c1a]/90 lg:flex lg:gap-5 lg:px-4 lg:py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="sticky top-0 z-30 col-span-full row-start-1 hidden min-h-16 flex-wrap items-center gap-3 border-y border-[#dedbd8] bg-white/95 px-3 py-3 backdrop-blur dark:border-[#46413c] dark:bg-[#171615]/95 lg:flex lg:gap-5 lg:px-4 lg:py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
       >
         <button
           type="button"
@@ -98,7 +98,7 @@ export default function CatalogueToolbar({
         </p>
       </div>
       <div
-        className={`fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[#dedbd8] bg-white/95 p-2 shadow-lg backdrop-blur transition duration-200 dark:border-[#46413c] dark:bg-[#1d1c1a]/95 lg:hidden ${galleryVisible && !paginationVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0"}`}
+        className={`fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[#dedbd8] bg-white/95 p-2 shadow-lg backdrop-blur transition duration-200 dark:border-[#46413c] dark:bg-[#171615]/95 lg:hidden ${galleryVisible && !paginationVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0"}`}
       >
         <button
           type="button"

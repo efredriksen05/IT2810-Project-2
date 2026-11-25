@@ -1,7 +1,11 @@
 import type { Db, Filter } from "mongodb";
 import type { ArtworkDocument } from "../../types/documents.js";
 import type { ArtworkFacetFilters, ArtworkQueryArgs } from "./types.js";
-import { makeArtworkFilter, makePeriodFilter } from "./filters.js";
+import {
+  comparableText,
+  makeArtworkFilter,
+  makePeriodFilter,
+} from "./filters.js";
 import { getArtworkSort } from "./sorting.js";
 import { normalizeOrigin, OTHER_ORIGIN, originsOf } from "./origins.js";
 import { validatePagination } from "../../validation/pagination.js";
@@ -69,11 +73,25 @@ async function countFacetOptions(
       // Groups identical values and counts matching artworks
       { $group: { _id: "$value", count: { $sum: 1 } } },
 
-      // Sorts the options alphabetically
-      { $sort: { _id: 1 } },
+      // Merges values that only differ in letter case or dash style, such as
+      // "Edo Period (1615-1868)" and "Edo period (1615–1868)", and shows the
+      // most common spelling. Artist names keep their exact spelling.
+      ...(field === "artist_display"
+        ? [{ $project: { _id: 0, value: "$_id", count: 1 } }]
+        : [
+            { $sort: { count: -1, _id: 1 } },
+            {
+              $group: {
+                _id: comparableText("$_id"),
+                value: { $first: "$_id" },
+                count: { $sum: "$count" },
+              },
+            },
+            { $project: { _id: 0, value: 1, count: 1 } },
+          ]),
 
-      // Returns each option with its value and count
-      { $project: { _id: 0, value: "$_id", count: 1 } },
+      // Sorts the options alphabetically
+      { $sort: { value: 1 } },
     ])
     .toArray();
 

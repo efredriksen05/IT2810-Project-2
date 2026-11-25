@@ -87,6 +87,31 @@ export function makePeriodFilter(
   }
 }
 
+// En and em dashes are written as a plain hyphen when values are compared
+const DASHES = ["–", "—"];
+
+// Returns a value in the form used to compare filter options, so spellings
+// that only differ in letter case, spacing or dash style count as the same.
+export function comparableValue(value: string) {
+  return DASHES.reduce(
+    (text, dash) => text.replaceAll(dash, "-"),
+    value.trim().toLowerCase(),
+  );
+}
+
+// The same as comparableValue, as a MongoDB expression for a field.
+export function comparableText(input: unknown) {
+  return {
+    $reduce: {
+      input: DASHES,
+      initialValue: { $toLower: { $trim: { input } } },
+      in: {
+        $replaceAll: { input: "$$value", find: "$$this", replacement: "-" },
+      },
+    },
+  };
+}
+
 /**
  * Builds a MongoDB filter based on the selected artwork filters.
  * Optionally skips one filter category using omit.
@@ -141,11 +166,14 @@ export function makeArtworkFilter(
     // Skips the filter if omitted or no values are selected
     if (omit === facet || !values?.length) return;
 
-    // Checks if the field value matches any selected value
-    // Removes extra spaces and handles missing values
+    // Checks if the field value matches any selected value, ignoring extra
+    // spaces, missing values, letter case and dash style, like the options do
     parts.push({
       $expr: {
-        $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, values],
+        $in: [
+          comparableText({ $ifNull: [`$${field}`, ""] }),
+          values.map(comparableValue),
+        ],
       },
     });
   };

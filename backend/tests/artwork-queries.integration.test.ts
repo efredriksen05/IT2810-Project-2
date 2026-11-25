@@ -161,6 +161,34 @@ describe("refactored artwork queries against MongoDB", () => {
     });
   });
 
+  it("groups art periods that only differ in letter case or dash style", async () => {
+    const caseDb = client.db(`artex_case_${randomUUID()}`);
+    const caseResolvers = createArtworkResolvers(caseDb);
+    try {
+      await caseDb.collection("met_artworks").insertMany([
+        { id: 1, title: "A", period: "Edo period (1615–1868)" },
+        { id: 2, title: "B", period: "Edo period (1615–1868) " },
+        { id: 3, title: "C", period: "Edo Period (1615-1868)" },
+        { id: 4, title: "D", period: "Late Republic" },
+      ]);
+
+      const facets = await caseResolvers.artworkFilterOptions(null, {});
+      expect(facets.artPeriods).toEqual([
+        { value: "Edo period (1615–1868)", count: 3 },
+        { value: "Late Republic", count: 1 },
+      ]);
+
+      const result = await caseResolvers.artworks(null, {
+        limit: 100,
+        offset: 0,
+        artPeriods: ["Edo Period (1615-1868)"],
+      });
+      expect(result.artworks.map((row) => row.id)).toEqual([1, 2, 3]);
+    } finally {
+      await caseDb.dropDatabase();
+    }
+  });
+
   it("returns null when the database has no dated artworks", async () => {
     const emptyResolvers = createArtworkResolvers(
       client.db(`artex_empty_${randomUUID()}`),

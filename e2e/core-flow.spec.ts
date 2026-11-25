@@ -86,9 +86,10 @@ test("core user flow", async ({ page }) => {
     }),
   ).toBeVisible();
 
+  // Signed-out users are asked to sign in before adding to a gallery.
   await expect(
     page.getByRole("button", {
-      name: "Add artwork to gallery",
+      name: "Sign in to add this artwork to a gallery",
     }),
   ).toBeVisible();
 

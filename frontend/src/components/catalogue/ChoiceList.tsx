@@ -30,9 +30,9 @@ export default function ChoiceList({
 
   return (
     <fieldset className="m-0 grid gap-1 border-0 p-0">
-      <legend className="mb-1 p-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
-        {legend}
-      </legend>
+      {/* The section title already names the filter, so the legend is only
+          read by screen readers. */}
+      <legend className="sr-only">{legend}</legend>
       {choices.map(({ value, label }) => (
         <label
           key={value}

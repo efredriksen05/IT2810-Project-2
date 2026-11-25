@@ -39,18 +39,21 @@ export default function FacetFilter({
   menuPortalTarget,
   menuPlacement = "bottom",
 }: FacetFilterProps) {
+  const isSearching = searching || Boolean(inputValue);
   const selectOptions = options.map(({ value, count }) => ({
     value,
     label: `${value} (${count})`,
   }));
+  // Selected values without matching artworks stay visible so they can be
+  // removed, and show (0) once the options are up to date. While searching,
+  // the options only cover the search, so no count is shown.
   const selectedOptions = selected.map(
     (value) =>
       selectOptions.find((option) => option.value === value) ?? {
         value,
-        label: value,
+        label: loading || isSearching ? value : `${value} (0)`,
       },
   );
-  // Selected values without matching artworks stay visible so they can be removed.
   const choices = [
     ...selectOptions,
     ...selectedOptions.filter(
@@ -58,7 +61,6 @@ export default function FacetFilter({
     ),
   ];
 
-  const isSearching = searching || Boolean(inputValue);
   const fewChoices = !isSearching && choices.length <= MAX_DIRECT_OPTIONS;
   // Keep the current layout while options load, so the filter does not flicker.
   const [showChoices, setShowChoices] = useState(fewChoices && !loading);
@@ -71,29 +73,20 @@ export default function FacetFilter({
   const waitingForOptions = loading && options.length === 0 && !isSearching;
 
   return (
-    <div className="grid gap-2 pb-4 pt-0.5">
+    // minmax(0, 1fr) stops long selected values from widening the panel.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2 pb-4 pt-0.5">
       {waitingForOptions ? (
-        <>
-          <p className="m-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
-            {label}
-          </p>
-          <p
-            role="status"
-            className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]"
-          >
-            Updating available {plural}...
-          </p>
-        </>
+        <p
+          role="status"
+          className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]"
+        >
+          Updating available {plural}...
+        </p>
       ) : showChoices && choices.length === 0 ? (
         // Nothing to choose, so show a message instead of an empty dropdown.
-        <>
-          <p className="m-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
-            {label}
-          </p>
-          <p className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]">
-            No {plural} with matching artworks
-          </p>
-        </>
+        <p className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]">
+          No {plural} with matching artworks
+        </p>
       ) : showChoices ? (
         <ChoiceList
           name={id}
@@ -105,10 +98,8 @@ export default function FacetFilter({
         />
       ) : (
         <>
-          <label
-            htmlFor={id}
-            className="text-xs text-[#80766f] dark:text-[#b6aaa0]"
-          >
+          {/* The section title already names the filter visually. */}
+          <label htmlFor={id} className="sr-only">
             {label}
           </label>
           <CatalogueSelect

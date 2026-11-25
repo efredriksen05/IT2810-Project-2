@@ -312,6 +312,25 @@ describe("CatalogueControls filters", () => {
     expect(onOriginChange).toHaveBeenCalledWith(["India", "France"]);
   });
 
+  it("shows (0) for a selected art period without matches in the dropdown", async () => {
+    const user = userEvent.setup();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: { ...facetOptions, artPeriods: manyOptions("Period", 6) },
+      loading: false,
+      error: "",
+    });
+    render(
+      <CatalogueControls
+        {...createProps({ showFilters: true, artPeriods: ["Middle Kingdom"] })}
+      />,
+      { wrapper: MemoryRouter },
+    );
+
+    await user.click(screen.getByRole("button", { name: "Art periods" }));
+
+    expect(screen.getByText("Middle Kingdom (0)")).toBeInTheDocument();
+  });
+
   it("keeps an unavailable selected origin visible and removable", async () => {
     const user = userEvent.setup();
     const onOriginChange = vi.fn();
@@ -328,7 +347,7 @@ describe("CatalogueControls filters", () => {
 
     await user.click(screen.getByRole("button", { name: "Country" }));
 
-    const japan = screen.getByRole("checkbox", { name: "Japan" });
+    const japan = screen.getByRole("checkbox", { name: "Japan (0)" });
     expect(japan).toBeChecked();
     await user.click(japan);
     expect(onOriginChange).toHaveBeenCalledWith(["India"]);

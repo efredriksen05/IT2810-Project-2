@@ -21,7 +21,7 @@ export default function FilterSection({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent py-4 pr-4 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#eee9e2]"
+        className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between border-0 bg-transparent py-4 pl-2 pr-3 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#eee9e2]"
       >
         <span>{title}</span>
         <span

@@ -16,11 +16,12 @@ export default function CatalogueSelect<
         input: () => "m-0.5 py-0.5 text-[#333333] dark:text-[#eee9e2]",
         placeholder: () => "mx-0.5 text-[#808080] dark:text-[#aaa198]",
         singleValue: () => "mx-0.5 text-[#333333] dark:text-[#eee9e2]",
-        indicatorsContainer: () => "text-[#cccccc] dark:text-[#8e857c]",
+        // Match the section arrows so the selects do not look disabled.
+        indicatorsContainer: () => "text-[#282523] dark:text-[#eee9e2]",
         dropdownIndicator: () =>
-          "p-2 hover:text-[#666666] dark:hover:text-[#c0b8af]",
+          "p-2 hover:text-[#80766f] dark:hover:text-[#a99b8d]",
         clearIndicator: () =>
-          "p-2 hover:text-[#666666] dark:hover:text-[#c0b8af]",
+          "p-2 hover:text-[#80766f] dark:hover:text-[#a99b8d]",
         indicatorSeparator: () => "my-2 w-px bg-[#cccccc] dark:bg-[#494540]",
         menu: () =>
           "z-10! my-2 rounded-[2px] border border-black/10 bg-white shadow-lg dark:border-white/10 dark:bg-[#242321]",

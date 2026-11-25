@@ -20,7 +20,7 @@ const paginationArtworks: ArtworkDocument[] = Array.from(
   (_, index) => ({
     id: 10_000_000 + index,
     title: `E2E Study ${String(index + 1).padStart(2, "0")}`,
-    country: index < 14 ? "E2E Test Country" : "E2E Other Country",
+    country: index < 14 ? "Norway" : "Iceland",
   }),
 );
 

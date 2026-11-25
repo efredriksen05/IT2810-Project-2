@@ -1,6 +1,25 @@
+import countries from "i18n-iso-countries";
+
 // Groups the many country and culture spellings in the Met data into one
 // origin per present-day country, so "American", "United States" and
 // "India (Rajasthan, Mewar)" each become a single filter option.
+// Values that are not a known country or region are grouped under "Other".
+
+export const OTHER_ORIGIN = "Other";
+
+// Cultures and regions without one present-day country that are still useful
+// filter options. Every other origin must be a country the package knows.
+const KNOWN_REGIONS = new Set([
+  "Africa",
+  "Byzantine",
+  "Central Asia",
+  "Greek",
+  "Korea",
+  "Roman",
+  "Sasanian",
+  "Spanish Colonial",
+  "Tibet",
+]);
 
 // Maps nationalities, regions and old names to the origin they belong to.
 const ORIGIN_ALIASES: Record<string, string> = {
@@ -46,9 +65,18 @@ export function normalizeOrigin(value: string): string[] {
     .split(/\s+and\s+/i)
     .map((part) => part.trim())
     .filter(Boolean)
-    .map((part) => ORIGIN_ALIASES[part.toLowerCase()] ?? capitalize(part));
+    .map((part) => ORIGIN_ALIASES[part.toLowerCase()] ?? capitalize(part))
+    .map((origin) => (isKnownOrigin(origin) ? origin : OTHER_ORIGIN));
 
   return [...new Set(origins)];
+}
+
+// Checks if an origin is a country name or one of the known regions.
+function isKnownOrigin(origin: string) {
+  return (
+    KNOWN_REGIONS.has(origin) ||
+    countries.getAlpha2Code(origin, "en") !== undefined
+  );
 }
 
 // Returns every origin for an artwork, combining its country and culture.

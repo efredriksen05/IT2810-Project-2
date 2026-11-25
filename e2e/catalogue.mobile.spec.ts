@@ -34,7 +34,7 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   // The seed has only a few origins, so they are shown directly as checkboxes.
   const origins = panel.getByRole("group", { name: "Origin" });
   const origin = origins.getByRole("checkbox", {
-    name: "E2E Test Country (14)",
+    name: "Norway (14)",
   });
   await expect(origin).toBeVisible();
   await page.keyboard.press("Tab");
@@ -56,7 +56,7 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   const titles = results.getByRole("heading", { level: 3 });
   const title = (number: number) =>
     `E2E Study ${String(number).padStart(2, "0")}`;
-  await expect(page).toHaveURL(/origin=E2E\+Test\+Country/);
+  await expect(page).toHaveURL(/origin=Norway/);
   await expect(titles).toHaveText(
     Array.from({ length: 12 }, (_, index) => title(index + 1)),
   );
@@ -92,7 +92,7 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
 
   const catalogueUrl = new URL(page.url());
   expect(Object.fromEntries(catalogueUrl.searchParams)).toEqual({
-    origin: "E2E Test Country",
+    origin: "Norway",
     sort: "TITLE_DESC",
     page: "2",
   });

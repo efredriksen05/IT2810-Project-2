@@ -3,7 +3,7 @@ import type { ArtworkDocument } from "../../types/documents.js";
 import type { ArtworkFacetFilters, ArtworkQueryArgs } from "./types.js";
 import { makeArtworkFilter, makePeriodFilter } from "./filters.js";
 import { getArtworkSort } from "./sorting.js";
-import { normalizeOrigin, originsOf } from "./origins.js";
+import { normalizeOrigin, OTHER_ORIGIN, originsOf } from "./origins.js";
 import { validatePagination } from "../../validation/pagination.js";
 
 // Returns unique, non-empty values for a selected artwork field
@@ -105,9 +105,14 @@ async function countOriginOptions(db: Db, filter: Filter<ArtworkDocument>) {
     }
   }
 
+  // Sorts the options alphabetically, with Other last
   return [...counts]
     .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => a.value.localeCompare(b.value, "en"));
+    .sort(
+      (a, b) =>
+        Number(a.value === OTHER_ORIGIN) - Number(b.value === OTHER_ORIGIN) ||
+        a.value.localeCompare(b.value, "en"),
+    );
 }
 
 // Replaces the selected origins with every country and culture value that

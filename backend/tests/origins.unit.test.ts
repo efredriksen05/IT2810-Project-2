@@ -34,10 +34,30 @@ describe("artwork origins", () => {
     expect(normalizeOrigin(value)).toEqual(expected);
   });
 
+  it.each([
+    ["Norwegian", ["Other"]],
+    ["Bengal", ["Other"]],
+    ["Atlantis (?)", ["Other"]],
+    ["Other", ["Other"]],
+  ])("groups the unknown origin %s under Other", (value, expected) => {
+    expect(normalizeOrigin(value)).toEqual(expected);
+  });
+
+  it.each(["Roman", "Byzantine", "Sasanian", "Greek", "Korea", "Tibet"])(
+    "keeps the known region %s as its own origin",
+    (value) => {
+      expect(normalizeOrigin(value)).toEqual([value]);
+    },
+  );
+
   it("counts an artwork once when its country and culture agree", () => {
     expect(originsOf("United States", "American")).toEqual(["United States"]);
     expect(originsOf("France", "Italian")).toEqual(["France", "Italy"]);
     expect(originsOf(null, " Japan ")).toEqual(["Japan"]);
     expect(originsOf(undefined, "")).toEqual([]);
+  });
+
+  it("also lists an artwork under Other when one of its values is unknown", () => {
+    expect(originsOf("Norway", "Norwegian")).toEqual(["Norway", "Other"]);
   });
 });

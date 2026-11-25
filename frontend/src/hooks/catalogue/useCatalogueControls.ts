@@ -6,8 +6,7 @@ import {
   type SubmitEvent,
 } from "react";
 
-type FilterSection =
-  "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
+type FilterSection = "sort" | "artists" | "period" | "origin" | "artPeriod";
 
 type ControlsOptions = {
   search: string;

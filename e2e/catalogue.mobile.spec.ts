@@ -27,25 +27,36 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   await expect(sortSection).toBeFocused();
 
   const countrySection = panel.getByRole("button", {
-    name: "Around the world",
+    name: "Country",
   });
   await countrySection.focus();
   await page.keyboard.press("Enter");
+  // The seed has only a few origins, so they are shown directly as checkboxes.
+  const origins = panel.getByRole("group", { name: "Origin" });
+  const origin = origins.getByRole("checkbox", {
+    name: "Norway (14)",
+  });
+  await expect(origin).toBeVisible();
   await page.keyboard.press("Tab");
-  const country = panel.getByRole("combobox", { name: "Country" });
-  await expect(country).toBeFocused();
-  await page.keyboard.type("E2E Test Country");
-  await expect(
-    panel.getByRole("option", { name: "E2E Test Country (14)" }),
-  ).toBeVisible();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await expect(origins.getByRole("checkbox").first()).toBeFocused();
+  // Tab through at most the five direct choices to reach the test origin.
+  for (
+    let step = 0;
+    step < 5 &&
+    !(await origin.evaluate((element) => element === document.activeElement));
+    step++
+  ) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(origin).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(origin).toBeChecked();
 
   const results = page.getByRole("list", { name: "Artwork results" });
   const titles = results.getByRole("heading", { level: 3 });
   const title = (number: number) =>
     `E2E Study ${String(number).padStart(2, "0")}`;
-  await expect(page).toHaveURL(/country=E2E\+Test\+Country/);
+  await expect(page).toHaveURL(/origin=Norway/);
   await expect(titles).toHaveText(
     Array.from({ length: 12 }, (_, index) => title(index + 1)),
   );
@@ -81,7 +92,7 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
 
   const catalogueUrl = new URL(page.url());
   expect(Object.fromEntries(catalogueUrl.searchParams)).toEqual({
-    country: "E2E Test Country",
+    origin: "Norway",
     sort: "TITLE_DESC",
     page: "2",
   });

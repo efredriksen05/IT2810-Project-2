@@ -59,8 +59,7 @@ export default function ArtCataloguePage() {
     updateQuery,
     handleSearch,
     handleArtistChange,
-    handleCountryChange,
-    handleCultureChange,
+    handleOriginChange,
     handleArtPeriodChange,
     handleSortChange,
     handlePeriodChange,
@@ -68,8 +67,7 @@ export default function ArtCataloguePage() {
     handleReset,
 
     artists,
-    countries,
-    cultures,
+    origins,
     artPeriods,
     sort,
     period,
@@ -100,8 +98,7 @@ export default function ArtCataloguePage() {
     PAGE_SIZE,
     search,
     artists,
-    countries,
-    cultures,
+    origins,
     artPeriods,
     sort,
     period,
@@ -161,10 +158,8 @@ export default function ArtCataloguePage() {
           onSearch={handleSearch}
           artists={artists}
           onArtistChange={handleArtistChange}
-          countries={countries}
-          onCountryChange={handleCountryChange}
-          cultures={cultures}
-          onCultureChange={handleCultureChange}
+          origins={origins}
+          onOriginChange={handleOriginChange}
           artPeriods={artPeriods}
           onArtPeriodChange={handleArtPeriodChange}
           sort={sort}

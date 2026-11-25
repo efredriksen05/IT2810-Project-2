@@ -29,7 +29,7 @@ describe("catalogue period links", () => {
   ])("maps %s to the supported API value %s", (input, expected) => {
     const { result } = renderFilters(`?period=${input}&country=France`);
     expect(result.current.filters.period).toBe(expected);
-    expect(result.current.filters.countries).toEqual(["France"]);
+    expect(result.current.filters.origins).toEqual(["France"]);
   });
 
   it.each(["", "?period=UNKNOWN"])(
@@ -39,6 +39,19 @@ describe("catalogue period links", () => {
       expect(result.current.filters.period).toBeUndefined();
     },
   );
+
+  it("reads old country and culture links as origins and replaces them", () => {
+    const { result } = renderFilters(
+      "?country=Japan&culture=Japan&culture=American",
+    );
+    expect(result.current.filters.origins).toEqual(["Japan", "American"]);
+
+    act(() => result.current.filters.handleOriginChange(["Japan"]));
+    const params = new URLSearchParams(result.current.location.search);
+    expect(params.getAll("origin")).toEqual(["Japan"]);
+    expect(params.has("country")).toBe(false);
+    expect(params.has("culture")).toBe(false);
+  });
 
   it("writes the current period value when a selection changes", () => {
     const { result } = renderFilters("?period=CENTURY_19&country=France");

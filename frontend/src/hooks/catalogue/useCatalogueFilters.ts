@@ -10,13 +10,14 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [artists, setArtists] = useState(() => searchParams.getAll("artist"));
 
-  const [countries, setCountries] = useState(() =>
-    searchParams.getAll("country"),
-  );
-
-  const [cultures, setCultures] = useState(() =>
-    searchParams.getAll("culture"),
-  );
+  // Origin replaced the country and culture filters, so old links still work.
+  const [origins, setOrigins] = useState(() => [
+    ...new Set([
+      ...searchParams.getAll("origin"),
+      ...searchParams.getAll("country"),
+      ...searchParams.getAll("culture"),
+    ]),
+  ]);
 
   const [artPeriods, setArtPeriods] = useState(() =>
     searchParams.getAll("artPeriod"),
@@ -99,16 +100,15 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     updateQuery({ artist: value, page: undefined });
   }
 
-  function handleCountryChange(value: string[]) {
-    setCountries(value);
+  function handleOriginChange(value: string[]) {
+    setOrigins(value);
     setPage(1);
-    updateQuery({ country: value, page: undefined });
-  }
-
-  function handleCultureChange(value: string[]) {
-    setCultures(value);
-    setPage(1);
-    updateQuery({ culture: value, page: undefined });
+    updateQuery({
+      origin: value,
+      country: undefined,
+      culture: undefined,
+      page: undefined,
+    });
   }
 
   function handleArtPeriodChange(value: string[]) {
@@ -155,8 +155,7 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
   function handleReset() {
     setSearch("");
     setArtists([]);
-    setCountries([]);
-    setCultures([]);
+    setOrigins([]);
     setArtPeriods([]);
     setSort(undefined);
     setPeriod(undefined);
@@ -170,8 +169,7 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     updateQuery,
     handleSearch,
     handleArtistChange,
-    handleCountryChange,
-    handleCultureChange,
+    handleOriginChange,
     handleArtPeriodChange,
     handleSortChange,
     handlePeriodChange,
@@ -182,10 +180,8 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     setSearch,
     artists,
     setArtists,
-    countries,
-    setCountries,
-    cultures,
-    setCultures,
+    origins,
+    setOrigins,
     artPeriods,
     setArtPeriods,
     sort,

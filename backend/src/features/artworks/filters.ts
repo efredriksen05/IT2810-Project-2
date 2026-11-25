@@ -87,6 +87,31 @@ export function makePeriodFilter(
   }
 }
 
+// En and em dashes are written as a plain hyphen when values are compared
+const DASHES = ["–", "—"];
+
+// Returns a value in the form used to compare filter options, so spellings
+// that only differ in letter case, spacing or dash style count as the same.
+function comparableValue(value: string) {
+  return DASHES.reduce(
+    (text, dash) => text.replaceAll(dash, "-"),
+    value.trim().toLowerCase(),
+  );
+}
+
+// The same as comparableValue, as a MongoDB expression for a field.
+export function comparableText(input: unknown) {
+  return {
+    $reduce: {
+      input: DASHES,
+      initialValue: { $toLower: { $trim: { input } } },
+      in: {
+        $replaceAll: { input: "$$value", find: "$$this", replacement: "-" },
+      },
+    },
+  };
+}
+
 /**
  * Builds a MongoDB filter based on the selected artwork filters.
  * Optionally skips one filter category using omit.
@@ -134,18 +159,21 @@ export function makeArtworkFilter(
 
   // Helper function for filtering by country, culture or art period
   const addNormalizedFilter = (
-    facet: Exclude<ArtworkFacet, "artists" | "time">,
+    facet: Exclude<ArtworkFacet, "artists" | "origins" | "time">,
     field: "country" | "culture" | "period",
     values?: string[] | null,
   ) => {
     // Skips the filter if omitted or no values are selected
     if (omit === facet || !values?.length) return;
 
-    // Checks if the field value matches any selected value
-    // Removes extra spaces and handles missing values
+    // Checks if the field value matches any selected value, ignoring extra
+    // spaces, missing values, letter case and dash style, like the options do
     parts.push({
       $expr: {
-        $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, values],
+        $in: [
+          comparableText({ $ifNull: [`$${field}`, ""] }),
+          values.map(comparableValue),
+        ],
       },
     });
   };
@@ -171,6 +199,19 @@ export function makeArtworkFilter(
         ? [filters.culture]
         : undefined,
   );
+
+  // Filters by selected origins, which match either the country or the culture.
+  // An empty list means the selected origins match no artworks.
+  if (omit !== "origins" && filters.originValues) {
+    const values = filters.originValues;
+    parts.push({
+      $or: (["country", "culture"] as const).map((field) => ({
+        $expr: {
+          $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, values],
+        },
+      })),
+    });
+  }
 
   // Filters by selected art periods (supports one or multiple periods)
   addNormalizedFilter(

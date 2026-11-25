@@ -161,6 +161,34 @@ describe("refactored artwork queries against MongoDB", () => {
     });
   });
 
+  it("groups art periods that only differ in letter case or dash style", async () => {
+    const caseDb = client.db(`artex_case_${randomUUID()}`);
+    const caseResolvers = createArtworkResolvers(caseDb);
+    try {
+      await caseDb.collection("met_artworks").insertMany([
+        { id: 1, title: "A", period: "Edo period (1615–1868)" },
+        { id: 2, title: "B", period: "Edo period (1615–1868) " },
+        { id: 3, title: "C", period: "Edo Period (1615-1868)" },
+        { id: 4, title: "D", period: "Late Republic" },
+      ]);
+
+      const facets = await caseResolvers.artworkFilterOptions(null, {});
+      expect(facets.artPeriods).toEqual([
+        { value: "Edo period (1615–1868)", count: 3 },
+        { value: "Late Republic", count: 1 },
+      ]);
+
+      const result = await caseResolvers.artworks(null, {
+        limit: 100,
+        offset: 0,
+        artPeriods: ["Edo Period (1615-1868)"],
+      });
+      expect(result.artworks.map((row) => row.id)).toEqual([1, 2, 3]);
+    } finally {
+      await caseDb.dropDatabase();
+    }
+  });
+
   it("returns null when the database has no dated artworks", async () => {
     const emptyResolvers = createArtworkResolvers(
       client.db(`artex_empty_${randomUUID()}`),
@@ -222,6 +250,37 @@ describe("refactored artwork queries against MongoDB", () => {
     expect(range.artworks.map((row) => row.id)).toEqual([1, 2]);
     const sorted = await list({ limit: 100, offset: 0, sort: "YEAR_ASC" });
     expect(sorted.artworks.map((row) => row.id)).toEqual([5, 3, 1, 2, 4]);
+  });
+
+  it.each([
+    { origins: ["France"], expectedIds: [1, 3, 5] },
+    { origins: ["United Kingdom"], expectedIds: [2, 4] },
+    { origins: ["France", "United Kingdom"], expectedIds: [1, 2, 3, 4, 5] },
+    // Old links may still use a raw country or culture value.
+    { origins: ["French"], expectedIds: [1, 3, 5] },
+    { origins: ["Atlantis"], expectedIds: [] },
+  ])(
+    "filters grouped origins by country or culture: $origins",
+    async ({ origins, expectedIds }) => {
+      const result = await list({ limit: 100, offset: 0, origins });
+      expect(result.artworks.map((row) => row.id)).toEqual(expectedIds);
+      expect(result.totalCount).toBe(expectedIds.length);
+    },
+  );
+
+  it("groups countries and cultures into one origin facet", async () => {
+    const forAlice = await resolvers.artworkFilterOptions(null, {
+      artists: ["Alice"],
+    });
+    expect(forAlice.origins).toEqual([{ value: "France", count: 2 }]);
+
+    const withOwnSelection = await resolvers.artworkFilterOptions(null, {
+      origins: ["United Kingdom"],
+    });
+    expect(withOwnSelection.origins).toEqual([
+      { value: "France", count: 3 },
+      { value: "United Kingdom", count: 2 },
+    ]);
   });
 
   it("computes facet counts using the other filters while omitting its own", async () => {

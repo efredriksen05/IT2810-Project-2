@@ -16,8 +16,7 @@ type ArtworksVariables = {
   offset: number;
   search: string;
   artists: string[];
-  countries: string[];
-  cultures: string[];
+  origins: string[];
   artPeriods: string[];
   sort?: ArtworkSort;
   period?: ArtworkPeriod;
@@ -31,8 +30,7 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
     $offset: Int!
     $search: String
     $artists: [String!]
-    $countries: [String!]
-    $cultures: [String!]
+    $origins: [String!]
     $artPeriods: [String!]
     $sort: ArtworkSort
     $period: ArtworkPeriod
@@ -44,8 +42,7 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
       offset: $offset
       search: $search
       artists: $artists
-      countries: $countries
-      cultures: $cultures
+      origins: $origins
       artPeriods: $artPeriods
       sort: $sort
       period: $period
@@ -68,22 +65,20 @@ export function useArtworks(
   pageSize = 12,
   search = "",
   artists: string[] = [],
-  countries: string[] = [],
-  cultures: string[] = [],
+  origins: string[] = [],
   artPeriods: string[] = [],
   sort?: ArtworkSort,
   period?: ArtworkPeriod,
   dateFrom?: number,
   dateTo?: number,
 ) {
-  const { data, loading, error } = useQuery(GET_ARTWORKS, {
+  const { data, previousData, loading, error } = useQuery(GET_ARTWORKS, {
     variables: {
       limit: pageSize,
       offset: (page - 1) * pageSize,
       search,
       artists,
-      countries,
-      cultures,
+      origins,
       artPeriods,
       sort,
       period,
@@ -94,9 +89,13 @@ export function useArtworks(
     notifyOnNetworkStatusChange: true,
   });
 
+  // Keep the previous results on screen while new filters load, so the grid
+  // does not collapse and make the page jump.
+  const result = (data ?? previousData)?.artworks;
+
   return {
-    artworks: data?.artworks?.artworks ?? [],
-    totalCount: data?.artworks?.totalCount ?? 0,
+    artworks: result?.artworks ?? [],
+    totalCount: result?.totalCount ?? 0,
     loading,
     error: error?.message ?? "",
   };

@@ -27,7 +27,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden">
       <img
-        className="block aspect-4/5 w-full object-contain bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-[#302e2a]"
+        className="block aspect-4/5 w-full object-contain bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-transparent"
         src={src}
         alt={alt}
         loading="lazy"
@@ -93,7 +93,7 @@ export default function ArtworkCard({
   }
 
   return (
-    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
+    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-transparent dark:text-[#f3f0ea]">
       <Link
         to={`/artworks/${artwork.id}`}
         data-artwork-id={artwork.id}

@@ -56,7 +56,7 @@ npm start
 Run tests that do not need MongoDB or a running server:
 
 ```bash
-npx vitest run tests/refactor.unit.test.ts tests/normalizeArtworkDates.test.ts tests/profile-images.test.ts
+npx vitest run tests/refactor.unit.test.ts tests/origins.unit.test.ts tests/normalizeArtworkDates.test.ts tests/profile-images.test.ts
 ```
 
 Run database integration tests with the tunnel active:

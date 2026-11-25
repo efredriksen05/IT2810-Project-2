@@ -92,7 +92,7 @@ const DASHES = ["–", "—"];
 
 // Returns a value in the form used to compare filter options, so spellings
 // that only differ in letter case, spacing or dash style count as the same.
-export function comparableValue(value: string) {
+function comparableValue(value: string) {
   return DASHES.reduce(
     (text, dash) => text.replaceAll(dash, "-"),
     value.trim().toLowerCase(),

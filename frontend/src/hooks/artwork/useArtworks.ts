@@ -76,7 +76,7 @@ export function useArtworks(
   dateFrom?: number,
   dateTo?: number,
 ) {
-  const { data, loading, error } = useQuery(GET_ARTWORKS, {
+  const { data, previousData, loading, error } = useQuery(GET_ARTWORKS, {
     variables: {
       limit: pageSize,
       offset: (page - 1) * pageSize,
@@ -94,9 +94,13 @@ export function useArtworks(
     notifyOnNetworkStatusChange: true,
   });
 
+  // Keep the previous results on screen while new filters load, so the grid
+  // does not collapse and make the page jump.
+  const result = (data ?? previousData)?.artworks;
+
   return {
-    artworks: data?.artworks?.artworks ?? [],
-    totalCount: data?.artworks?.totalCount ?? 0,
+    artworks: result?.artworks ?? [],
+    totalCount: result?.totalCount ?? 0,
     loading,
     error: error?.message ?? "",
   };

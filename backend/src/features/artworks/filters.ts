@@ -172,13 +172,14 @@ export function makeArtworkFilter(
         : undefined,
   );
 
-  // Filters by selected origins, which match either the country or the culture
-  if (omit !== "origins" && filters.origins?.length) {
-    const origins = filters.origins;
+  // Filters by selected origins, which match either the country or the culture.
+  // An empty list means the selected origins match no artworks.
+  if (omit !== "origins" && filters.originValues) {
+    const values = filters.originValues;
     parts.push({
       $or: (["country", "culture"] as const).map((field) => ({
         $expr: {
-          $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, origins],
+          $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, values],
         },
       })),
     });

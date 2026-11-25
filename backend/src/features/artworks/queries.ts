@@ -3,6 +3,7 @@ import type { ArtworkDocument } from "../../types/documents.js";
 import type { ArtworkFacetFilters, ArtworkQueryArgs } from "./types.js";
 import { makeArtworkFilter, makePeriodFilter } from "./filters.js";
 import { getArtworkSort } from "./sorting.js";
+import { normalizeOrigin, originsOf } from "./origins.js";
 import { validatePagination } from "../../validation/pagination.js";
 
 // Returns unique, non-empty values for a selected artwork field
@@ -80,45 +81,55 @@ async function countFacetOptions(
   return rows.filter(({ value }) => value.trim() !== "");
 }
 
-// Returns origin options, combining each artwork's country and culture
+// Returns origin options, grouping each artwork's country and culture
 async function countOriginOptions(db: Db, filter: Filter<ArtworkDocument>) {
-  const trimmedText = (field: "country" | "culture") => ({
-    $cond: [
-      { $eq: [{ $type: `$${field}` }, "string"] },
-      { $trim: { input: `$${field}` } },
-      "",
-    ],
-  });
-
-  return db
+  // Counts artworks per country and culture pair, which is a short list
+  const pairs = await db
     .collection<ArtworkDocument>("met_artworks")
-    .aggregate<{ value: string; count: number }>([
-      // Applies the currently selected filters
+    .aggregate<{ _id: { country: unknown; culture: unknown }; count: number }>([
       { $match: filter },
-
-      // Collects the country and culture, counting a shared value only once
       {
-        $project: {
-          value: {
-            $setUnion: [[trimmedText("country"), trimmedText("culture")]],
-          },
+        $group: {
+          _id: { country: "$country", culture: "$culture" },
+          count: { $sum: 1 },
         },
       },
-      { $unwind: "$value" },
-
-      // Excludes empty values
-      { $match: { value: { $regex: "\\S" } } },
-
-      // Groups identical values and counts matching artworks
-      { $group: { _id: "$value", count: { $sum: 1 } } },
-
-      // Sorts the options alphabetically
-      { $sort: { _id: 1 } },
-
-      // Returns each option with its value and count
-      { $project: { _id: 0, value: "$_id", count: 1 } },
     ])
     .toArray();
+
+  // Adds each pair's artworks once to every origin the pair belongs to
+  const counts = new Map<string, number>();
+  for (const { _id, count } of pairs) {
+    for (const origin of originsOf(_id.country, _id.culture)) {
+      counts.set(origin, (counts.get(origin) ?? 0) + count);
+    }
+  }
+
+  return [...counts]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => a.value.localeCompare(b.value, "en"));
+}
+
+// Replaces the selected origins with every country and culture value that
+// belongs to them, so the database can match the original spellings.
+async function withOriginValues<T extends ArtworkFacetFilters>(
+  db: Db,
+  filters: T,
+): Promise<T> {
+  if (!filters.origins?.length) return filters;
+
+  const selected = new Set(originsOf(...filters.origins));
+  const values = [
+    ...(await distinctArtworkValues(db, "country")),
+    ...(await distinctArtworkValues(db, "culture")),
+  ];
+
+  return {
+    ...filters,
+    originValues: values.filter((value) =>
+      normalizeOrigin(value).some((origin) => selected.has(origin)),
+    ),
+  };
 }
 
 // Returns available filter options and their artwork counts
@@ -137,7 +148,7 @@ export async function getArtworkFilterOptions(
     dateTo,
   }: ArtworkFacetFilters & { artistSearch?: string | null },
 ) {
-  const filters = {
+  const filters = await withOriginValues(db, {
     search,
     artists,
     countries,
@@ -147,7 +158,7 @@ export async function getArtworkFilterOptions(
     period,
     dateFrom,
     dateTo,
-  };
+  });
 
   // Fetches filter options in parallel, excluding each option's own category
   const [
@@ -295,7 +306,7 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
   const collection = db.collection<ArtworkDocument>("met_artworks");
 
   // Builds the MongoDB filter based on the selected options
-  const filter = makeArtworkFilter(args);
+  const filter = makeArtworkFilter(await withOriginValues(db, args));
 
   // Gets the selected sort order
   const sortOrder: Record<string, 1 | -1> = prioritizeExactTitle

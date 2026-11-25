@@ -172,6 +172,7 @@ The application currently supports:
 - Case-insensitive search
 - Search submission through a search button to avoid unnecessary requests
 - Artist filtering with debounced artist search
+- Country filtering, where each artwork's country and culture are grouped into one option per country
 - Sorting by title, artist and year
 - Server-side filtering and sorting
 - Pagination of artwork results

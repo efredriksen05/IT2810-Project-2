@@ -157,7 +157,7 @@ describe("CatalogueControls filters", () => {
       wrapper: MemoryRouter,
     });
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
     await user.click(screen.getByRole("button", { name: "Art periods" }));
 
     expect(screen.getByRole("group", { name: "Origin" })).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe("CatalogueControls filters", () => {
       wrapper: MemoryRouter,
     });
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
 
     expect(
       screen.getByRole("checkbox", { name: "India (3)" }),
@@ -191,7 +191,7 @@ describe("CatalogueControls filters", () => {
       wrapper: MemoryRouter,
     });
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
 
     expect(
       screen.getByRole("combobox", { name: "Origin" }),
@@ -206,7 +206,7 @@ describe("CatalogueControls filters", () => {
       wrapper: MemoryRouter,
     });
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
     expect(screen.getByRole("checkbox", { name: "India (3)" })).toBeEnabled();
 
     mockedUseArtworkFacets.mockReturnValue({
@@ -231,7 +231,7 @@ describe("CatalogueControls filters", () => {
       wrapper: MemoryRouter,
     });
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
 
     expect(screen.getByRole("status")).toHaveTextContent(
       "Updating available origins...",
@@ -251,7 +251,7 @@ describe("CatalogueControls filters", () => {
       wrapper: MemoryRouter,
     });
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
 
     expect(
       screen.getByText("No origins with matching artworks"),
@@ -306,7 +306,7 @@ describe("CatalogueControls filters", () => {
       { wrapper: MemoryRouter },
     );
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
     await user.click(screen.getByRole("checkbox", { name: "France (2)" }));
 
     expect(onOriginChange).toHaveBeenCalledWith(["India", "France"]);
@@ -326,7 +326,7 @@ describe("CatalogueControls filters", () => {
       { wrapper: MemoryRouter },
     );
 
-    await user.click(screen.getByRole("button", { name: /Around the world/ }));
+    await user.click(screen.getByRole("button", { name: "Country" }));
 
     const japan = screen.getByRole("checkbox", { name: "Japan" });
     expect(japan).toBeChecked();

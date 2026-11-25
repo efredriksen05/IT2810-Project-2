@@ -26,10 +26,10 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   await page.keyboard.press("Tab");
   await expect(sortSection).toBeFocused();
 
-  const originSection = panel.getByRole("button", {
-    name: "Around the world",
+  const countrySection = panel.getByRole("button", {
+    name: "Country",
   });
-  await originSection.focus();
+  await countrySection.focus();
   await page.keyboard.press("Enter");
   // The seed has only a few origins, so they are shown directly as checkboxes.
   const origins = panel.getByRole("group", { name: "Origin" });

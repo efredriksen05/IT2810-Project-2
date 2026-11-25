@@ -211,7 +211,7 @@ export default function CatalogueControls({
           </FilterSection>
 
           <FilterSection
-            title="Around the world"
+            title="Country"
             open={openSections.has("origin")}
             onToggle={() => toggleSection("origin")}
           >

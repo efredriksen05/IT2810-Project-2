@@ -17,6 +17,8 @@ type FacetFilterProps = {
   searchQuery?: string;
   onSearchQueryChange?: (value: string) => void;
   searching?: boolean;
+  // Lists options with the most artworks first instead of alphabetically.
+  orderByCount?: boolean;
 };
 
 export default function FacetFilter({
@@ -31,9 +33,15 @@ export default function FacetFilter({
   searchQuery,
   onSearchQueryChange,
   searching = false,
+  orderByCount = false,
 }: FacetFilterProps) {
   const isSearching = searching || Boolean(searchQuery);
-  const optionChoices = options.map(({ value, count }) => ({
+  const orderedOptions = orderByCount
+    ? [...options].sort(
+        (a, b) => b.count - a.count || a.value.localeCompare(b.value, "en"),
+      )
+    : options;
+  const optionChoices = orderedOptions.map(({ value, count }) => ({
     value,
     label: `${value} (${count})`,
   }));
@@ -95,6 +103,7 @@ export default function FacetFilter({
           loading={loading}
           query={searchQuery}
           onQueryChange={onSearchQueryChange}
+          orderedByCount={orderByCount}
         />
       )}
       {error && (

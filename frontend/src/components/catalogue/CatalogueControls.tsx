@@ -287,6 +287,7 @@ export default function CatalogueControls({
               searchQuery={artistSearchInput}
               onSearchQueryChange={setArtistSearchInput}
               searching={Boolean(artistSearch)}
+              orderByCount
             />
           </FilterSection>
         </div>

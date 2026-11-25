@@ -256,6 +256,40 @@ describe("CatalogueControls filters", () => {
     expect(onArtPeriodChange).toHaveBeenCalledWith([]);
   });
 
+  it("lists the artists with the most artworks first", async () => {
+    const user = userEvent.setup();
+    mockedUseArtworkFacets.mockReturnValue({
+      options: {
+        ...facetOptions,
+        artists: [
+          ...manyOptions("Artist", 60),
+          { value: "Zed", count: 9 },
+          { value: "Bea", count: 9 },
+          { value: "Mia", count: 4 },
+        ],
+      },
+      loading: false,
+      error: "",
+    });
+    render(<CatalogueControls {...createProps({ showFilters: true })} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Artists" }));
+
+    expect(
+      screen
+        .getAllByRole("checkbox")
+        .slice(0, 3)
+        .map((box) => box.getAttribute("value")),
+    ).toEqual(["Bea", "Zed", "Mia"]);
+    expect(
+      screen.getByText(
+        "Showing the 50 artists with the most artworks. Search to find more.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("lists at most 50 options until the user searches", async () => {
     const user = userEvent.setup();
     mockedUseArtworkFacets.mockReturnValue({

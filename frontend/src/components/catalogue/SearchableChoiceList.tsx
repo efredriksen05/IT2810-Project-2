@@ -15,6 +15,8 @@ type SearchableChoiceListProps = {
   // Set when the search is done by the server, which already filters choices.
   query?: string;
   onQueryChange?: (value: string) => void;
+  // True when choices are ordered by number of artworks, most first.
+  orderedByCount?: boolean;
 };
 
 // Long lists render only this many rows until the user searches.
@@ -32,6 +34,7 @@ export default function SearchableChoiceList({
   loading,
   query: serverQuery,
   onQueryChange,
+  orderedByCount = false,
 }: SearchableChoiceListProps) {
   const [localQuery, setLocalQuery] = useState("");
   const searchesOnServer = onQueryChange !== undefined;
@@ -122,7 +125,10 @@ export default function SearchableChoiceList({
 
       {hiddenCount > 0 && (
         <p className="m-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
-          Showing {listed.length} of {ordered.length}. Search to find more.
+          {orderedByCount
+            ? `Showing the ${listed.length} ${plural} with the most artworks.`
+            : `Showing ${listed.length} of ${ordered.length}.`}{" "}
+          Search to find more.
         </p>
       )}
 

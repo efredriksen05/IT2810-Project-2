@@ -48,6 +48,7 @@ export const typeDefs = `#graphql
     yearBounds: ArtworkYearBounds
   }
 
+  "A user's public details"
   type User {
     id: ID!
     username: String!
@@ -55,11 +56,13 @@ export const typeDefs = `#graphql
     coverImage: String
   }
 
+  "Returned on login. The token is sent as a Bearer token in the Authorization header."
   type AuthPayload {
     user: User!
     token: String!
   }
 
+  "A user's gallery, with the IDs of the artworks saved in it"
   type Gallery {
     id: ID!
     userId: ID!
@@ -67,6 +70,7 @@ export const typeDefs = `#graphql
     artworkIds: [Int!]!
   }
 
+  "A gallery with one page of its artworks"
   type GalleryPage {
     id: ID!
     title: String!
@@ -99,7 +103,7 @@ export const typeDefs = `#graphql
 
   type Query {
     artwork(id: Int!): Artwork
-    hello: String!
+    "The logged-in user"
     me: User!
 
     """
@@ -161,8 +165,10 @@ export const typeDefs = `#graphql
       dateTo: Int
     ): ArtworkFilterOptions!
 
+    "The logged-in user's galleries"
     myGalleries: [Gallery!]!
     
+    "One of the logged-in user's galleries, or null if they have no gallery with this ID"
     gallery(
       id: ID!
       limit: Int!
@@ -170,16 +176,25 @@ export const typeDefs = `#graphql
     ): GalleryPage
   }
 
+  """
+  Everything except register and login requires a logged-in user, and users
+  can only change their own galleries.
+  """
   type Mutation {
     register(username: String!, password: String!): User!
     login(username: String!, password: String!): AuthPayload!
+    "Deletes the account and its galleries. The test account cannot be deleted."
     deleteAccount: Boolean!
     createGallery(title: String!): Gallery!
+    "Adding an artwork that is already in the gallery has no effect"
     addArtworkToGallery(galleryId: ID!, artworkId: Int!): Gallery!
     removeArtworkFromGallery(galleryId: ID!, artworkId: Int!): Gallery!
     renameGallery(galleryId: ID!, title: String!): Gallery!
+    "Returns the ID of the deleted gallery"
     deleteGallery(galleryId: ID!): ID!
+    "Saves a JPEG, PNG or WebP image as a data URL, or removes it when image is null"
     updateProfileImage(image: String): User!
+    "Same as updateProfileImage, for the cover image"
     updateCoverImage(image: String): User!
   }
 `;

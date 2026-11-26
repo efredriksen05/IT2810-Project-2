@@ -1,6 +1,6 @@
 # Environment Setup
 
-The backend requires environment variables for JWT authentication and connecting to the MongoDB database. Follow the guide below if you are unfamiliar with `.env` files or JWT tokens.
+The backend requires environment variables for JWT authentication and connecting to the MongoDB database. Follow the guide below if you are unfamiliar with `.env` files or JWT.
 
 ## Getting started
 
@@ -8,7 +8,7 @@ The `.env` can be set up by following these steps:
 
 1. Create the enviroment file
 2. Configure enviorment variables
-3. Generate a JWT token
+3. Generate a JWT
 
 ### Create the environment file
 

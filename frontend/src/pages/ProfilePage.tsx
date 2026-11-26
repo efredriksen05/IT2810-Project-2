@@ -141,7 +141,7 @@ export default function ProfilePage() {
         onProfileImageChange={handleProfileImageChange}
       />
       <div className="mx-8 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
-        <h1 className="text-3xl font-light">Your Gallery</h1>
+        <h2 className="text-3xl font-light">Your Gallery</h2>
 
         <button
           type="button"
@@ -167,17 +167,18 @@ export default function ProfilePage() {
             No galleries created
           </p>
         ) : (
-          <div className="flex flex-wrap gap-6">
+          <ul className="flex flex-wrap gap-6">
             {galleries.map((gallery) => (
-              <GalleryCard
-                key={gallery.id}
-                id={gallery.id}
-                title={gallery.title}
-                artworkCount={gallery.artworkIds.length}
-                imageUrls={galleryCoverImages[gallery.id] ?? []}
-              />
+              <li key={gallery.id}>
+                <GalleryCard
+                  id={gallery.id}
+                  title={gallery.title}
+                  artworkCount={gallery.artworkIds.length}
+                  imageUrls={galleryCoverImages[gallery.id] ?? []}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>

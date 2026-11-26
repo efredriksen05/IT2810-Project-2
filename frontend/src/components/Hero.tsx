@@ -58,12 +58,12 @@ function Hero({ onExploreClick }: HeroProps) {
         </p>
 
         <div
-          className="mt-8 hidden w-full grid-cols-3 gap-2 sm:gap-3 lg:grid"
+          role="group"
           aria-label="Explore Artex"
+          className="mt-8 hidden w-full grid-cols-3 gap-2 sm:gap-3 lg:grid"
         >
           <Link
             to={isLoggedIn ? "/profile" : "/login"}
-            aria-label={isLoggedIn ? "Open profile" : "Open login"}
             className="flex min-h-20 flex-col items-center justify-center gap-2 rounded border border-[#dedbd8] bg-white/60 px-2 py-3 text-center text-xs text-[#514943] transition-[background-color,border-color,color] hover:border-[#aaa19a] hover:bg-[#f7f5f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#22211f]/70 dark:text-[#e6dfd6] dark:hover:border-[#777068] dark:hover:bg-[#302e2a] sm:text-sm"
           >
             <CircleUserRound size={22} strokeWidth={1.5} aria-hidden="true" />
@@ -131,7 +131,6 @@ function Hero({ onExploreClick }: HeroProps) {
       <button
         type="button"
         onClick={onExploreClick}
-        aria-label="Scroll to filters"
         className="relative z-10 mt-auto inline-flex shrink-0 animate-bounce items-center gap-2 rounded-full px-4 py-2 text-sm text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:animate-none lg:hidden"
       >
         <ArrowDown size={19} strokeWidth={1.6} aria-hidden="true" />

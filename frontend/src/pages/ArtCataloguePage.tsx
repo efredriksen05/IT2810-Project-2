@@ -193,6 +193,7 @@ export default function ArtCataloguePage() {
           className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
+          <h2 className="sr-only">Artworks</h2>
           {!error && artworks.length > 0 && (
             <ArtworkGrid artworks={artworks} showFilters={showFilters} />
           )}

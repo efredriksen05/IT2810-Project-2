@@ -81,6 +81,7 @@ export default function DateRangeFilter({
       </div>
       <div
         className="relative mt-4 h-7 touch-pan-y [--year-range-focus-color:var(--color-gray-700)] dark:[--year-range-focus-color:#e6dfd6]"
+        role="group"
         aria-label="Select an artwork date range"
       >
         <div

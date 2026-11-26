@@ -85,7 +85,7 @@ export default function ArtworkDetailPage() {
   const artist = artwork.artist_display?.trim() || "Unknown artist";
 
   return (
-    <section className="mx-auto px-5 w-full max-w-7xl pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
+    <article className="mx-auto px-5 w-full max-w-7xl pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
       <BackLink to={backTo} state={{ showFilters }} label="Back to catalogue" />
 
       <div className="grid gap-12 md:mt-10 lg:grid-cols-2 lg:items-start lg:gap-20">
@@ -132,7 +132,7 @@ export default function ArtworkDetailPage() {
         </div>
 
         {/* Artwork image */}
-        <div className="flex justify-center lg:justify-end">
+        <figure className="flex justify-center lg:justify-end">
           {artwork.image_url ? (
             <img
               src={artwork.image_url}
@@ -144,7 +144,7 @@ export default function ArtworkDetailPage() {
               Image unavailable
             </div>
           )}
-        </div>
+        </figure>
       </div>
 
       {/* Details */}
@@ -181,6 +181,6 @@ export default function ArtworkDetailPage() {
           }}
         />
       )}
-    </section>
+    </article>
   );
 }

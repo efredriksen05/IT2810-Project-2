@@ -4,7 +4,9 @@ test("keeps catalogue results and keyboard focus through mobile navigation", asy
   page,
 }) => {
   await page.goto("/");
-  const explore = page.getByRole("button", { name: "Scroll to filters" });
+  const explore = page.getByRole("button", {
+    name: "Explore the collection",
+  });
   await explore.focus();
   await page.keyboard.press("Enter");
   await expect(

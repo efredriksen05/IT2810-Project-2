@@ -159,6 +159,7 @@ export default function GalleryPage() {
             </p>
           ) : (
             <>
+              <h2 className="sr-only">Artworks in this gallery</h2>
               <div className="[&>ul]:mx-0!">
                 <ArtworkGrid
                   artworks={gallery.artworks}

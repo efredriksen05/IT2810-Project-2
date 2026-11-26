@@ -98,7 +98,8 @@ describe("shared test account", () => {
   });
 
   it("recognises the test account regardless of letter case", () => {
-    expect(isTestUser("TestUser ")).toBe(true);
+    expect(isTestUser("vangoggi ")).toBe(true);
+    expect(isTestUser("VanGoggi")).toBe(true);
     expect(isTestUser("alice")).toBe(false);
     expect(isTestUser(undefined)).toBe(false);
   });

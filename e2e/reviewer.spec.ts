@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 // Made with AI to ensure good coverage.
-const SAMPLE_GALLERY = "Examiner's picks";
+const SAMPLE_GALLERY = "Inspiration";
 
 test("logs in with the test account and opens the sample gallery", async ({
   page,
 }) => {
   await page.goto("/login");
-  await expect(page.getByText("testuser")).toBeVisible();
+  await expect(page.getByText("VanGoggi")).toBeVisible();
 
   await page.getByRole("button", { name: "Use test account" }).click();
 

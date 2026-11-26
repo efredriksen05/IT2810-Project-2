@@ -44,11 +44,11 @@ Reviewers can use the app without creating an account:
 
 | Username   | Password    |
 | ---------- | ----------- |
-| `testuser` | `Artex2026` |
+| `VanGoggi` | `Artex2026` |
 
-Use **Use test account** on the login page, or in the dialog shown when a signed-out user tries to save an artwork. The account starts with a sample gallery, _Examiner's picks_.
+Use **Use test account** on the login page, or in the dialog shown when a signed-out user tries to save an artwork. The account has a profile picture, a cover image and two galleries, _Inspiration_ and _My masterpieces_.
 
-The backend creates the account and gallery on startup if they are missing, and fills the gallery again if it has been emptied. The account is shared by all reviewers and cannot be deleted.
+On startup, the backend adds the account, its images and galleries if they are missing, and fills a gallery again if it has been emptied. The account is shared by all reviewers and cannot be deleted.
 
 ## Overview
 

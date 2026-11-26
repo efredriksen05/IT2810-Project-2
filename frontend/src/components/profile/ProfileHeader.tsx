@@ -124,7 +124,7 @@ export default function ProfileHeader({
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="min-w-0 wrap-anywhere text-center text-3xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-left sm:text-4xl"
+            className="focus:outline-none min-w-0 wrap-anywhere text-center text-3xl font-bold sm:text-left sm:text-4xl"
           >
             {username}
           </h1>

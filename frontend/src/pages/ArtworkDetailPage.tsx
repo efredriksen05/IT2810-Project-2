@@ -94,7 +94,7 @@ export default function ArtworkDetailPage() {
             <h1
               ref={titleRef}
               tabIndex={-1}
-              className="font-serif text-5xl leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-6xl"
+              className="focus:outline-none font-serif text-5xl leading-tight sm:text-6xl"
             >
               {artwork.title}
             </h1>

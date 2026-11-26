@@ -118,7 +118,11 @@ export default function GalleryPage() {
           Could not load gallery: {error}
         </p>
       ) : !gallery ? (
-        <h1 ref={headingRef} tabIndex={-1} className="mt-6 text-3xl">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="focus:outline-none mt-6 text-3xl"
+        >
           Gallery not found
         </h1>
       ) : (

@@ -94,7 +94,7 @@ export default function GalleryHeader({
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-5xl"
+              className="focus:outline-none inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl"
             >
               {title}
             </h1>

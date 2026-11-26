@@ -45,7 +45,7 @@ function Login() {
     <section className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
       <section
         aria-labelledby="login-heading"
-        className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
+        className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:px-8 md:pb-8"
       >
         <div className="w-full max-w-sm">
           <BackLink to="/" label="Back to catalogue" />
@@ -54,7 +54,7 @@ function Login() {
             ref={headingRef}
             id="login-heading"
             tabIndex={-1}
-            className="mb-8 text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] md:text-5xl"
+            className="focus:outline-none mb-8 text-4xl md:text-5xl"
           >
             Login
           </h1>

@@ -116,11 +116,14 @@ export default function ArtCataloguePage() {
       </div>
       <Hero onExploreClick={handleExploreArtworks} />
 
+      {/* At least one screen tall (plus the top padding on desktop), so the
+          footer stays below the fold with few results and the page does not
+          jump while filtering */}
       <section
         ref={catalogueRef}
         id="artwork-catalogue"
         tabIndex={-1}
-        className="mx-3 scroll-mt-14 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="mx-3 min-h-dvh scroll-mt-14 lg:mx-8 lg:grid lg:min-h-[calc(100dvh+9rem)] lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"

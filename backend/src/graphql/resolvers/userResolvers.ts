@@ -9,6 +9,7 @@ import type { UserDocument } from "../../types/documents.js";
 import { requireUserId } from "../../validation/identity.js";
 import { toUser, toUserIdentity } from "../../features/users/mapping.js";
 import { updateUserImage } from "../../features/users/profileImages.js";
+import { isTestUser } from "../../features/users/testUser.js";
 
 // Creates GraphQL resolvers for user authentication and profile management
 export function createUserResolvers(db: Db) {
@@ -21,8 +22,13 @@ export function createUserResolvers(db: Db) {
     ) => {
       const userId = requireUserId(context);
       const users = db.collection<UserDocument>("users");
-      if (!(await users.findOne({ _id: userId }))) {
+      const user = await users.findOne({ _id: userId });
+      if (!user) {
         throw new GraphQLError("User not found");
+      }
+
+      if (isTestUser(user)) {
+        throw new GraphQLError("The test account cannot be deleted");
       }
 
       // Keep the account available for retry if removing galleries fails.

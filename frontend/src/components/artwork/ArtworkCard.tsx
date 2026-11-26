@@ -13,6 +13,7 @@ type ArtworkCardProps = {
   onAdded: (galleryTitle: string) => void;
 };
 
+// Shows a placeholder instead of a broken image if the museum's image fails
 function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   const [hasError, setHasError] = useState(false);
 
@@ -27,7 +28,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="overflow-hidden">
       <img
-        className="block aspect-4/5 w-full object-contain bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-[#302e2a]"
+        className="block aspect-4/5 w-full object-contain bg-[#f5f4f1] transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none dark:bg-transparent"
         src={src}
         alt={alt}
         loading="lazy"
@@ -37,6 +38,8 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+// A catalogue or gallery card that links to the artwork, with a button for
+// saving it to a gallery
 export default function ArtworkCard({
   artwork,
   showGalleryAction = true,
@@ -48,6 +51,8 @@ export default function ArtworkCard({
   const navigate = useNavigate();
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+  // A user who logs in to save an artwork comes back here with the artwork's
+  // ID in the history state, and the gallery dialog opens for that card
   const [showGalleryModal, setShowGalleryModal] = useState(
     () =>
       showGalleryAction &&
@@ -56,6 +61,7 @@ export default function ArtworkCard({
       location.state?.pendingArtworkId === artwork.id,
   );
 
+  // Clears that state again, so the dialog does not reopen on back or refresh
   useEffect(() => {
     if (
       !showGalleryAction ||
@@ -77,6 +83,8 @@ export default function ArtworkCard({
   }, [showGalleryAction, isLoggedIn, location, artwork.id, navigate]);
 
   // Made with AI help.
+  // Saves the scroll position and the card, so the catalogue can return to it
+  // after the user has viewed the artwork or logged in
   function rememberCataloguePosition() {
     try {
       sessionStorage.setItem(
@@ -93,7 +101,7 @@ export default function ArtworkCard({
   }
 
   return (
-    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-[#22211f] dark:text-[#f3f0ea]">
+    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-transparent dark:text-[#f3f0ea]">
       <Link
         to={`/artworks/${artwork.id}`}
         data-artwork-id={artwork.id}
@@ -113,7 +121,7 @@ export default function ArtworkCard({
           </div>
         )}
 
-        <h3 className="mt-4 mb-2 text-2xl leading-[1.2] wrap-anywhere">
+        <h3 className="mt-4 mb-2 line-clamp-2 text-2xl leading-[1.2] wrap-anywhere">
           {artwork.title}
         </h3>
         <p className="m-0 text-[#595959] wrap-anywhere dark:text-gray-300">
@@ -153,6 +161,10 @@ export default function ArtworkCard({
       {showGalleryAction && showLoginDialog && (
         <LoginRequiredDialog
           onClose={() => setShowLoginDialog(false)}
+          onLoggedIn={() => {
+            setShowLoginDialog(false);
+            setShowGalleryModal(true);
+          }}
           onLogin={() => {
             rememberCataloguePosition();
             navigate("/login", {

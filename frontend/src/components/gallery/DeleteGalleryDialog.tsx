@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useModalDialog } from "../../hooks/common/useModalDialog";
 
 type DeleteGalleryDialogProps = {
   title: string;
@@ -15,19 +16,9 @@ export default function DeleteGalleryDialog({
   onCancel,
   onConfirm,
 }: DeleteGalleryDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) return;
-
-    dialog.showModal();
-    cancelRef.current?.focus();
-
-    return () => dialog.close();
-  }, []);
+  const dialogRef = useModalDialog(cancelRef);
 
   return (
     <dialog

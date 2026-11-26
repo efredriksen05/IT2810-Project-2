@@ -220,7 +220,7 @@ The frontend communicates with the backend through GraphQL in form of pre-define
 
 Artwork results are loaded using pagination. The frontend sends a `limit` and `offset` to the GraphQL backend, and the backend retrieves only the requested portion of the dataset from MongoDB. The catalogue currently displays 12 artworks per page. This approach was chosen with scalability in mind, since the application should be able to handle a significantly larger dataset without transferring all artwork data to the client at once.
 
-Filtering and sorting are also performed by the backend so that they apply to the complete result set rather than only the artworks currently displayed in the browser. The application supports sorting by title, artist and year in ascending or descending order.
+Filtering and sorting are also performed by the backend so that they apply to the complete result set rather than only the artworks currently displayed in the browser. The application supports sorting by title, artist and year in ascending or descending order. The year range is returned together with the other filter options and leaves out the selected time filter, so a chosen range can always be widened again.
 
 The main artwork search is submitted explicitly instead of sending a request for every character typed into the search field. Artist search uses a debounce before requesting matching artists from the backend. These choices reduce unnecessary network requests while still providing a responsive user experience.
 
@@ -321,7 +321,7 @@ In retrospect, defining clear boundaries for what AI agents could access and how
 
 ## Additional documentation
 
-Further information about the project, including technical details, development processes and design decisions, can be found in the following documents:
+Further information about the project can be found in the following documents:
 
 - [Environment setup](/docs/env_setup.md)
 - [Benchmarks](/docs/benchmarks.md)

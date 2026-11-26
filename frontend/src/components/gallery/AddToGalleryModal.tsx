@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useModalDialog } from "../../hooks/common/useModalDialog";
 import { useMyGalleries } from "../../hooks/gallery/useMyGallery";
 import { useAddArtworkToGallery } from "../../hooks/gallery/useAddArtworkToGallery";
 import { useCreateGallery } from "../../hooks/gallery/useCreateGallery";
@@ -9,6 +10,8 @@ type AddToGalleryModalProps = {
   onAdded?: (galleryTitle: string) => void;
 };
 
+// Dialog for saving an artwork to one of the user's galleries, or to a new
+// gallery created in the same step
 export default function AddToGalleryModal({
   artworkId,
   onClose,
@@ -24,17 +27,11 @@ export default function AddToGalleryModal({
   const [createdGalleryId, setCreatedGalleryId] = useState<string | null>(null);
   const [createError, setCreateError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // State updates are not instant, so a ref stops a double click from
+  // creating two galleries
   const submittingRef = useRef(false);
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const dialogRef = useModalDialog();
 
   async function handleAddToGallery(galleryId: string) {
     if (adding) return;
@@ -54,6 +51,8 @@ export default function AddToGalleryModal({
     setCreateError("");
 
     try {
+      // Reuses the gallery from an earlier attempt, so retrying after a
+      // failed add does not create the same gallery twice
       let galleryId = createdGalleryId;
 
       if (!galleryId) {
@@ -83,6 +82,7 @@ export default function AddToGalleryModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="add-to-gallery-title"
+      // Lets the parent remove the dialog instead of the browser closing it
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -137,7 +137,7 @@ export default function AddToGalleryModal({
                 autoFocus
                 required
                 readOnly={isSubmitting || createdGalleryId !== null}
-                className="w-full rounded-lg border border-gray-300 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+                className="w-full rounded-lg border border-[#928a84] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#7a7169] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
               />
               <button
                 type="submit"

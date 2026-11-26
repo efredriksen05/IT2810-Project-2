@@ -1,6 +1,7 @@
 import { gql } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import type { Gallery } from "../../types/Gallery";
+import { afterGalleryCreated } from "./galleryCache";
 
 type CreateGalleryData = {
   createGallery: Gallery;
@@ -26,10 +27,7 @@ export function useCreateGallery() {
   const [createGalleryMutation, { loading }] = useMutation<
     CreateGalleryData,
     CreateGalleryVariables
-  >(CREATE_GALLERY, {
-    refetchQueries: ["GetMyGalleries"],
-    awaitRefetchQueries: true,
-  });
+  >(CREATE_GALLERY, afterGalleryCreated);
 
   async function createGallery(title: string): Promise<Gallery> {
     const { data } = await createGalleryMutation({

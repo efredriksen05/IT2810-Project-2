@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-//Restores scrollposition
+// Returns the user to where they were in the catalogue after viewing an
+// artwork, and focuses the artwork they opened
 export function useCatalogueScrollRestoration(loading: boolean) {
   const location = useLocation();
   const navigate = useNavigate();

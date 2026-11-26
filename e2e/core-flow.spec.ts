@@ -86,9 +86,10 @@ test("core user flow", async ({ page }) => {
     }),
   ).toBeVisible();
 
+  // Signed-out users are asked to sign in before adding to a gallery.
   await expect(
     page.getByRole("button", {
-      name: "Add artwork to gallery",
+      name: "Sign in to add this artwork to a gallery",
     }),
   ).toBeVisible();
 
@@ -100,8 +101,8 @@ test("core user flow", async ({ page }) => {
 
   // Use the desktop login link specifically because the page contains multiple links with the same accessible name.
   await page
-    .getByLabel("Explore Artex")
-    .getByRole("link", { name: "Open login" })
+    .getByRole("group", { name: "Explore Artex" })
+    .getByRole("link", { name: "Log in" })
     .click();
 
   await expect(page).toHaveURL(/\/login$/);
@@ -164,7 +165,10 @@ test("core user flow", async ({ page }) => {
     }),
   ).toBeVisible();
 
-  await page.getByPlaceholder("Enter gallery title").fill(galleryTitle);
+  await page
+    .getByRole("dialog", { name: "Create a new gallery" })
+    .getByLabel("Gallery name")
+    .fill(galleryTitle);
 
   await page
     .getByRole("button", {
@@ -236,8 +240,8 @@ test("core user flow", async ({ page }) => {
 
   // Use the desktop profile link specifically because the page contains multiple links with the same accessible name.
   await page
-    .getByLabel("Explore Artex")
-    .getByRole("link", { name: "Open profile" })
+    .getByRole("group", { name: "Explore Artex" })
+    .getByRole("link", { name: "Profile" })
     .click();
 
   await expect(page).toHaveURL(/\/profile$/);

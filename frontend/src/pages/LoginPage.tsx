@@ -1,10 +1,14 @@
-import { LucideArrowLeft } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { getAuthReturnDestination } from "../lib/authReturn";
+import { TEST_USER } from "../lib/testUser";
+import TestAccountButton from "../components/auth/TestAccountButton";
+import BackLink from "../components/BackLink";
 
 // Hooks
 import { useLogin } from "../hooks/auth/useLogin";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 function Login() {
   // Router
@@ -17,21 +21,24 @@ function Login() {
 
   // Hooks
   const { login, isSubmitting, error } = useLogin();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle("Log in");
+  useFocusOnLoad(headingRef);
 
   // Handlers
+  function continueAfterLogin() {
+    const destination = getAuthReturnDestination(location.state);
+
+    navigate(destination.pathname, {
+      replace: true,
+      state: destination.state,
+    });
+  }
+
   async function handleLogin(event: ReactSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const success = await login(username, password);
-
-    if (success) {
-      const destination = getAuthReturnDestination(location.state);
-
-      navigate(destination.pathname, {
-        replace: true,
-        state: destination.state,
-      });
-    }
+    if (await login(username, password)) continueAfterLogin();
   }
 
   return (
@@ -41,14 +48,14 @@ function Login() {
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
       >
         <div className="w-full max-w-sm">
-          <Link
-            to="/"
-            className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-          >
-            <LucideArrowLeft size="18" />
-          </Link>
+          <BackLink to="/" label="Back to catalogue" />
 
-          <h1 id="login-heading" className="mb-8 text-4xl md:text-5xl">
+          <h1
+            ref={headingRef}
+            id="login-heading"
+            tabIndex={-1}
+            className="mb-8 text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] md:text-5xl"
+          >
             Login
           </h1>
 
@@ -62,11 +69,13 @@ function Login() {
                 name="username"
                 type="text"
                 autoComplete="username"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "login-error" : undefined}
                 placeholder="Enter your username..."
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
@@ -79,11 +88,13 @@ function Login() {
                 name="password"
                 type="password"
                 autoComplete="current-password"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "login-error" : undefined}
                 placeholder="Enter your password..."
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
@@ -97,6 +108,7 @@ function Login() {
 
             {error && (
               <p
+                id="login-error"
                 role="alert"
                 className="text-sm text-red-700 dark:text-red-400"
               >
@@ -104,6 +116,14 @@ function Login() {
               </p>
             )}
           </form>
+
+          <div className="mt-6 border-t border-gray-200 pt-6 dark:border-[#45413c]">
+            <TestAccountButton onLoggedIn={continueAfterLogin} />
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              Test account: <strong>{TEST_USER.username}</strong> / password{" "}
+              <strong>{TEST_USER.password}</strong>
+            </p>
+          </div>
 
           <p className="mt-6 text-gray-500 dark:text-gray-400">
             Don't have an account?{" "}

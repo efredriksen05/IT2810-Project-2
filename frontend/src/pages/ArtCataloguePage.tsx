@@ -11,14 +11,15 @@ import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
+import SkipLink from "../components/SkipLink";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
 // Hooks
-import { useArtworkYearBounds } from "../hooks/artwork/useArtworkYearBounds";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
 import { useCatalogueScroll } from "../hooks/catalogue/useCatalogueScroll";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
@@ -54,30 +55,10 @@ export default function ArtCataloguePage() {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
 
   // Catalogue filters
-  const {
-    search,
-    updateQuery,
-    handleSearch,
-    handleArtistChange,
-    handleCountryChange,
-    handleCultureChange,
-    handleArtPeriodChange,
-    handleSortChange,
-    handlePeriodChange,
-    handleDateRangeChange,
-    handleReset,
+  const { filters, actions, updatePageInUrl } = useCatalogueFilters(setPage);
 
-    artists,
-    countries,
-    cultures,
-    artPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
-  } = useCatalogueFilters(setPage);
-
-  // Element visiility
+  // Tracks whether the artworks and the pagination are on screen, which
+  // decides when the floating mobile buttons are shown
   const { elementRef: catalogueRef, isVisible: galleryVisible } =
     useElementVisibility<HTMLElement>({
       threshold: 0.01,
@@ -88,46 +69,38 @@ export default function ArtCataloguePage() {
       rootMargin: "0px 0px 96px 0px",
     });
 
-  const {
-    bounds: yearBounds,
-    loading: yearBoundsLoading,
-    error: yearBoundsError,
-  } = useArtworkYearBounds();
-
   // Artwork data
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
     PAGE_SIZE,
-    search,
-    artists,
-    countries,
-    cultures,
-    artPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
+    filters,
   );
 
   // Loading and scrolling restoration
   const showLoading = useDelayedLoading(loading);
   useCatalogueScrollRestoration(loading);
+  usePageTitle();
   const { requestPageScroll, handleExploreArtworks } = useCatalogueScroll(
     page,
     loading,
   );
 
-  // Dervived values
+  // Derived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   function handlePageChange(value: number) {
     requestPageScroll();
     setPage(value);
-    updateQuery({ page: value === 1 ? undefined : String(value) });
+    updatePageInUrl(value);
   }
 
   return (
     <div>
+      <SkipLink
+        targetId="artwork-catalogue"
+        label="Skip to the catalogue"
+        onSkip={handleExploreArtworks}
+      />
       <div
         id="catalogue-navbar"
         className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden"
@@ -157,30 +130,9 @@ export default function ArtCataloguePage() {
         aria-label="Artworks"
       >
         <CatalogueControls
-          search={search}
-          onSearch={handleSearch}
-          artists={artists}
-          onArtistChange={handleArtistChange}
-          countries={countries}
-          onCountryChange={handleCountryChange}
-          cultures={cultures}
-          onCultureChange={handleCultureChange}
-          artPeriods={artPeriods}
-          onArtPeriodChange={handleArtPeriodChange}
-          sort={sort}
-          onSortChange={handleSortChange}
-          period={period}
-          onPeriodChange={handlePeriodChange}
-          dateFrom={dateFrom}
-          dateTo={dateTo}
-          onDateRangeChange={handleDateRangeChange}
-          minYear={yearBounds?.minYear ?? 0}
-          maxYear={yearBounds?.maxYear ?? 0}
-          dateRangeAvailable={yearBounds !== null}
-          dateRangeLoading={yearBoundsLoading}
-          dateRangeError={yearBoundsError}
+          filters={filters}
+          actions={actions}
           totalCount={totalCount}
-          onReset={handleReset}
           showFilters={showFilters}
           onToggleFilters={handleToggleFilters}
           paginationVisible={paginationVisible}
@@ -200,6 +152,7 @@ export default function ArtCataloguePage() {
           className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
+          <h2 className="sr-only">Artworks</h2>
           {!error && artworks.length > 0 && (
             <ArtworkGrid artworks={artworks} showFilters={showFilters} />
           )}

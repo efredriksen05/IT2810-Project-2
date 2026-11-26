@@ -6,3 +6,31 @@
 @theme {
   --font-sans: "Montaga", serif;
 }
+
+/* A slim scrollbar in the app's warm greys, used where panels scroll. */
+@utility scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: #d8d4d1 transparent;
+
+  &:hover {
+    scrollbar-color: #b3aca6 transparent;
+  }
+
+  &:where(.dark, .dark *) {
+    scrollbar-color: #45413c transparent;
+  }
+
+  &:where(.dark, .dark *):hover {
+    scrollbar-color: #625c55 transparent;
+  }
+
+  /* Browsers without scrollbar-color support */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: #d8d4d1;
+  }
+}

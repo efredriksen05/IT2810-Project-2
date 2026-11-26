@@ -1,6 +1,8 @@
+import type { Ref } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 
 type GalleryHeaderProps = {
+  headingRef?: Ref<HTMLHeadingElement>;
   title: string;
   totalCount: number;
   isEditing: boolean;
@@ -19,6 +21,7 @@ type GalleryHeaderProps = {
 
 // Displays gallery details and controls for editing the gallery name
 export default function GalleryHeader({
+  headingRef,
   title,
   totalCount,
   isEditing,
@@ -43,6 +46,7 @@ export default function GalleryHeader({
               event.preventDefault();
               onRename();
             }}
+            // Escape cancels the rename, but not while it is being saved
             onKeyDown={(event) => {
               if (event.key === "Escape" && !renaming) {
                 event.preventDefault();
@@ -55,6 +59,7 @@ export default function GalleryHeader({
               Gallery name
             </label>
 
+            {/* Focuses the field as soon as renaming starts */}
             <input
               ref={(input) => input?.focus()}
               id="gallery-title"
@@ -64,7 +69,7 @@ export default function GalleryHeader({
               onChange={(event) => onTitleChange(event.target.value)}
               required
               disabled={renaming}
-              className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
+              className="min-h-11 w-full rounded border border-[#928a84] bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
             />
 
             <button
@@ -86,10 +91,15 @@ export default function GalleryHeader({
           </form>
         ) : (
           <div className="sm:flex sm:items-center sm:gap-3">
-            <h1 className="inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-5xl"
+            >
               {title}
             </h1>
 
+            {/* Rename and delete are only offered in edit mode */}
             {isEditing && (
               <span className="ml-3 inline-flex shrink-0 items-center gap-2 align-middle sm:ml-0">
                 <button

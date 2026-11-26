@@ -4,6 +4,7 @@ import {
   UPDATE_PROFILE_IMAGE,
   UPDATE_COVER_IMAGE,
 } from "./profileImageMutations";
+import { GET_PROFILE_IMAGES } from "./useProfileImages";
 import {
   readImageAsDataUrl,
   validateProfileImage,
@@ -11,7 +12,7 @@ import {
 
 type ImageType = "profile" | "cover";
 const mutationOptions = {
-  refetchQueries: ["GetProfileImages"],
+  refetchQueries: [GET_PROFILE_IMAGES],
   awaitRefetchQueries: true,
 };
 

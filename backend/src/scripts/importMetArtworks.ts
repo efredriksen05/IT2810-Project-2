@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import { normalizeArtworkDates } from "../features/artworks/normalizeDates.js";
+import { buildNormalizedFields } from "../features/artworks/normalizedFields.js";
 
 // Configures the import limits and progress tracking
 const mongoUri = process.env.MONGODB_URI;
@@ -130,24 +131,27 @@ async function importArtworks() {
           continue;
         }
 
-        // Inserts or updates the artwork in MongoDB
+        const fields = {
+          id: artwork.objectID,
+          title: artwork.title,
+          artist_display: artwork.artistDisplayName,
+          date_display: artwork.objectDate,
+          ...normalizeArtworkDates(artwork),
+          image_url: artwork.primaryImageSmall,
+          medium: artwork.medium,
+          dimensions: artwork.dimensions,
+          country: artwork.country,
+          city: artwork.city,
+          culture: artwork.culture,
+          period: artwork.period,
+        };
+
+        // Inserts or updates the artwork in MongoDB, with the derived fields
+        // the search, filters and sorting use
         await collection.updateOne(
           { id: artwork.objectID },
           {
-            $set: {
-              id: artwork.objectID,
-              title: artwork.title,
-              artist_display: artwork.artistDisplayName,
-              date_display: artwork.objectDate,
-              ...normalizeArtworkDates(artwork),
-              image_url: artwork.primaryImageSmall,
-              medium: artwork.medium,
-              dimensions: artwork.dimensions,
-              country: artwork.country,
-              city: artwork.city,
-              culture: artwork.culture,
-              period: artwork.period,
-            },
+            $set: { ...fields, normalized: buildNormalizedFields(fields) },
           },
           { upsert: true },
         );

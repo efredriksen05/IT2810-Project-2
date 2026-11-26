@@ -1,11 +1,13 @@
-import { Link } from "react-router-dom";
-import { useRef, useState, type ChangeEvent } from "react";
-import { ArrowLeft, Pencil, UserRound } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type Ref } from "react";
+import { Pencil, UserRound } from "lucide-react";
+import BackLink from "../BackLink";
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import EditProfileDialog from "./EditProfileDialog";
 import ProfileOptionsMenu from "./ProfileOptionsMenu";
+import { isTestUser } from "../../lib/testUser";
 
 type ProfileHeaderProps = {
+  headingRef?: Ref<HTMLHeadingElement>;
   username: string;
   coverColor: string;
   coverImage: string | null;
@@ -23,7 +25,10 @@ type ProfileHeaderProps = {
   onProfileImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
+// The cover, profile picture and name at the top of the profile, with the
+// options menu and the dialogs for editing the profile and deleting the account
 export default function ProfileHeader({
+  headingRef,
   username,
   coverColor,
   coverImage,
@@ -45,21 +50,19 @@ export default function ProfileHeader({
   const editDialogRef = useRef<HTMLDialogElement>(null);
   const optionsButtonRef = useRef<HTMLButtonElement>(null);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  // Image buttons are disabled while images load or save, so two uploads
+  // cannot overwrite each other
   const busy = isUpdatingImages || isLoadingImages;
 
   return (
     <>
+      {/* The Change button on the cover appears on hover or keyboard focus,
+          and is always shown on touch screens where there is no hover */}
       <div
         className="group/cover cover relative h-50 w-full"
         style={{ backgroundColor: isLoadingImages ? "#D1D5DB" : coverColor }}
       >
-        <Link
-          to="/"
-          aria-label="Back to catalogue"
-          className="absolute left-6 top-6 z-20 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-3 text-sm text-[#514943] shadow-sm backdrop-blur transition-[opacity,background-color] opacity-0 group-hover/cover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-        </Link>
+        <BackLink to="/" label="Back to catalogue" />
         {isLoadingImages ? (
           <div className="h-full w-full animate-pulse bg-gray-300" />
         ) : (
@@ -71,12 +74,13 @@ export default function ProfileHeader({
             />
           )
         )}
+        {/* Opens the hidden file input in the edit dialog */}
         <button
           type="button"
           disabled={busy}
           aria-label="Change cover image"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute right-4 top-4 z-20 px-4 py-3 text-sm grid cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+          className="absolute right-4 top-4 z-20 px-4 py-3 text-sm grid cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus-visible:ring-4 focus-visible:ring-white dark:focus-visible:ring-[#171615]"
         >
           Change
         </button>
@@ -117,14 +121,23 @@ export default function ProfileHeader({
         </button>
 
         <div className="flex min-w-0 max-w-full items-center gap-3 sm:mt-16">
-          <h1 className="min-w-0 wrap-anywhere text-center text-3xl font-bold sm:text-left sm:text-4xl">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="min-w-0 wrap-anywhere text-center text-3xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-left sm:text-4xl"
+          >
             {username}
           </h1>
           <ProfileOptionsMenu
             buttonRef={optionsButtonRef}
             onEdit={() => editDialogRef.current?.showModal()}
             onLogout={onLogout}
-            onDeleteAccount={() => setShowDeleteAccount(true)}
+            // The shared test account cannot be deleted, so the option is hidden
+            onDeleteAccount={
+              isTestUser(username)
+                ? undefined
+                : () => setShowDeleteAccount(true)
+            }
           />
         </div>
       </div>
@@ -133,6 +146,7 @@ export default function ProfileHeader({
         <DeleteAccountDialog
           deleting={deletingAccount}
           error={accountError}
+          // Returns focus to the menu button the dialog was opened from
           onCancel={() => {
             setShowDeleteAccount(false);
             optionsButtonRef.current?.focus();

@@ -5,6 +5,23 @@ import type {
   ArtworkFacetFilters,
   ArtworkPeriod,
 } from "./types.js";
+import { comparableValue, searchWords } from "./normalizedFields.js";
+import { originsOf } from "./origins.js";
+
+// Builds a filter for artworks whose dates overlap the given years. Every
+// condition uses the stored normalized years, so it can use an index.
+function yearRangeFilter(from?: number, to?: number): Filter<ArtworkDocument> {
+  return {
+    // Requires a known start year that is not after the end of the range
+    "normalized.yearStart": {
+      $type: "number",
+      ...(to === undefined ? {} : { $lte: to }),
+    },
+
+    // Requires the artwork to end during or after the start of the range
+    ...(from === undefined ? {} : { "normalized.yearEnd": { $gte: from } }),
+  };
+}
 
 // Builds a MongoDB filter based on the selected time period
 export function makePeriodFilter(
@@ -13,74 +30,20 @@ export function makePeriodFilter(
   switch (period) {
     // Filters artworks with a start year before 1500
     case "BEFORE_1500":
-      return { date_start: { $lte: 1499 } };
+      return yearRangeFilter(undefined, 1499);
 
     // Filters artworks whose date range overlaps 1500–1799
     case "YEARS_1500_1799":
-      return {
-        $expr: {
-          $and: [
-            { $isNumber: "$date_start" },
-            { $lte: ["$date_start", 1799] },
-            {
-              $gte: [
-                {
-                  $cond: [
-                    { $isNumber: "$date_end" },
-                    "$date_end",
-                    "$date_start",
-                  ],
-                },
-                1500,
-              ],
-            },
-          ],
-        },
-      };
+      return yearRangeFilter(1500, 1799);
+
     // Filters artworks whose date range overlaps 1800–1899
     case "YEARS_1800_1899":
-      return {
-        $expr: {
-          $and: [
-            { $isNumber: "$date_start" },
-            { $lte: ["$date_start", 1899] },
-            {
-              $gte: [
-                {
-                  $cond: [
-                    { $isNumber: "$date_end" },
-                    "$date_end",
-                    "$date_start",
-                  ],
-                },
-                1800,
-              ],
-            },
-          ],
-        },
-      };
+      return yearRangeFilter(1800, 1899);
 
     // Filters artworks whose date range overlaps 1900 or later
     case "YEARS_1900_PLUS":
-      return {
-        $expr: {
-          $and: [
-            { $isNumber: "$date_start" },
-            {
-              $gte: [
-                {
-                  $cond: [
-                    { $isNumber: "$date_end" },
-                    "$date_end",
-                    "$date_start",
-                  ],
-                },
-                1900,
-              ],
-            },
-          ],
-        },
-      };
+      return yearRangeFilter(1900);
+
     // Returns an empty filter if no period is selected
     default:
       return {};
@@ -95,24 +58,19 @@ export function makeArtworkFilter(
   filters: ArtworkFacetFilters,
   omit?: ArtworkFacet,
 ): Filter<ArtworkDocument> {
-  // Gets the search term and removes extra spaces
-  const searchTerm = filters.search?.trim() ?? "";
-
   // Stores all active filter conditions
   const parts: Filter<ArtworkDocument>[] = [];
 
-  // Requires every search term to match the title or artist name.
-  const searchTerms = searchTerm ? searchTerm.split(/\s+/) : [];
+  // Requires every search word to match the start of a word in the title or
+  // artist name. A search without any letters or digits matches nothing.
+  const search = filters.search?.trim() ?? "";
+  if (search) {
+    const words = searchWords(search);
+    if (words.length === 0) parts.push({ _id: { $exists: false } });
 
-  for (const term of searchTerms) {
-    const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-    parts.push({
-      $or: [
-        { title: { $regex: escapedTerm, $options: "i" } },
-        { artist_display: { $regex: escapedTerm, $options: "i" } },
-      ],
-    });
+    for (const word of words) {
+      parts.push({ "normalized.searchWords": { $regex: `^${word}` } });
+    }
   }
 
   // Filters by a single artist unless the artist filter is omitted
@@ -120,33 +78,27 @@ export function makeArtworkFilter(
     parts.push({ artist_display: filters.artist });
   }
 
-  // Filters by multiple artists and removes extra spaces from artist names
+  // Filters by multiple artists, ignoring extra spaces around the names
   if (omit !== "artists" && filters.artists?.length) {
     parts.push({
-      $expr: {
-        $in: [
-          { $trim: { input: { $ifNull: ["$artist_display", ""] } } },
-          filters.artists,
-        ],
+      "normalized.artist": {
+        $in: filters.artists.map((artist) => artist.trim()),
       },
     });
   }
 
-  // Helper function for filtering by country, culture or art period
+  // Helper function for filtering by country, culture or art period, ignoring
+  // extra spaces, letter case and dash style, like the filter options do
   const addNormalizedFilter = (
-    facet: Exclude<ArtworkFacet, "artists" | "time">,
+    facet: Exclude<ArtworkFacet, "artists" | "origins" | "time">,
     field: "country" | "culture" | "period",
     values?: string[] | null,
   ) => {
     // Skips the filter if omitted or no values are selected
     if (omit === facet || !values?.length) return;
 
-    // Checks if the field value matches any selected value
-    // Removes extra spaces and handles missing values
     parts.push({
-      $expr: {
-        $in: [{ $trim: { input: { $ifNull: [`$${field}`, ""] } } }, values],
-      },
+      [`normalized.${field}`]: { $in: values.map(comparableValue) },
     });
   };
 
@@ -172,6 +124,14 @@ export function makeArtworkFilter(
         : undefined,
   );
 
+  // Filters by selected origins, which group countries and cultures. Old links
+  // may use a raw country or culture value, so the selection is grouped too.
+  if (omit !== "origins" && filters.origins?.length) {
+    parts.push({
+      "normalized.origins": { $in: originsOf(...filters.origins) },
+    });
+  }
+
   // Filters by selected art periods (supports one or multiple periods)
   addNormalizedFilter(
     "artPeriods",
@@ -193,38 +153,12 @@ export function makeArtworkFilter(
     omit !== "time" &&
     (typeof filters.dateFrom === "number" || typeof filters.dateTo === "number")
   ) {
-    parts.push({
-      $expr: {
-        $and: [
-          // Checks that the artwork has a numeric start year
-          { $isNumber: "$date_start" },
-
-          // Checks that the artwork starts before or during the selected end year
-          ...(typeof filters.dateTo === "number"
-            ? [{ $lte: ["$date_start", filters.dateTo] }]
-            : []),
-
-          // Checks that the artwork ends after or during the selected start year
-          // Uses date_start if date_end is missing or not a number
-          ...(typeof filters.dateFrom === "number"
-            ? [
-                {
-                  $gte: [
-                    {
-                      $cond: [
-                        { $isNumber: "$date_end" },
-                        "$date_end",
-                        "$date_start",
-                      ],
-                    },
-                    filters.dateFrom,
-                  ],
-                },
-              ]
-            : []),
-        ],
-      },
-    });
+    parts.push(
+      yearRangeFilter(
+        filters.dateFrom ?? undefined,
+        filters.dateTo ?? undefined,
+      ),
+    );
   }
 
   // Combines all active filters, or returns an empty filter if none are selected

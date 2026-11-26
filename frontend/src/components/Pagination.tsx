@@ -6,6 +6,9 @@ type PaginationProps = {
   onPageChange: (page: number) => void;
 };
 
+// Picks which page numbers to show. Five or fewer pages are all shown. With
+// more, the first and last pages are always shown, plus the pages around the
+// current one, so the list stays short on mobile.
 function visiblePages(page: number, totalPages: number): number[] {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
@@ -27,7 +30,7 @@ export default function Pagination({
 
   const pages = visiblePages(page, totalPages);
   const arrowClass =
-    "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#808080] text-white transition-colors hover:bg-[#686868] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514943] disabled:cursor-not-allowed disabled:opacity-40 sm:size-10 dark:bg-[#504b46] dark:hover:bg-[#625c55] dark:focus-visible:outline-[#e6dfd6]";
+    "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#6f6f6f] text-white transition-colors hover:bg-[#5f5f5f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514943] disabled:cursor-not-allowed disabled:opacity-40 sm:size-10 dark:bg-[#504b46] dark:hover:bg-[#625c55] dark:focus-visible:outline-[#e6dfd6]";
 
   return (
     <nav
@@ -44,7 +47,7 @@ export default function Pagination({
         <ChevronLeft size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
-      <ul className="m-0 flex list-none items-center rounded-full bg-[#f6f6f6] p-1 text-sm text-[#808080] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-lg dark:bg-[#242321] dark:text-[#c0b5aa]">
+      <ul className="m-0 flex list-none items-center rounded-full bg-[#f6f6f6] p-1 text-sm text-[#6f6f6f] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-lg dark:bg-[#242321] dark:text-[#c0b5aa]">
         {pages.map((number, index) => (
           <li key={number} className="flex items-center">
             {index > 0 && number - pages[index - 1] > 1 && (
@@ -79,6 +82,7 @@ export default function Pagination({
       >
         <ChevronRight size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
+      {/* Tells screen reader users which page they moved to */}
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         Page {page} of {totalPages}
       </span>

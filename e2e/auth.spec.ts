@@ -58,6 +58,14 @@ test.describe("authentication", () => {
 
     await expect(page.getByRole("alert")).toBeVisible();
 
+    // Both fields are marked invalid and point screen readers to the error
+    for (const input of [usernameInput, passwordInput]) {
+      await expect(input).toHaveAttribute("aria-invalid", "true");
+      await expect(input).toHaveAccessibleDescription(
+        "Incorrect username or password",
+      );
+    }
+
     // The form should become usable again after the failed request.
     await expect(
       page.getByRole("button", {
@@ -65,5 +73,17 @@ test.describe("authentication", () => {
         exact: true,
       }),
     ).toBeEnabled();
+  });
+
+  test("explains the account requirements next to the fields", async ({
+    page,
+  }) => {
+    await page.goto("/create-account");
+    await expect(page.getByLabel("Username")).toHaveAccessibleDescription(
+      "3–20 characters",
+    );
+    await expect(page.getByLabel("Password")).toHaveAccessibleDescription(
+      "At least 8 characters",
+    );
   });
 });

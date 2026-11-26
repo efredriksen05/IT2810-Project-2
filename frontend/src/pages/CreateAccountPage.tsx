@@ -73,8 +73,17 @@ export default function CreateAccount() {
                 minLength={3}
                 maxLength={20}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                aria-describedby={
+                  error ? "username-hint register-error" : "username-hint"
+                }
+                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
+              <p
+                id="username-hint"
+                className="text-xs text-gray-600 dark:text-gray-400"
+              >
+                3–20 characters
+              </p>
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -92,8 +101,17 @@ export default function CreateAccount() {
                 minLength={8}
                 maxLength={100}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                aria-describedby={
+                  error ? "password-hint register-error" : "password-hint"
+                }
+                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
+              <p
+                id="password-hint"
+                className="text-xs text-gray-600 dark:text-gray-400"
+              >
+                At least 8 characters
+              </p>
             </div>
 
             <button
@@ -106,6 +124,7 @@ export default function CreateAccount() {
 
             {error && (
               <p
+                id="register-error"
                 role="alert"
                 className="text-sm text-red-700 dark:text-red-400"
               >

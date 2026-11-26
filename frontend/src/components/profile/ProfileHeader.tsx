@@ -4,6 +4,7 @@ import { ArrowLeft, Pencil, UserRound } from "lucide-react";
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import EditProfileDialog from "./EditProfileDialog";
 import ProfileOptionsMenu from "./ProfileOptionsMenu";
+import { isTestUser } from "../../lib/testUser";
 
 type ProfileHeaderProps = {
   username: string;
@@ -124,7 +125,11 @@ export default function ProfileHeader({
             buttonRef={optionsButtonRef}
             onEdit={() => editDialogRef.current?.showModal()}
             onLogout={onLogout}
-            onDeleteAccount={() => setShowDeleteAccount(true)}
+            onDeleteAccount={
+              isTestUser(username)
+                ? undefined
+                : () => setShowDeleteAccount(true)
+            }
           />
         </div>
       </div>

@@ -175,6 +175,10 @@ export default function ArtworkDetailPage() {
       {showLoginDialog && (
         <LoginRequiredDialog
           onClose={() => setShowLoginDialog(false)}
+          onLoggedIn={() => {
+            setShowLoginDialog(false);
+            setShowGalleryModal(true);
+          }}
           onLogin={() => {
             navigate("/login", {
               state: {

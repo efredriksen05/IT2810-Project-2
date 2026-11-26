@@ -2,6 +2,8 @@ import { LucideArrowLeft } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { getAuthReturnDestination } from "../lib/authReturn";
+import { TEST_USER } from "../lib/testUser";
+import TestAccountButton from "../components/auth/TestAccountButton";
 
 // Hooks
 import { useLogin } from "../hooks/auth/useLogin";
@@ -19,19 +21,19 @@ function Login() {
   const { login, isSubmitting, error } = useLogin();
 
   // Handlers
+  function continueAfterLogin() {
+    const destination = getAuthReturnDestination(location.state);
+
+    navigate(destination.pathname, {
+      replace: true,
+      state: destination.state,
+    });
+  }
+
   async function handleLogin(event: ReactSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const success = await login(username, password);
-
-    if (success) {
-      const destination = getAuthReturnDestination(location.state);
-
-      navigate(destination.pathname, {
-        replace: true,
-        state: destination.state,
-      });
-    }
+    if (await login(username, password)) continueAfterLogin();
   }
 
   return (
@@ -104,6 +106,14 @@ function Login() {
               </p>
             )}
           </form>
+
+          <div className="mt-6 border-t border-gray-200 pt-6 dark:border-[#45413c]">
+            <TestAccountButton onLoggedIn={continueAfterLogin} />
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              Test account: <strong>{TEST_USER.username}</strong> / password{" "}
+              <strong>{TEST_USER.password}</strong>
+            </p>
+          </div>
 
           <p className="mt-6 text-gray-500 dark:text-gray-400">
             Don't have an account?{" "}

@@ -48,7 +48,10 @@ test("manages a gallery through rename and delete", async ({ page }) => {
     }),
   ).toBeVisible();
 
-  await page.getByPlaceholder("Enter gallery title").fill(originalTitle);
+  await page
+    .getByRole("dialog", { name: "Create a new gallery" })
+    .getByLabel("Gallery name")
+    .fill(originalTitle);
 
   await page
     .getByRole("button", {

@@ -69,11 +69,13 @@ function Login() {
                 name="username"
                 type="text"
                 autoComplete="username"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "login-error" : undefined}
                 placeholder="Enter your username..."
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
@@ -86,11 +88,13 @@ function Login() {
                 name="password"
                 type="password"
                 autoComplete="current-password"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "login-error" : undefined}
                 placeholder="Enter your password..."
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
-                className="w-full rounded-lg bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
               />
             </div>
 
@@ -104,6 +108,7 @@ function Login() {
 
             {error && (
               <p
+                id="login-error"
                 role="alert"
                 className="text-sm text-red-700 dark:text-red-400"
               >

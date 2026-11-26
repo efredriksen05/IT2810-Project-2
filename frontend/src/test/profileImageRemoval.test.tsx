@@ -57,6 +57,16 @@ const renderProfile = () =>
     </ApolloProvider>,
   );
 
+// The edit dialog has a button with the same name. Browsers hide the page
+// behind an open dialog, but jsdom does not, so this picks the one outside it.
+function profilePictureButton() {
+  const button = screen
+    .getAllByRole("button", { name: "Change profile image" })
+    .find((element) => !element.closest("dialog"));
+  if (!button) throw new Error("Profile picture button not found");
+  return button;
+}
+
 describe("Profile image removal", () => {
   let saved: { profileImage: string | null; coverImage: string | null };
   let fail: boolean;
@@ -174,9 +184,9 @@ describe("Profile image removal", () => {
         screen.queryByRole("button", { name: `Remove ${type} image` }),
       ).not.toBeInTheDocument();
       if (type === "profile")
-        expect(
-          screen.getByRole("button", { name: "Change profile image" }),
-        ).toHaveTextContent("Change profile image");
+        expect(profilePictureButton()).toHaveTextContent(
+          "Change profile image",
+        );
       else expect(screen.queryByAltText("Cover")).not.toBeInTheDocument();
     },
   );
@@ -203,9 +213,7 @@ describe("Profile image removal", () => {
       );
       const displayedImage = () =>
         type === "profile"
-          ? screen
-              .getByRole("button", { name: "Change profile image" })
-              .querySelector("img")
+          ? profilePictureButton().querySelector("img")
           : screen.getByAltText("Cover");
       await waitFor(() =>
         expect(displayedImage()).toHaveAttribute("src", expectedImage),
@@ -236,11 +244,10 @@ describe("Profile image removal", () => {
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await waitFor(() =>
-      expect(
-        screen
-          .getByRole("button", { name: "Change profile image" })
-          .querySelector("img"),
-      ).toHaveAttribute("src", "data:image/png;base64,bmV3IGltYWdl"),
+      expect(profilePictureButton().querySelector("img")).toHaveAttribute(
+        "src",
+        "data:image/png;base64,bmV3IGltYWdl",
+      ),
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

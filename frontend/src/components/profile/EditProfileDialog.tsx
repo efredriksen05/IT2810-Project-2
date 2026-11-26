@@ -68,7 +68,7 @@ export default function EditProfileDialog({
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`Upload ${type} image`}
+                aria-label={`Change ${type} image`}
                 onClick={() => input.current?.click()}
                 className={actionClass}
               >

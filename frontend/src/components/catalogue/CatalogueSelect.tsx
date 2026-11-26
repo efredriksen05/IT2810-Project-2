@@ -11,7 +11,7 @@ export default function CatalogueSelect<
       unstyled
       classNames={{
         control: ({ isFocused, isDisabled }) =>
-          `min-h-[38px] rounded-[2px] border bg-white dark:bg-[#242321] ${isFocused ? "border-[#80766f] ring-1 ring-[#80766f] dark:border-[#a99b8d] dark:ring-[#a99b8d]" : "border-[#cccccc] hover:border-[#b3b3b3] dark:border-[#494540] dark:hover:border-[#625c55]"} ${isDisabled ? "opacity-60" : ""}`,
+          `min-h-[38px] rounded-[2px] border bg-white dark:bg-[#242321] ${isFocused ? "border-[#80766f] ring-1 ring-[#80766f] dark:border-[#a99b8d] dark:ring-[#a99b8d]" : "border-[#928a84] hover:border-[#756b64] dark:border-[#7a7169] dark:hover:border-[#a99b8d]"} ${isDisabled ? "opacity-60" : ""}`,
         valueContainer: () => "flex min-w-0 flex-wrap gap-1 px-2 py-0.5",
         input: () => "m-0.5 py-0.5 text-[#333333] dark:text-[#eee9e2]",
         placeholder: () => "mx-0.5 text-[#6f6f6f] dark:text-[#aaa198]",

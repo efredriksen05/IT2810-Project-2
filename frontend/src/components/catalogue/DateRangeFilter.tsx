@@ -55,7 +55,7 @@ export default function DateRangeFilter({
                 const from = Math.max(minYear, Math.min(value, draftTo));
                 setDraftFrom(from);
               }}
-              className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea]"
+              className="w-24 border border-[#928a84] px-2 py-1.5 text-right text-sm text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#f3f0ea]"
             />
           </span>
         </label>
@@ -75,7 +75,7 @@ export default function DateRangeFilter({
                 const to = Math.min(maxYear, Math.max(value, draftFrom));
                 setDraftTo(to);
               }}
-              className="w-24 border border-[#d7d3d0] px-2 py-1.5 text-right text-sm text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea]"
+              className="w-24 border border-[#928a84] px-2 py-1.5 text-right text-sm text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#f3f0ea]"
             />
           </span>
         </label>

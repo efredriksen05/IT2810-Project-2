@@ -1,13 +1,9 @@
 import type { Db, Filter } from "mongodb";
 import type { ArtworkDocument } from "../../types/documents.js";
 import type { ArtworkFacetFilters } from "./types.js";
-import {
-  comparableText,
-  makeArtworkFilter,
-  makePeriodFilter,
-} from "./filters.js";
-import { OTHER_ORIGIN, originsOf } from "./origins.js";
-import { withOriginValues } from "./queries.js";
+import { ARTWORK_COLLATION } from "./collation.js";
+import { makeArtworkFilter, makePeriodFilter } from "./filters.js";
+import { OTHER_ORIGIN } from "./origins.js";
 
 // Returns filter options with the number of matching artworks
 async function countFacetOptions(
@@ -20,79 +16,83 @@ async function countFacetOptions(
   const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const rows = await db
     .collection<ArtworkDocument>("met_artworks")
-    .aggregate<{ value: string; count: number }>([
-      // Applies the currently selected filters
-      { $match: filter },
+    .aggregate<{ value: string; count: number }>(
+      [
+        // Applies the currently selected filters
+        { $match: filter },
 
-      // Only includes documents where the field is a string
-      { $match: { [field]: { $type: "string" } } },
+        // Only includes documents where the field is a string
+        { $match: { [field]: { $type: "string" } } },
 
-      // Removes extra spaces from the field value
-      { $project: { value: { $trim: { input: `$${field}` } } } },
-
-      // Filters options by the search term or excludes empty values
-      {
-        $match: {
-          value: { $regex: escapedSearch || "\\S", $options: "i" },
+        // Keeps the trimmed value and the normalized value it is grouped by.
+        // Artist names keep their exact spelling.
+        {
+          $project: {
+            value: { $trim: { input: `$${field}` } },
+            key:
+              field === "artist_display"
+                ? { $trim: { input: `$${field}` } }
+                : `$normalized.${field}`,
+          },
         },
-      },
 
-      // Groups identical values and counts matching artworks
-      { $group: { _id: "$value", count: { $sum: 1 } } },
+        // Filters options by the search term or excludes empty values
+        {
+          $match: {
+            value: { $regex: escapedSearch || "\\S", $options: "i" },
+          },
+        },
 
-      // Merges values that only differ in letter case or dash style, such as
-      // "Edo Period (1615-1868)" and "Edo period (1615–1868)", and shows the
-      // most common spelling. Artist names keep their exact spelling.
-      ...(field === "artist_display"
-        ? [{ $project: { _id: 0, value: "$_id", count: 1 } }]
-        : [
-            { $sort: { count: -1, _id: 1 } },
-            {
-              $group: {
-                _id: comparableText("$_id"),
-                value: { $first: "$_id" },
-                count: { $sum: "$count" },
-              },
-            },
-            { $project: { _id: 0, value: 1, count: 1 } },
-          ]),
+        // Counts each spelling, then merges spellings that only differ in
+        // letter case or dash style, such as "Edo Period (1615-1868)" and
+        // "Edo period (1615–1868)", and shows the most common spelling
+        {
+          $group: {
+            _id: { key: "$key", value: "$value" },
+            count: { $sum: 1 },
+          },
+        },
+        { $sort: { count: -1, "_id.value": 1 } },
+        {
+          $group: {
+            _id: "$_id.key",
+            value: { $first: "$_id.value" },
+            count: { $sum: "$count" },
+          },
+        },
+        { $project: { _id: 0, value: 1, count: 1 } },
 
-      // Sorts the options alphabetically
-      { $sort: { value: 1 } },
-    ])
+        // Sorts the options alphabetically
+        { $sort: { value: 1 } },
+      ],
+      { collation: ARTWORK_COLLATION },
+    )
     .toArray();
 
   // Removes any remaining empty values
   return rows.filter(({ value }) => value.trim() !== "");
 }
 
-// Returns origin options, grouping each artwork's country and culture
+// Returns origin options with the number of matching artworks
 async function countOriginOptions(db: Db, filter: Filter<ArtworkDocument>) {
-  // Counts artworks per country and culture pair, which is a short list
-  const pairs = await db
+  const rows = await db
     .collection<ArtworkDocument>("met_artworks")
-    .aggregate<{ _id: { country: unknown; culture: unknown }; count: number }>([
-      { $match: filter },
-      {
-        $group: {
-          _id: { country: "$country", culture: "$culture" },
-          count: { $sum: 1 },
-        },
-      },
-    ])
+    .aggregate<{ _id: string; count: number }>(
+      [
+        // Applies the currently selected filters
+        { $match: filter },
+
+        // Counts each artwork once for every origin it belongs to
+        { $unwind: "$normalized.origins" },
+        { $group: { _id: "$normalized.origins", count: { $sum: 1 } } },
+      ],
+      { collation: ARTWORK_COLLATION },
+    )
     .toArray();
 
-  // Adds each pair's artworks once to every origin the pair belongs to
-  const counts = new Map<string, number>();
-  for (const { _id, count } of pairs) {
-    for (const origin of originsOf(_id.country, _id.culture)) {
-      counts.set(origin, (counts.get(origin) ?? 0) + count);
-    }
-  }
-
   // Sorts the options alphabetically, with Other last
-  return [...counts]
-    .map(([value, count]) => ({ value, count }))
+  return rows
+    .map(({ _id, count }) => ({ value: _id, count }))
     .sort(
       (a, b) =>
         Number(a.value === OTHER_ORIGIN) - Number(b.value === OTHER_ORIGIN) ||
@@ -116,7 +116,7 @@ export async function getArtworkFilterOptions(
     dateTo,
   }: ArtworkFacetFilters & { artistSearch?: string | null },
 ) {
-  const filters = await withOriginValues(db, {
+  const filters = {
     search,
     artists,
     countries,
@@ -126,7 +126,7 @@ export async function getArtworkFilterOptions(
     period,
     dateFrom,
     dateTo,
-  });
+  };
 
   // Fetches filter options in parallel, excluding each option's own category
   const [
@@ -170,7 +170,7 @@ export async function getArtworkFilterOptions(
           .collection<ArtworkDocument>("met_artworks")
           .countDocuments(
             { $and: [timeFilter, periodFilter] },
-            { collation: { locale: "en", strength: 1 } },
+            { collation: ARTWORK_COLLATION },
           ),
       })),
     ),
@@ -196,31 +196,32 @@ async function getArtworkYearBounds(
 ) {
   const [bounds] = await db
     .collection<ArtworkDocument>("met_artworks")
-    .aggregate<{ minYear: number; maxYear: number }>([
-      // Applies the currently selected filters
-      { $match: filter },
+    .aggregate<{ minYear: number; maxYear: number }>(
+      [
+        // Applies the currently selected filters
+        { $match: filter },
 
-      // Only includes artworks with a numeric start year
-      { $match: { date_start: { $type: "number" } } },
-      {
+        // Only includes artworks with a known start year
+        { $match: { "normalized.yearStart": { $type: "number" } } },
+
         // Finds the earliest start year and latest end year
-        $group: {
-          _id: null,
-          minYear: { $min: "$date_start" },
-          maxYear: {
-            $max: {
-              $cond: [
-                { $isNumber: "$date_end" },
-                { $max: ["$date_start", "$date_end"] },
-                "$date_start",
-              ],
+        {
+          $group: {
+            _id: null,
+            minYear: { $min: "$normalized.yearStart" },
+            maxYear: {
+              $max: {
+                $max: ["$normalized.yearStart", "$normalized.yearEnd"],
+              },
             },
           },
         },
-      },
-      // Returns only the minimum and maximum years
-      { $project: { _id: 0, minYear: 1, maxYear: 1 } },
-    ])
+
+        // Returns only the minimum and maximum years
+        { $project: { _id: 0, minYear: 1, maxYear: 1 } },
+      ],
+      { collation: ARTWORK_COLLATION },
+    )
     .toArray();
 
   // Returns null if no matching artworks have a valid start year

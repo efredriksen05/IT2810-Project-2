@@ -260,7 +260,11 @@ The catalogue search uses `role="search"`, while relevant feedback is presented 
 
 The application also provides loading states, empty-result messages and error feedback so that users receive clear information about what is happening.
 
-Accessibility will continue to be reviewed throughout the remaining development process, particularly keyboard navigation, focus handling in dialogs and general usability.
+The main flows can be used with the keyboard alone. The catalogue starts with a skip link past the hero, each page has its own title, and focus moves to the page heading after navigation. When the user returns from an artwork, focus goes back to the card that was opened.
+
+Headings follow a logical order on every page. The artwork page is an `article`, with the image in a `figure` and the details in a description list, so screen readers and browser reader mode can follow its structure. Icon-only controls have labels, and controls with visible text are named by that text. Text colours meet the WCAG AA contrast ratio of 4.5:1 in both the light and the dark theme.
+
+Automated E2E tests run [axe](https://github.com/dequelabs/axe-core) against the WCAG 2.1 A and AA rules on the main pages and dialogs, in both themes and on desktop and mobile. Another E2E test covers the skip link and focus handling. The tests are in `e2e/accessibility.spec.ts`, `e2e/accessibility.mobile.spec.ts` and `e2e/keyboard.spec.ts`.
 
 ## Sustainable web development
 
@@ -273,6 +277,8 @@ The main artwork search is triggered by form submission rather than every keyboa
 GraphQL allows each view to request only the fields it needs. The catalogue view therefore retrieves only the information required for artwork cards, while additional artwork information is fetched when the user opens an individual detail page.
 
 Artwork listings use smaller artwork image variants where available rather than unnecessarily requesting higher-resolution images. Missing images are handled using placeholders.
+
+The hero images are WebP files scaled to the size they are shown at. The page only loads the images for the current theme and screen size, and the other theme's images are loaded only after switching theme. A visit to the catalogue therefore loads 121–656 KB of hero images, down from 15.3 MB.
 
 Together, these choices reduce network traffic, browser memory usage and unnecessary client-side computation while also improving the scalability of the application.
 

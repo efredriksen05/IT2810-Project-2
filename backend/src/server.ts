@@ -27,6 +27,9 @@ const resolvers = createResolvers(db);
 const server = new ApolloServer<Context>({
   typeDefs,
   resolvers,
+  // Error responses never include stack traces, so they do not reveal file
+  // paths or code to clients, whatever NODE_ENV is set to on the server
+  includeStacktraceInErrorResponses: false,
 });
 
 // Starts the server and creates the authentication context for each request

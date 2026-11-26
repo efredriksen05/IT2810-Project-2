@@ -36,7 +36,7 @@ export function createGalleryResolvers(db: Db) {
       context: Context,
     ) => {
       const userId = requireUserId(context);
-      validatePagination(limit, offset, (message) => new GraphQLError(message));
+      validatePagination(limit, offset);
 
       if (!ObjectId.isValid(id)) return null;
       return getGalleryPage(db, userId, new ObjectId(id), limit, offset);

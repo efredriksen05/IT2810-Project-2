@@ -2,9 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Search, filter and save artworks from the Metropolitan Museum of Art's open collection."
+    />
     <title>Artex</title>
+    <!-- Connects to Google Fonts early, and loads the font without holding
+         back the first paint. Text shows in a fallback font until it arrives. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montaga&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
   </head>
   <body>
     <div id="root"></div>

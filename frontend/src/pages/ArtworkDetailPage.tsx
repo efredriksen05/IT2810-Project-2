@@ -1,11 +1,11 @@
-import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
-import { LucideArrowLeft } from "lucide-react";
+import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { LucidePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useAuthStore } from "../store/authStore";
 import SuccessToast from "../components/SuccessToast";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 import LoginRequiredDialog from "../components/LoginRequiredDialog";
+import BackLink from "../components/BackLink";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -13,6 +13,8 @@ import ArtworkDetails from "../components/artwork/ArtworkDetails";
 
 // Hooks
 import { useArtwork } from "../hooks/artwork/useArtwork";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 // ChatGPT was used to assist with the implementation of this page.
 export default function ArtworkDetailPage() {
@@ -47,12 +49,8 @@ export default function ArtworkDetailPage() {
     });
   }, [isLoggedIn, location, navigate]);
 
-  useEffect(() => {
-    if (loading || error || !artwork) return;
-    if (document.activeElement !== document.body) return;
-
-    titleRef.current?.focus();
-  }, [artwork, loading, error]);
+  usePageTitle(artwork?.title ?? "Artwork");
+  useFocusOnLoad(titleRef, !loading && !error && Boolean(artwork));
 
   // Navigation
   const from = location.state?.from;
@@ -88,14 +86,7 @@ export default function ArtworkDetailPage() {
 
   return (
     <section className="mx-auto px-5 w-full max-w-7xl pt-14 pb-20 sm:px-10 md:pb-14 lg:px-16 lg:py-20">
-      <Link
-        aria-label="Back to catalogue"
-        to={backTo}
-        state={{ showFilters }}
-        className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-      >
-        <LucideArrowLeft size={18} />
-      </Link>
+      <BackLink to={backTo} state={{ showFilters }} label="Back to catalogue" />
 
       <div className="grid gap-12 md:mt-10 lg:grid-cols-2 lg:items-start lg:gap-20">
         <div className="mt-14 lg:mt-0">

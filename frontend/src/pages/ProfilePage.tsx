@@ -1,5 +1,5 @@
 import { LucidePlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 // Components
@@ -14,6 +14,8 @@ import { useProfileImageActions } from "../hooks/profile/useProfileImageActions"
 import { useDeleteAccount } from "../hooks/profile/useDeleteAccount";
 import { useMyGalleries } from "../hooks/gallery/useMyGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 // Store
 import { useAuthStore } from "../store/authStore";
@@ -31,6 +33,11 @@ export default function ProfilePage() {
   // Router
   const navigate = useNavigate();
   const { pathname, search, hash, state } = useLocation();
+
+  // Page title and focus
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle("Profile");
+  useFocusOnLoad(headingRef);
 
   // Success message
   const { successMessage, setSuccessMessage } = useSuccessMessage();
@@ -116,6 +123,7 @@ export default function ProfilePage() {
       </div>
 
       <ProfileHeader
+        headingRef={headingRef}
         imageError={removalError}
         onLogout={handleLogout}
         onDeleteAccount={() => void handleDeleteAccount()}

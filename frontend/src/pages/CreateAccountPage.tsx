@@ -1,10 +1,12 @@
-import { LucideArrowLeft } from "lucide-react";
-import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { getAuthReturnDestination } from "../lib/authReturn";
+import BackLink from "../components/BackLink";
 
 // Hooks
 import { useRegister } from "../hooks/auth/useRegister";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 export default function CreateAccount() {
   // Router
@@ -17,6 +19,9 @@ export default function CreateAccount() {
 
   // Hooks
   const { register, isSubmitting, error } = useRegister();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle("Create account");
+  useFocusOnLoad(headingRef);
 
   // Handlers
   async function handleRegister(event: ReactSubmitEvent<HTMLFormElement>) {
@@ -41,14 +46,14 @@ export default function CreateAccount() {
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
       >
         <div className="w-full max-w-sm">
-          <Link
-            to="/"
-            className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-          >
-            <LucideArrowLeft size="18" />
-          </Link>
+          <BackLink to="/" label="Back to catalogue" />
 
-          <h1 id="create-account-heading" className="mb-8 text-4xl md:text-5xl">
+          <h1
+            ref={headingRef}
+            id="create-account-heading"
+            tabIndex={-1}
+            className="mb-8 text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] md:text-5xl"
+          >
             Create account
           </h1>
 

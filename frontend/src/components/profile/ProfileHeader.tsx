@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent, type Ref } from "react";
 import { ArrowLeft, Pencil, UserRound } from "lucide-react";
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import EditProfileDialog from "./EditProfileDialog";
@@ -7,6 +7,7 @@ import ProfileOptionsMenu from "./ProfileOptionsMenu";
 import { isTestUser } from "../../lib/testUser";
 
 type ProfileHeaderProps = {
+  headingRef?: Ref<HTMLHeadingElement>;
   username: string;
   coverColor: string;
   coverImage: string | null;
@@ -25,6 +26,7 @@ type ProfileHeaderProps = {
 };
 
 export default function ProfileHeader({
+  headingRef,
   username,
   coverColor,
   coverImage,
@@ -118,7 +120,11 @@ export default function ProfileHeader({
         </button>
 
         <div className="flex min-w-0 max-w-full items-center gap-3 sm:mt-16">
-          <h1 className="min-w-0 wrap-anywhere text-center text-3xl font-bold sm:text-left sm:text-4xl">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="min-w-0 wrap-anywhere text-center text-3xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-left sm:text-4xl"
+          >
             {username}
           </h1>
           <ProfileOptionsMenu

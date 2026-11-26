@@ -1,4 +1,7 @@
+// The GraphQL schema. The descriptions in quotes are part of the schema, so
+// they also show up in tools such as Apollo Sandbox.
 export const typeDefs = `#graphql
+  "An artwork from the Metropolitan Museum of Art's open collection"
   type Artwork {
     id: Int!
     title: String!
@@ -15,23 +18,33 @@ export const typeDefs = `#graphql
     period: String
   }
 
+  "One page of artworks and the number of artworks matching the filters"
   type ArtworkPage {
     artworks: [Artwork!]!
     totalCount: Int!
   }
 
+  "A value that can be chosen in a filter and how many artworks it would match"
   type ArtworkFilterOption {
     value: String!
     count: Int!
   }
 
+  """
+  The options for every filter. Each list is counted with all the other
+  selected filters applied, but not its own, so more values can still be
+  added to a filter that is already in use.
+  """
   type ArtworkFilterOptions {
     artists: [ArtworkFilterOption!]!
-    countries: [ArtworkFilterOption!]!
-    cultures: [ArtworkFilterOption!]!
+    countries: [ArtworkFilterOption!]! @deprecated(reason: "Use origins")
+    cultures: [ArtworkFilterOption!]! @deprecated(reason: "Use origins")
+    "Countries, regions and cultures grouped by where the artworks come from"
     origins: [ArtworkFilterOption!]!
     artPeriods: [ArtworkFilterOption!]!
+    "Time periods that have matching artworks"
     periods: [ArtworkFilterOption!]!
+    "The earliest and latest year of the matching artworks, or null if none have a year"
     yearBounds: ArtworkYearBounds
   }
 
@@ -61,6 +74,7 @@ export const typeDefs = `#graphql
     totalCount: Int!
   }
 
+  "Sort orders. When sorting by artist or year, artworks without one come last."
   enum ArtworkSort {
     TITLE_ASC
     TITLE_DESC
@@ -70,6 +84,7 @@ export const typeDefs = `#graphql
     YEAR_DESC
   }
 
+  "Fixed time periods. An artwork matches if its dates overlap the period."
   enum ArtworkPeriod {
     BEFORE_1500
     YEARS_1500_1799
@@ -87,41 +102,58 @@ export const typeDefs = `#graphql
     hello: String!
     me: User!
 
+    """
+    Searches, filters, sorts and pages through the artworks. Filters are
+    combined, so an artwork must match all of them. Without a sort order,
+    exact title matches for the search come first.
+    """
     artworks(
+      "Between 1 and 100"
       limit: Int!
       offset: Int!
+      "Every word must match the start of a word in the title or artist, ignoring case and accents"
       search: String
-      artist: String
+      artist: String @deprecated(reason: "Use artists")
+      "Artworks by any of these artists"
       artists: [String!]
-      country: String
-      countries: [String!]
-      culture: String
-      cultures: [String!]
+      country: String @deprecated(reason: "Use origins")
+      countries: [String!] @deprecated(reason: "Use origins")
+      culture: String @deprecated(reason: "Use origins")
+      cultures: [String!] @deprecated(reason: "Use origins")
+      "Artworks from any of these origins"
       origins: [String!]
-      artPeriod: String
+      artPeriod: String @deprecated(reason: "Use artPeriods")
+      "Artworks from any of these art periods, ignoring case"
       artPeriods: [String!]
       sort: ArtworkSort
       period: ArtworkPeriod
+      "Artworks whose dates overlap the years from dateFrom to dateTo"
       dateFrom: Int
       dateTo: Int
     ): ArtworkPage!
 
+    "Artist names in alphabetical order, optionally narrowed by a search"
     artists(
       limit: Int!
       offset: Int!
       search: String
     ): [String!]!
 
+    "Every country in the collection"
     countries: [String!]!
+    "Every culture in the collection"
     cultures: [String!]!
+    "Every art period in the collection"
     artPeriods: [String!]!
 
+    "The options for each filter, based on the filters that are already chosen"
     artworkFilterOptions(
       search: String
+      "Narrows the artist options to names containing this text"
       artistSearch: String
       artists: [String!]
-      countries: [String!]
-      cultures: [String!]
+      countries: [String!] @deprecated(reason: "Use origins")
+      cultures: [String!] @deprecated(reason: "Use origins")
       origins: [String!]
       artPeriods: [String!]
       period: ArtworkPeriod

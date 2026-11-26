@@ -36,7 +36,7 @@ export default function QuickFilters({
               aria-pressed={active}
               aria-describedby={detailsId}
               onClick={() => (active ? onClear() : onApply(values))}
-              className="group w-full cursor-pointer rounded-[2px] border border-[#cccccc] bg-transparent px-3 py-2 text-left text-sm text-[#333333] hover:border-[#80766f] hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] aria-pressed:border-[#6f655f] aria-pressed:bg-[#6f655f] aria-pressed:text-white dark:border-[#494540] dark:text-[#eee9e2] dark:hover:border-[#a99b8d] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6] dark:aria-pressed:border-[#a99b8d] dark:aria-pressed:bg-[#a99b8d] dark:aria-pressed:text-[#171615]"
+              className="group w-full cursor-pointer rounded-2px border border-[#cccccc] bg-transparent px-3 py-2 text-left text-sm text-[#333333] hover:border-[#80766f] hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] aria-pressed:border-[#6f655f] aria-pressed:bg-[#6f655f] aria-pressed:text-white dark:border-[#494540] dark:text-[#eee9e2] dark:hover:border-[#a99b8d] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6] dark:aria-pressed:border-[#a99b8d] dark:aria-pressed:bg-[#a99b8d] dark:aria-pressed:text-[#171615]"
             >
               <span className="block">{label}</span>
               <span

@@ -1,9 +1,9 @@
 import type { Db } from "mongodb";
 import type { ArtworkDocument } from "../../types/documents.js";
-import type { ArtworkFacetFilters, ArtworkQueryArgs } from "./types.js";
+import type { ArtworkQueryArgs } from "./types.js";
+import { ARTWORK_COLLATION } from "./collation.js";
 import { makeArtworkFilter } from "./filters.js";
 import { getArtworkSort } from "./sorting.js";
-import { normalizeOrigin, originsOf } from "./origins.js";
 import { validatePagination } from "../../validation/pagination.js";
 
 // Returns unique, non-empty values for a selected artwork field
@@ -36,28 +36,6 @@ export async function distinctArtworkValues(
 
   // Returns an array containing only the names
   return values.map(({ name }) => name);
-}
-
-// Replaces the selected origins with every country and culture value that
-// belongs to them, so the database can match the original spellings.
-export async function withOriginValues<T extends ArtworkFacetFilters>(
-  db: Db,
-  filters: T,
-): Promise<T> {
-  if (!filters.origins?.length) return filters;
-
-  const selected = new Set(originsOf(...filters.origins));
-  const values = [
-    ...(await distinctArtworkValues(db, "country")),
-    ...(await distinctArtworkValues(db, "culture")),
-  ];
-
-  return {
-    ...filters,
-    originValues: values.filter((value) =>
-      normalizeOrigin(value).some((origin) => selected.has(origin)),
-    ),
-  };
 }
 
 // Returns a searchable and paginated list of unique artist names
@@ -150,9 +128,10 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
   const collection = db.collection<ArtworkDocument>("met_artworks");
 
   // Builds the MongoDB filter based on the selected options
-  const filter = makeArtworkFilter(await withOriginValues(db, args));
+  const filter = makeArtworkFilter(args);
 
-  // Gets the selected sort order
+  // Gets the selected sort order. Exact title matches are only ranked first
+  // for searches, which keeps the other sort orders able to use an index.
   const sortOrder: Record<string, 1 | -1> = prioritizeExactTitle
     ? { exactTitleMatch: 1, ...getArtworkSort(sort) }
     : getArtworkSort(sort);
@@ -165,11 +144,11 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
           // Applies the selected filters
           { $match: filter },
 
-          // Creates temporary fields to handle sorting
-          {
-            $set: {
-              ...(prioritizeExactTitle
-                ? {
+          // Marks titles that exactly match the search so they come first
+          ...(prioritizeExactTitle
+            ? [
+                {
+                  $set: {
                     exactTitleMatch: {
                       $cond: [
                         {
@@ -183,84 +162,31 @@ export async function getArtworks(db: Db, args: ArtworkQueryArgs) {
                         1,
                       ],
                     },
-                  }
-                : {}),
-              // Marks artworks with missing dates so they can be sorted separately
-              dateUnknown: {
-                $cond: [{ $isNumber: "$date_start" }, 0, 1],
-              },
-
-              // Marks artworks with missing or unknown artist names
-              artistUnknown: {
-                $cond: [
-                  {
-                    $in: [
-                      {
-                        $toLower: {
-                          $trim: {
-                            input: {
-                              $ifNull: ["$artist_display", ""],
-                            },
-                          },
-                        },
-                      },
-                      ["", "unknown"],
-                    ],
-                  },
-                  1,
-                  0,
-                ],
-              },
-              // Removes quotation marks from titles for sorting
-              titleSort: {
-                $reduce: {
-                  input: ['"', "“", "”"],
-                  initialValue: "$title",
-                  in: {
-                    $replaceAll: {
-                      input: "$$value",
-                      find: "$$this",
-                      replacement: "",
-                    },
                   },
                 },
-              },
-            },
-          },
-          // Sorts artworks using the selected sort order
+              ]
+            : []),
+
+          // Sorts artworks using the stored sort keys
           { $sort: sortOrder },
 
           // Applies pagination
           { $skip: offset },
           { $limit: limit },
 
-          // Removes temporary sorting fields from the results
-          {
-            $unset: [
-              "titleSort",
-              "artistUnknown",
-              "dateUnknown",
-              "exactTitleMatch",
-            ],
-          },
+          // Removes fields that are only used for searching and sorting
+          { $unset: ["exactTitleMatch", "normalized"] },
         ],
-        // Uses case-insensitive comparisons when supported by the operation
-        {
-          collation: {
-            locale: "en",
-            strength: 1,
-          },
-        },
+        // Uses case-insensitive comparisons, like the indexes
+        { collation: ARTWORK_COLLATION },
       )
       .toArray(),
 
-    // Counts all matching artworks without pagination
-    collection.countDocuments(filter, {
-      collation: {
-        locale: "en",
-        strength: 1,
-      },
-    }),
+    // Counts all matching artworks without pagination. Without filters the
+    // count is read from the collection metadata instead of every artwork.
+    Object.keys(filter).length === 0
+      ? collection.estimatedDocumentCount()
+      : collection.countDocuments(filter, { collation: ARTWORK_COLLATION }),
   ]);
 
   // Returns the artworks and the total number of matching results

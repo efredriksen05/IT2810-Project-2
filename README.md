@@ -181,7 +181,7 @@ For the third delivery, the primary focus has been completing and validating the
 The application currently supports:
 
 - Searching artworks by title or artist
-- Case-insensitive search
+- Case- and accent-insensitive search that matches the start of words, so _gog_ finds _Gogh_ and _cezanne_ finds _Cézanne_
 - Search submission through a search button to avoid unnecessary requests
 - Artist filtering with debounced artist search
 - Country filtering, where each artwork's country and culture are grouped into one option per country, and values that are not a known country or region are grouped under Other
@@ -249,6 +249,32 @@ State that only belongs to a single component remains managed using React state.
 Artex also includes persistent user-generated data through personal galleries. Authenticated users can create galleries and add artworks to them. Gallery information and artwork IDs are stored in MongoDB, so the data remains available after refreshing or logging in again. When an artwork is added to a gallery, set-based database updates are used to avoid storing the same artwork multiple times in the same gallery.
 
 The design is based on our Figma prototype and is implemented responsively so that the layout adapts to different screen sizes. The frontend is divided into reusable components and hooks to separate responsibilities and make the code easier to maintain and test.
+
+## Search, filtering and sorting at scale
+
+Each artwork stores a small set of derived fields (`normalized`): lowercase search words without accents, normalized filter values, its origins, start and end year, and sort keys. They are built by one function (`backend/src/features/artworks/normalizedFields.ts`), set by the import script and added on backend startup to artworks that are missing them. The fields are indexed, so search, every filter and every sort order use an index instead of computing values for every artwork in each query.
+
+Search matches the start of words, ignoring letter case and accents, so the search can use an index. A search for the middle of a word, such as _ogh_ for _Gogh_, no longer matches.
+
+Sorting and filter comparisons use the same case- and accent-insensitive collation as the indexes (`backend/src/features/artworks/collation.ts`); MongoDB only uses an index when the query and the index share a collation.
+
+### Measured results
+
+`npm run benchmark:queries -- --setup --drop` in `backend` copies the collection 30 times into a separate `artex_benchmark` database (107,730 artworks), runs each request without and with the indexes, and deletes the copy afterwards. Times are the median of five runs.
+
+| Request                           | Artworks read: no index | Artworks read: index | Results: no index | Results: index | Filter options: no index | Filter options: index |
+| --------------------------------- | ----------------------: | -------------------: | ----------------: | -------------: | -----------------------: | --------------------: |
+| Search one word                   |                 107,730 |                  450 |            467 ms |          12 ms |                  2047 ms |                 40 ms |
+| Search two words                  |                 107,730 |                  540 |            525 ms |          12 ms |                  2077 ms |                 46 ms |
+| Origin and time period            |                 107,730 |                4,620 |            200 ms |          33 ms |                  1060 ms |                369 ms |
+| Artists and year range            |                 107,730 |                1,410 |            525 ms |          18 ms |                  1201 ms |                188 ms |
+| Title A–Z, first page             |                 107,730 |                   12 |            209 ms |           7 ms |                  2261 ms |               2071 ms |
+| Artist Z–A, page at offset 50,000 |                 107,730 |                   12 |            521 ms |          42 ms |                  2192 ms |               2088 ms |
+| Art period, newest first          |                 107,730 |                3,420 |            166 ms |          28 ms |                  1110 ms |                514 ms |
+
+On the real collection (3,591 artworks), the same queries went from reading every artwork to reading only the matches, for example 1 artwork for a one-word search and 12 for a sorted page.
+
+The filter options without any active filter still count every artwork, because each option's count needs all of them. With filters active they read only the matching artworks. Caching the unfiltered counts would be the next step for a much larger collection.
 
 ## Accessibility
 

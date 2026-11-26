@@ -113,7 +113,9 @@ describe("artwork query contracts", () => {
     ];
     const stages = pipeline[0];
     expect(stages[0]).toEqual({ $match: countDocuments.mock.calls[0][0] });
-    expect(stages).toContainEqual({ $sort: { titleSort: 1, id: 1 } });
+    expect(stages).toContainEqual({
+      $sort: { "normalized.titleSort": 1, id: 1 },
+    });
     expect(stages).toContainEqual({ $skip: 24 });
     expect(stages).toContainEqual({ $limit: 12 });
   });

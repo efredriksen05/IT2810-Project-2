@@ -1,5 +1,23 @@
 import type { ObjectId } from "mongodb";
 
+// Values derived from an artwork's own fields so searching, filtering and
+// sorting can use indexes instead of computing them in every query
+export type NormalizedArtworkFields = {
+  version: number;
+  searchWords: string[];
+  artist: string | null;
+  country: string | null;
+  culture: string | null;
+  period: string | null;
+  origins: string[];
+  yearStart: number | null;
+  yearEnd: number | null;
+  dateUnknown: 0 | 1;
+  titleSort: string;
+  artistSort: string;
+  artistUnknown: 0 | 1;
+};
+
 // Defines the structure of artwork documents stored in MongoDB
 export type ArtworkDocument = {
   id: number;
@@ -15,6 +33,7 @@ export type ArtworkDocument = {
   city?: string | null;
   culture?: string | null;
   period?: string | null;
+  normalized?: NormalizedArtworkFields;
 };
 
 // Defines the structure of user-created gallery documents

@@ -12,6 +12,8 @@
     "test": "vitest run",
     "import:artworks": "tsx src/scripts/importMetArtworks.ts",
     "backfill:dates": "tsx src/scripts/backfillArtworkDates.ts",
+    "sync:normalized": "tsx src/scripts/syncNormalizedFields.ts",
+    "benchmark:queries": "tsx src/scripts/benchmarkQueries.ts",
     "seed:e2e": "tsx src/scripts/seedE2eDatabase.ts"
   },
   "keywords": [],

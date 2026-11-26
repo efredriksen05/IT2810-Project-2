@@ -24,8 +24,6 @@ export type ArtworkFacetFilters = {
   countries?: string[] | null;
   cultures?: string[] | null;
   origins?: string[] | null;
-  // Country and culture values the selected origins cover, set by the queries
-  originValues?: string[];
   artPeriods?: string[] | null;
   period?: ArtworkPeriod;
   dateFrom?: number | null;

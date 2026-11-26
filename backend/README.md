@@ -56,7 +56,7 @@ npm start
 Run tests that do not need MongoDB or a running server:
 
 ```bash
-npx vitest run tests/refactor.unit.test.ts tests/origins.unit.test.ts tests/normalizeArtworkDates.test.ts tests/profile-images.test.ts
+npx vitest run tests/refactor.unit.test.ts tests/origins.unit.test.ts tests/normalizedFields.unit.test.ts tests/normalizeArtworkDates.test.ts tests/profile-images.test.ts
 ```
 
 Run database integration tests with the tunnel active:
@@ -123,6 +123,25 @@ MONGODB_URI="mongodb://127.0.0.1:27018" npm run backfill:dates -- --write
 
 Backfill uses `artex`, fetches Met data for artworks missing `date_start` or `date_end`, and applies the shared date normalization. Existing fields with `null` values are not considered missing by this script.
 
+### Sync derived search, filter and sort fields
+
+The server adds the derived `normalized` fields to artworks that are missing them on startup. To check or apply this without starting the server:
+
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27018" npm run sync:normalized
+MONGODB_URI="mongodb://127.0.0.1:27018" npm run sync:normalized -- --write
+```
+
+The script uses `MONGODB_DB` (default `artex`). Raising `NORMALIZED_FIELDS_VERSION` in `normalizedFields.ts` makes the next sync rebuild the fields on every artwork.
+
+### Benchmark the queries
+
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27018" npm run benchmark:queries -- --setup --drop
+```
+
+Copies `artex` `BENCHMARK_COPIES` times (default 30) into `artex_benchmark`, measures the catalogue requests without and with indexes, prints a table and drops the copy with `--drop`. The target database name must contain `benchmark`.
+
 ### Seed the E2E database
 
 ```bash
@@ -143,7 +162,7 @@ src/
     typeDefs.ts         # GraphQL schema
     resolvers/          # Artwork, user and gallery resolvers
   features/
-    artworks/           # Filters, sorting, queries, date normalization and types
+    artworks/           # Filters, sorting, queries, filter options, derived fields, collation, date normalization and types
     galleries/          # Gallery document-to-response mapping
     users/              # Public user mapping and profile image updates
   types/                # MongoDB document types

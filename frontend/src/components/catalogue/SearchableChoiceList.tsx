@@ -96,7 +96,7 @@ export default function SearchableChoiceList({
           value={query}
           onChange={(event) => handleQueryChange(event.target.value)}
           placeholder={`Search ${plural}...`}
-          className="min-h-[38px] w-full rounded-[2px] border border-[#cccccc] bg-white py-1.5 pr-2 pl-8 text-sm text-[#333333] placeholder:text-[#6f6f6f] hover:border-[#b3b3b3] focus-visible:border-[#80766f] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#80766f] dark:border-[#494540] dark:bg-[#242321] dark:text-[#eee9e2] dark:placeholder:text-[#aaa198] dark:hover:border-[#625c55] dark:focus-visible:border-[#a99b8d] dark:focus-visible:ring-[#a99b8d]"
+          className="min-h-[38px] w-full rounded-[2px] border border-[#928a84] bg-white py-1.5 pr-2 pl-8 text-sm text-[#333333] placeholder:text-[#6f6f6f] hover:border-[#756b64] focus-visible:border-[#80766f] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#80766f] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#eee9e2] dark:placeholder:text-[#aaa198] dark:hover:border-[#a99b8d] dark:focus-visible:border-[#a99b8d] dark:focus-visible:ring-[#a99b8d]"
         />
       </div>
 

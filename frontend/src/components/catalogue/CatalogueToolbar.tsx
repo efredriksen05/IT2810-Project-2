@@ -84,12 +84,12 @@ export default function CatalogueToolbar({
             placeholder="Search by artist or artwork..."
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            className="min-w-0 flex-1 rounded-none border border-r-0 border-[#d7d3d0] bg-white px-2.5 py-2 text-sm text-[#292624] placeholder:text-gray-500 focus:border-[#80766f] focus:outline-2 focus:outline-gray-700 dark:focus:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea] dark:placeholder:text-gray-400 lg:px-3"
+            className="min-w-0 flex-1 rounded-none border border-r-0 border-[#928a84] bg-white px-2.5 py-2 text-sm text-[#292624] placeholder:text-gray-500 focus:border-[#80766f] focus:outline-2 focus:outline-gray-700 dark:focus:outline-[#e6dfd6] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#f3f0ea] dark:placeholder:text-gray-400 lg:px-3"
           />
 
           <button
             type="submit"
-            className="grid shrink-0 cursor-pointer place-items-center border border-[#d7d3d0] bg-white px-3 text-[#514943] hover:bg-[#f4f1ee] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:bg-[#35322e] lg:px-4"
+            className="grid shrink-0 cursor-pointer place-items-center border border-[#928a84] bg-white px-3 text-[#514943] hover:bg-[#f4f1ee] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:bg-[#35322e] lg:px-4"
             aria-label="Search artworks"
           >
             <Search size={18} aria-hidden="true" />
@@ -130,7 +130,7 @@ export default function CatalogueToolbar({
         <form
           role="search"
           onSubmit={handleSubmit}
-          className="fixed bottom-24 left-4 right-4 z-40 flex border border-[#d7d3d0] bg-white p-2 shadow-lg dark:border-[#504b46] dark:bg-[#242321] lg:hidden"
+          className="fixed bottom-24 left-4 right-4 z-40 flex border border-[#928a84] bg-white p-2 shadow-lg dark:border-[#7a7169] dark:bg-[#242321] lg:hidden"
         >
           <label htmlFor="mobile-artwork-search" className="sr-only">
             Search artworks by title or artist
@@ -142,12 +142,12 @@ export default function CatalogueToolbar({
             placeholder="Search by artist or artwork..."
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            className="min-w-0 flex-1 border border-r-0 border-[#d7d3d0] px-3 py-2 text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
+            className="min-w-0 flex-1 border border-r-0 border-[#928a84] px-3 py-2 text-sm text-[#292624] focus:outline-2 focus:outline-[#80766f] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
           />
           <button
             type="submit"
             aria-label="Search artworks"
-            className="grid cursor-pointer place-items-center border border-[#d7d3d0] bg-white px-4 text-[#514943] dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]"
+            className="grid cursor-pointer place-items-center border border-[#928a84] bg-white px-4 text-[#514943] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#e6dfd6]"
           >
             <Search size={18} aria-hidden="true" />
           </button>

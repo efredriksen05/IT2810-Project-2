@@ -77,7 +77,7 @@ export default function CreateGalleryModal({
           onChange={(e) => setTitle(e.target.value)}
           placeholder="For example Landscapes"
           ref={inputRef}
-          className="w-full rounded-lg border border-gray-300 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
+          className="w-full rounded-lg border border-[#928a84] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#7a7169] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
         />
         <button
           type="submit"

@@ -69,7 +69,7 @@ export default function GalleryHeader({
               onChange={(event) => onTitleChange(event.target.value)}
               required
               disabled={renaming}
-              className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
+              className="min-h-11 w-full rounded border border-[#928a84] bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
             />
 
             <button

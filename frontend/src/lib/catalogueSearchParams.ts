@@ -51,6 +51,15 @@ function readPeriod(value: string | null): ArtworkPeriod | undefined {
   }
 }
 
+// Reads every value of a list parameter, leaving out empty ones such as the
+// value in "?artist="
+function readList(params: URLSearchParams, name: string) {
+  return params
+    .getAll(name)
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
 function readYear(params: URLSearchParams, name: string) {
   const text = params.get(name)?.trim();
   if (!text) return undefined;
@@ -64,22 +73,29 @@ function readYear(params: URLSearchParams, name: string) {
 export function readCatalogueFilters(
   params: URLSearchParams,
 ): CatalogueFilters {
+  // A range written backwards in the URL is read the right way round
+  let dateFrom = readYear(params, "dateFrom");
+  let dateTo = readYear(params, "dateTo");
+  if (dateFrom !== undefined && dateTo !== undefined && dateFrom > dateTo) {
+    [dateFrom, dateTo] = [dateTo, dateFrom];
+  }
+
   return {
     search: params.get("search") ?? "",
-    artists: params.getAll("artist"),
+    artists: readList(params, "artist"),
     // Origin replaced the country and culture filters, so old links still work
     origins: [
       ...new Set([
-        ...params.getAll("origin"),
-        ...params.getAll("country"),
-        ...params.getAll("culture"),
+        ...readList(params, "origin"),
+        ...readList(params, "country"),
+        ...readList(params, "culture"),
       ]),
     ],
-    artPeriods: params.getAll("artPeriod"),
+    artPeriods: readList(params, "artPeriod"),
     sort: readSort(params.get("sort")),
     period: readPeriod(params.get("period")),
-    dateFrom: readYear(params, "dateFrom"),
-    dateTo: readYear(params, "dateTo"),
+    dateFrom,
+    dateTo,
   };
 }
 

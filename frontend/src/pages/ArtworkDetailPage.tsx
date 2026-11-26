@@ -6,6 +6,7 @@ import SuccessToast from "../components/SuccessToast";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 import LoginRequiredDialog from "../components/LoginRequiredDialog";
 import BackLink from "../components/BackLink";
+import NotFound from "../components/NotFound";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -49,7 +50,9 @@ export default function ArtworkDetailPage() {
     });
   }, [isLoggedIn, location, navigate]);
 
-  usePageTitle(artwork?.title ?? "Artwork");
+  usePageTitle(
+    artwork?.title ?? (loading || error ? "Artwork" : "Artwork not found"),
+  );
   useFocusOnLoad(titleRef, !loading && !error && Boolean(artwork));
 
   // Navigation
@@ -79,7 +82,12 @@ export default function ArtworkDetailPage() {
   }
 
   if (!artwork) {
-    return <p className="p-8">Artwork not found.</p>;
+    return (
+      <NotFound
+        title="Artwork not found"
+        message="There is no artwork at this address. It may have been removed, or the link may be wrong."
+      />
+    );
   }
 
   const artist = artwork.artist_display?.trim() || "Unknown artist";

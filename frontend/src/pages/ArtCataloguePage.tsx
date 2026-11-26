@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useLocation,
@@ -37,8 +37,9 @@ export default function ArtCataloguePage() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Reads the page from the URL as a whole number, starting at 1
   const [page, setPage] = useState(() =>
-    Math.max(1, Number(searchParams.get("page")) || 1),
+    Math.max(1, Math.floor(Number(searchParams.get("page"))) || 1),
   );
 
   // Restore whether the filter panel was open when returning from an artwork.
@@ -87,6 +88,19 @@ export default function ArtCataloguePage() {
 
   // Derived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+
+  // A link to a page past the end, for example after the results got fewer,
+  // goes to the last page instead of showing an empty page
+  const pastLastPage = !loading && totalPages > 0 && page > totalPages;
+  if (pastLastPage) setPage(totalPages);
+
+  // Corrects the page number in the address as well
+  const pageInUrl = Number(searchParams.get("page"));
+  useEffect(() => {
+    if (!loading && totalPages > 0 && pageInUrl > totalPages) {
+      updatePageInUrl(totalPages);
+    }
+  }, [loading, pageInUrl, totalPages, updatePageInUrl]);
 
   function handlePageChange(value: number) {
     requestPageScroll();

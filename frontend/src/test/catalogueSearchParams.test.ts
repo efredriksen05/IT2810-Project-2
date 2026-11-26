@@ -32,6 +32,22 @@ describe("catalogue filters in the URL", () => {
     expect(filters.dateTo).toBeUndefined();
   });
 
+  it("leaves out empty list values", () => {
+    const filters = readCatalogueFilters(
+      new URLSearchParams("?artist=&origin=%20&artPeriod=&artPeriod=Edo"),
+    );
+    expect(filters.artists).toEqual([]);
+    expect(filters.origins).toEqual([]);
+    expect(filters.artPeriods).toEqual(["Edo"]);
+  });
+
+  it("reads a year range written backwards the right way round", () => {
+    const filters = readCatalogueFilters(
+      new URLSearchParams("?dateFrom=1900&dateTo=1800"),
+    );
+    expect([filters.dateFrom, filters.dateTo]).toEqual([1800, 1900]);
+  });
+
   it("reads old country and culture links as origins without duplicates", () => {
     const filters = readCatalogueFilters(
       new URLSearchParams("?origin=Japan&country=Japan&culture=American"),

@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import "./index.css";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
+import NotFound from "./components/NotFound";
 import { useThemeStore } from "./store/themeStore";
 
 const ArtCataloguePage = lazy(() => import("./pages/ArtCataloguePage"));
@@ -52,6 +53,15 @@ function App() {
               }
             />
             <Route path="/artworks/:id" element={<ArtworkDetailPage />} />
+            <Route
+              path="*"
+              element={
+                <NotFound
+                  title="Page not found"
+                  message="There is no page at this address. Check the link, or go back to the catalogue."
+                />
+              }
+            />
           </Routes>
         </Suspense>
       </main>

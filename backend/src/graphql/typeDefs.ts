@@ -32,6 +32,7 @@ export const typeDefs = `#graphql
     origins: [ArtworkFilterOption!]!
     artPeriods: [ArtworkFilterOption!]!
     periods: [ArtworkFilterOption!]!
+    yearBounds: ArtworkYearBounds
   }
 
   type User {

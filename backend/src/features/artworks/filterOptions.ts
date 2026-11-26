@@ -160,18 +160,22 @@ export async function getArtworkFilterOptions(
     ] as const
   ).map((value) => [value, makePeriodFilter(value)] as const);
 
-  // Counts matching artworks for each time period in parallel
-  const periodOptions = await Promise.all(
-    periodBuckets.map(async ([value, periodFilter]) => ({
-      value,
-      count: await db
-        .collection<ArtworkDocument>("met_artworks")
-        .countDocuments(
-          { $and: [timeFilter, periodFilter] },
-          { collation: { locale: "en", strength: 1 } },
-        ),
-    })),
-  );
+  // Counts matching artworks for each time period and finds the year range of
+  // the matching artworks in parallel, both without the time filter itself
+  const [periodOptions, yearBounds] = await Promise.all([
+    Promise.all(
+      periodBuckets.map(async ([value, periodFilter]) => ({
+        value,
+        count: await db
+          .collection<ArtworkDocument>("met_artworks")
+          .countDocuments(
+            { $and: [timeFilter, periodFilter] },
+            { collation: { locale: "en", strength: 1 } },
+          ),
+      })),
+    ),
+    getArtworkYearBounds(db, timeFilter),
+  ]);
 
   // Returns all filter options and excludes time periods with no matches
   return {
@@ -181,14 +185,21 @@ export async function getArtworkFilterOptions(
     origins: originOptions,
     artPeriods: artPeriodOptions,
     periods: periodOptions.filter((option) => option.count > 0),
+    yearBounds,
   };
 }
 
-// Returns the earliest and latest artwork years for the date range filter
-export async function getArtworkYearBounds(db: Db) {
+// Returns the earliest and latest year among the artworks matching the filter
+export async function getArtworkYearBounds(
+  db: Db,
+  filter: Filter<ArtworkDocument> = {},
+) {
   const [bounds] = await db
     .collection<ArtworkDocument>("met_artworks")
     .aggregate<{ minYear: number; maxYear: number }>([
+      // Applies the currently selected filters
+      { $match: filter },
+
       // Only includes artworks with a numeric start year
       { $match: { date_start: { $type: "number" } } },
       {
@@ -212,6 +223,6 @@ export async function getArtworkYearBounds(db: Db) {
     ])
     .toArray();
 
-  // Returns null if no artworks with valid start years are found
+  // Returns null if no matching artworks have a valid start year
   return bounds ?? null;
 }

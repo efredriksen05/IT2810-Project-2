@@ -154,11 +154,34 @@ describe("refactored artwork queries against MongoDB", () => {
     expect(facets.countries).toEqual([{ value: "France", count: 1 }]);
   });
 
-  it("returns global year bounds, including end years and start-year fallbacks", async () => {
-    expect(await resolvers.artworkYearBounds()).toEqual({
-      minYear: 1400,
-      maxYear: 1910,
-    });
+  it("returns year bounds for all artworks, including end years and start-year fallbacks", async () => {
+    const facets = await resolvers.artworkFilterOptions(null, {});
+    expect(facets.yearBounds).toEqual({ minYear: 1400, maxYear: 1910 });
+  });
+
+  it.each([
+    { filters: { origins: ["United Kingdom"] }, minYear: 1890, maxYear: 1910 },
+    { filters: { artists: ["Alice"] }, minYear: 1500, maxYear: 1850 },
+    { filters: { search: "Gamma" }, minYear: 1400, maxYear: 1400 },
+  ])(
+    "bases year bounds on the matching artworks: $filters",
+    async ({ filters, minYear, maxYear }) => {
+      const facets = await resolvers.artworkFilterOptions(null, filters);
+      expect(facets.yearBounds).toEqual({ minYear, maxYear });
+    },
+  );
+
+  it("leaves the selected time filter out of the year bounds", async () => {
+    for (const time of [
+      { dateFrom: 1840, dateTo: 1900 },
+      { period: "YEARS_1800_1899" as const },
+    ]) {
+      const facets = await resolvers.artworkFilterOptions(null, {
+        artists: ["Alice"],
+        ...time,
+      });
+      expect(facets.yearBounds).toEqual({ minYear: 1500, maxYear: 1850 });
+    }
   });
 
   it("groups art periods that only differ in letter case or dash style", async () => {
@@ -189,11 +212,17 @@ describe("refactored artwork queries against MongoDB", () => {
     }
   });
 
-  it("returns null when the database has no dated artworks", async () => {
+  it("returns null year bounds when no matching artwork has a year", async () => {
+    const undated = await resolvers.artworkFilterOptions(null, {
+      search: "Literal",
+    });
+    expect(undated.yearBounds).toBeNull();
+
     const emptyResolvers = createArtworkResolvers(
       client.db(`artex_empty_${randomUUID()}`),
     );
-    expect(await emptyResolvers.artworkYearBounds()).toBeNull();
+    const empty = await emptyResolvers.artworkFilterOptions(null, {});
+    expect(empty.yearBounds).toBeNull();
   });
 
   it("preserves default order, quoted-title sorting and stable pagination", async () => {

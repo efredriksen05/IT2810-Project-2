@@ -5,6 +5,7 @@ import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router-dom";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
 import { useArtworkFacets } from "../hooks/artwork/useArtworkFacets";
+import { QUICK_FILTERS } from "../components/catalogue/quickFilterOptions";
 
 // Mock the same module that CatalogueControls imports
 vi.mock("../hooks/artwork/useArtworkFacets", () => ({
@@ -50,6 +51,7 @@ function createProps(
     maxYear: 2026,
     totalCount: 25,
     onReset: vi.fn(),
+    onApplyFilters: vi.fn(),
     showFilters: false,
     onToggleFilters: vi.fn(),
     paginationVisible: false,
@@ -149,6 +151,61 @@ describe("CatalogueControls filters", () => {
     await user.click(screen.getByRole("checkbox", { name: "Hokusai (3)" }));
 
     expect(onArtistChange).toHaveBeenCalledWith(["Hokusai"]);
+  });
+
+  it("applies a quick filter and marks the active one", async () => {
+    const user = userEvent.setup();
+    const onApplyFilters = vi.fn();
+    const quickFilter = QUICK_FILTERS[0]!;
+    const { rerender } = render(
+      <CatalogueControls
+        {...createProps({ showFilters: true, onApplyFilters })}
+      />,
+      { wrapper: MemoryRouter },
+    );
+
+    const button = screen.getByRole("button", { name: quickFilter.label });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(button).toHaveAccessibleDescription(
+      "Egypt · New Kingdom · Before 1500 · Year: oldest first",
+    );
+    await user.click(button);
+    expect(onApplyFilters).toHaveBeenCalledWith(quickFilter.values);
+
+    const { origins, artPeriods, period, sort } = quickFilter.values;
+    rerender(
+      <CatalogueControls
+        {...createProps({
+          showFilters: true,
+          onApplyFilters,
+          origins,
+          artPeriods,
+          period,
+          sort,
+        })}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: quickFilter.label }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    // Any extra filter means the quick filter is no longer exactly applied.
+    rerender(
+      <CatalogueControls
+        {...createProps({
+          showFilters: true,
+          onApplyFilters,
+          origins,
+          artPeriods,
+          period,
+          sort,
+          search: "tomb",
+        })}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: quickFilter.label }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 
   it("marks closed sections that have active filters", () => {

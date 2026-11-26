@@ -6,6 +6,7 @@ import FacetFilter from "./FacetFilter";
 import DateRangeFilter from "./DateRangeFilter";
 import CatalogueSelect from "./CatalogueSelect";
 import ChoiceList from "./ChoiceList";
+import QuickFilters from "./QuickFilters";
 import {
   sortOptions,
   periodOptions,
@@ -15,6 +16,7 @@ import {
 import { useArtworkFacets } from "../../hooks/artwork/useArtworkFacets";
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
+import type { QuickFilterValues } from "../../types/QuickFilter";
 
 type CatalogueControlsProps = {
   search: string;
@@ -39,6 +41,7 @@ type CatalogueControlsProps = {
   maxYear: number;
   totalCount: number;
   onReset: () => void;
+  onApplyFilters: (values: QuickFilterValues) => void;
   showFilters: boolean;
   onToggleFilters: () => void;
   paginationVisible: boolean;
@@ -68,6 +71,7 @@ export default function CatalogueControls({
   maxYear,
   totalCount,
   onReset,
+  onApplyFilters,
   showFilters,
   onToggleFilters,
   paginationVisible,
@@ -133,6 +137,12 @@ export default function CatalogueControls({
         ? { ...option, label: `${option.label} (${facet.count})` }
         : option;
     });
+
+  function handleApplyQuickFilter(values: QuickFilterValues) {
+    resetSearch();
+    dateRange.resetDateRange();
+    onApplyFilters(values);
+  }
 
   function handleReset() {
     resetSearch();
@@ -300,6 +310,20 @@ export default function CatalogueControls({
               orderByCount
             />
           </FilterSection>
+
+          <QuickFilters
+            current={{
+              search,
+              artists: selectedArtists,
+              origins: selectedOrigins,
+              artPeriods: selectedArtPeriods,
+              sort,
+              period,
+              dateFrom,
+              dateTo,
+            }}
+            onApply={handleApplyQuickFilter}
+          />
         </div>
 
         <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-[#45413c] dark:bg-[#171615] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-2 lg:pb-2 lg:pt-4 dark:lg:bg-[#171615]">

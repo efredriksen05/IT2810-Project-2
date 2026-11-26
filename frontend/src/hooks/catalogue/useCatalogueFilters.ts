@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
+import type { QuickFilterValues } from "../../types/QuickFilter";
 
 //Handles filters and URL parameters
 export function useCatalogueFilters(setPage: (page: number) => void) {
@@ -152,6 +153,32 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     });
   }
 
+  function handleApplyFilters(values: QuickFilterValues) {
+    setSearch("");
+    setArtists(values.artists ?? []);
+    setOrigins(values.origins ?? []);
+    setArtPeriods(values.artPeriods ?? []);
+    setSort(values.sort);
+    setPeriod(values.period);
+    setDateFrom(values.dateFrom);
+    setDateTo(values.dateTo);
+    setPage(1);
+
+    const next = new URLSearchParams();
+    for (const artist of values.artists ?? []) next.append("artist", artist);
+    for (const origin of values.origins ?? []) next.append("origin", origin);
+    for (const artPeriod of values.artPeriods ?? []) {
+      next.append("artPeriod", artPeriod);
+    }
+    if (values.sort) next.set("sort", values.sort);
+    if (values.period) next.set("period", values.period);
+    if (values.dateFrom !== undefined) {
+      next.set("dateFrom", String(values.dateFrom));
+    }
+    if (values.dateTo !== undefined) next.set("dateTo", String(values.dateTo));
+    setSearchParams(next, { replace: true, state: location.state });
+  }
+
   function handleReset() {
     setSearch("");
     setArtists([]);
@@ -174,6 +201,7 @@ export function useCatalogueFilters(setPage: (page: number) => void) {
     handleSortChange,
     handlePeriodChange,
     handleDateRangeChange,
+    handleApplyFilters,
     handleReset,
 
     search,

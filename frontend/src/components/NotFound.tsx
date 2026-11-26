@@ -19,14 +19,14 @@ export default function NotFound({ title, message }: NotFoundProps) {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="font-serif text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="font-serif text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
       >
         {title}
       </h1>
       <p className="text-gray-600 dark:text-gray-400">{message}</p>
       <Link
         to="/"
-        className="rounded-lg bg-gray-900 px-5 py-3 text-white hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:hover:bg-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+        className="rounded-lg bg-gray-900 px-5 py-3 text-white hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-accent-dark dark:text-foreground-on-accent dark:hover:bg-foreground-dark dark:focus-visible:outline-accent-dark"
       >
         Go to the catalogue
       </Link>

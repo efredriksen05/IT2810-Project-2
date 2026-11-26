@@ -62,7 +62,7 @@ export default function ProfileOptionsMenu({
       {optionsOpen && (
         <div
           id="profile-options"
-          className="absolute right-0 top-12 z-30 w-44 rounded-xl border border-[#dedbd8] bg-white p-1.5 shadow-lg dark:border-[#504b46] dark:bg-[#242321]"
+          className="absolute right-0 top-12 z-30 w-44 rounded-xl border border-border-light bg-white p-1.5 shadow-lg dark:border-border-dark dark:bg-surface-dark"
         >
           <button
             type="button"

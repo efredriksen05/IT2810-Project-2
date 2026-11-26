@@ -158,7 +158,7 @@ export default function CatalogueControls({
         aria-hidden={!showFilters}
         inert={!showFilters}
         // Made with AI help.
-        className={`fixed inset-y-0 left-0 z-51 flex w-[min(88vw,25rem)] flex-col overflow-y-auto overflow-x-hidden scrollbar-subtle border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgba(0,0,0,0.18)] transition-none dark:border-[#45413c] dark:bg-[#171615] lg:sticky lg:top-20 lg:bottom-auto lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-2 lg:shadow-none lg:overflow-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
+        className={`fixed inset-y-0 left-0 z-51 flex w-[min(88vw,25rem)] flex-col overflow-y-auto overflow-x-hidden scrollbar-subtle border-r border-[#d8d4d1] bg-white px-5 pt-6 shadow-[8px_0_30px_rgba(0,0,0,0.18)] transition-none dark:border-[#45413c] dark:bg-canvas-dark lg:sticky lg:top-20 lg:bottom-auto lg:col-start-1 lg:row-start-2 lg:row-span-3 lg:z-auto lg:max-h-[calc(100dvh-5rem)] lg:w-auto lg:min-w-0 lg:self-start lg:border-r lg:px-0 lg:pb-6 lg:pt-0 lg:pr-2 lg:shadow-none lg:overflow-hidden lg:transition-[transform,opacity] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none scroll-mt-4 ${showFilters ? "translate-x-0 opacity-100 lg:pointer-events-auto" : "-translate-x-full pointer-events-none opacity-0 lg:-translate-x-2 lg:pointer-events-none lg:opacity-0"}`}
         aria-label="Artwork filters"
       >
         <div className="min-w-0 flex-1 overflow-x-hidden scrollbar-subtle lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:px-2">
@@ -251,12 +251,12 @@ export default function CatalogueControls({
               ) : facetsLoading ? (
                 <p
                   role="status"
-                  className="mt-3 text-sm text-[#756b64] dark:text-[#b6aaa0]"
+                  className="mt-3 text-sm text-accent-muted-light dark:text-foreground-muted-dark"
                 >
                   Loading year range...
                 </p>
               ) : facetsError ? null : (
-                <p className="mt-3 text-sm text-[#756b64] dark:text-[#b6aaa0]">
+                <p className="mt-3 text-sm text-accent-muted-light dark:text-foreground-muted-dark">
                   No matching artworks have a year.
                 </p>
               )}
@@ -299,18 +299,18 @@ export default function CatalogueControls({
           </FilterSection>
         </div>
 
-        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-[#45413c] dark:bg-[#171615] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-2 lg:pb-2 lg:pt-4 dark:lg:bg-[#171615]">
+        <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-border-light bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-[#45413c] dark:bg-canvas-dark lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-2 lg:pb-2 lg:pt-4 dark:lg:bg-canvas-dark">
           <button
             type="button"
             onClick={handleReset}
-            className="flex-1 cursor-pointer border border-[#80766f] bg-transparent px-3 py-3 text-sm text-[#514943] hover:bg-[#f4f1ee] dark:border-[#8e857c] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] lg:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+            className="flex-1 cursor-pointer border border-focus-light bg-transparent px-3 py-3 text-sm text-foreground-secondary-light hover:bg-surface-hover-light dark:border-[#8e857c] dark:text-accent-dark dark:hover:bg-surface-hover-dark lg:flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
           >
             Clear all
           </button>
           <button
             type="button"
             onClick={onToggleFilters}
-            className="flex-1 cursor-pointer border border-[#756b64] bg-[#756b64] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+            className="flex-1 cursor-pointer border border-accent-muted-light bg-accent-muted-light px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
           >
             Close filters
           </button>

@@ -19,7 +19,7 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
 
   if (hasError) {
     return (
-      <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-[#302e2a] dark:text-gray-300">
+      <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-surface-hover-dark dark:text-gray-300">
         Image unavailable
       </div>
     );
@@ -101,11 +101,11 @@ export default function ArtworkCard({
   }
 
   return (
-    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-transparent dark:text-[#f3f0ea]">
+    <article className="relative min-w-0 rounded-sm border border-[#dedede] bg-white p-4 text-left text-[#171717] dark:border-[#47433e] dark:bg-transparent dark:text-foreground-dark">
       <Link
         to={`/artworks/${artwork.id}`}
         data-artwork-id={artwork.id}
-        className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
         state={{ from: `${location.pathname}${location.search}`, showFilters }}
         onClick={rememberCataloguePosition}
       >
@@ -116,7 +116,7 @@ export default function ArtworkCard({
             alt=""
           />
         ) : (
-          <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-[#302e2a] dark:text-gray-300">
+          <div className="grid aspect-4/5 w-full place-items-center bg-[#f5f4f1] text-[#595959] dark:bg-surface-hover-dark dark:text-gray-300">
             Image unavailable
           </div>
         )}
@@ -145,7 +145,7 @@ export default function ArtworkCard({
               setShowLoginDialog(true);
             }
           }}
-          className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition-[background-color,border-color,color] hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#5b554e] dark:bg-[#292724]/95 dark:text-gray-200 dark:hover:border-gray-400 dark:hover:bg-[#35322e] dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
+          className="absolute right-5 top-5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white/95 text-gray-700 shadow-sm transition-[background-color,border-color,color] hover:border-gray-500 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#5b554e] dark:bg-input-dark/95 dark:text-gray-200 dark:hover:border-gray-400 dark:hover:bg-surface-active-dark dark:hover:text-white dark:focus-visible:outline-accent-dark"
         >
           <Plus size={21} strokeWidth={1.7} aria-hidden="true" />
         </button>

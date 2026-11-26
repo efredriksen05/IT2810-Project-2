@@ -108,7 +108,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="profile min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
+    <div className="profile min-h-dvh bg-white text-foreground-light dark:bg-canvas-dark dark:text-foreground-dark">
       <div
         role="status"
         aria-live="polite"
@@ -116,7 +116,7 @@ export default function ProfilePage() {
         className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
       >
         {successMessage && (
-          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
+          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-border-dark dark:bg-surface-dark dark:text-accent-dark">
             {successMessage}
           </p>
         )}
@@ -147,7 +147,7 @@ export default function ProfilePage() {
           type="button"
           onClick={() => setShowCreateGallery(true)}
           aria-label="Create gallery"
-          className="flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
+          className="flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-border-dark dark:bg-surface-dark dark:hover:bg-surface-hover-dark dark:focus-visible:outline-accent-dark"
         >
           <LucidePlus aria-hidden="true" className="size-5 md:size-auto" />
         </button>

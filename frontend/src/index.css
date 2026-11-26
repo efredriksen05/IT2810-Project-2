@@ -4,6 +4,26 @@
 
 @theme {
   --font-sans: "Montaga", serif;
+  --color-canvas-dark: #171615;
+  --color-surface-dark: #242321;
+  --color-foreground-on-accent: var(--color-surface-dark);
+  --color-input-dark: #292724;
+  --color-surface-hover-dark: #302e2a;
+  --color-surface-active-dark: #35322e;
+  --color-foreground-dark: #f3f0ea;
+  --color-accent-dark: #e6dfd6;
+  --color-border-dark: #504b46;
+  --color-foreground-secondary-light: #514943;
+  --color-focus-light: #80766f;
+  --color-border-light: #dedbd8;
+  --color-accent-muted-light: #756b64;
+  --color-input-border-light: #928a84;
+  --color-input-border-dark: #7a7169;
+  --color-foreground-muted-dark: #b6aaa0;
+  --color-foreground-light: #292624;
+  --color-foreground-secondary-dark: #eee9e2;
+  --color-surface-hover-light: #f4f1ee;
+  --color-accent-muted-dark: #a99b8d;
 }
 
 /* A slim scrollbar in the app's warm greys, used where panels scroll. */

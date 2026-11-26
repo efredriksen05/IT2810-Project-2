@@ -6,11 +6,13 @@ import type {
 } from "../../features/artworks/types.js";
 import {
   distinctArtworkValues,
-  getArtworkFilterOptions,
   getArtists,
   getArtworks,
-  getArtworkYearBounds,
 } from "../../features/artworks/queries.js";
+import {
+  getArtworkFilterOptions,
+  getArtworkYearBounds,
+} from "../../features/artworks/filterOptions.js";
 
 // Creates GraphQL resolvers for artwork queries
 export function createArtworkResolvers(db: Db) {

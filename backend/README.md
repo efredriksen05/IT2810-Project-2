@@ -160,15 +160,15 @@ src/
   graphql/
     context.ts          # Shared request context and bearer-token verification
     typeDefs.ts         # GraphQL schema
-    resolvers/          # Artwork, user and gallery resolvers
+    resolvers/          # Check login and input, then call the feature modules
   features/
     artworks/           # Filters, sorting, queries, filter options, derived fields, collation, date normalization and types
-    galleries/          # Gallery document-to-response mapping
-    users/              # Public user mapping and profile image updates
+    galleries/          # Gallery queries and updates, and response mapping
+    users/              # Accounts, profile images, the test user and response mapping
   types/                # MongoDB document types
-  validation/           # Identity, pagination and profile image validation
+  validation/           # Identity, credentials, pagination and profile image validation
   utils/                # Password hashing and JWT utilities
   scripts/              # Artwork import, date backfill and E2E seeding
 ```
 
-Resolvers handle GraphQL arguments and delegate shared logic to the feature and validation modules. Artwork results and facet options share filter builders; each facet omits its own selection when calculating available options. Database document types are separate from the GraphQL schema.
+Resolvers check who is logged in, validate the arguments and turn missing results into GraphQL errors. All database work happens in the feature modules. Artwork results and facet options share filter builders; each facet omits its own selection when calculating available options. Database document types are separate from the GraphQL schema.

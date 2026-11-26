@@ -6,6 +6,11 @@ import { makeArtworkFilter } from "./filters.js";
 import { getArtworkSort } from "./sorting.js";
 import { validatePagination } from "../../validation/pagination.js";
 
+// Returns a single artwork by its ID, or null if it does not exist
+export function getArtwork(db: Db, id: number) {
+  return db.collection<ArtworkDocument>("met_artworks").findOne({ id });
+}
+
 // Returns unique, non-empty values for a selected artwork field
 export async function distinctArtworkValues(
   db: Db,

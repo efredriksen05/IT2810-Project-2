@@ -1,5 +1,4 @@
 import type { Db } from "mongodb";
-import type { ArtworkDocument } from "../../types/documents.js";
 import type {
   ArtworkFacetFilters,
   ArtworkQueryArgs,
@@ -7,6 +6,7 @@ import type {
 import {
   distinctArtworkValues,
   getArtists,
+  getArtwork,
   getArtworks,
 } from "../../features/artworks/queries.js";
 import { getArtworkFilterOptions } from "../../features/artworks/filterOptions.js";
@@ -32,8 +32,7 @@ export function createArtworkResolvers(db: Db) {
     ) => getArtists(db, args),
 
     // Returns a single artwork by its ID
-    artwork: (_: unknown, { id }: { id: number }) =>
-      db.collection<ArtworkDocument>("met_artworks").findOne({ id }),
+    artwork: (_: unknown, { id }: { id: number }) => getArtwork(db, id),
 
     // Returns artworks with filtering, sorting and pagination
     artworks: (_: unknown, args: ArtworkQueryArgs) => getArtworks(db, args),

@@ -332,6 +332,7 @@ export default function CatalogueControls({
             <QuickFilters
               current={currentFilters}
               onApply={handleApplyQuickFilter}
+              onClear={handleReset}
             />
           </FilterSection>
         </div>

@@ -66,6 +66,7 @@ test("a quick filter replaces the current search and filters", async ({
   await expect(
     page.getByRole("button", { name: "Try a filter" }),
   ).toHaveAccessibleDescription("Egypt's New Kingdom");
+
   const params = new URL(page.url()).searchParams;
   expect(Object.fromEntries(params)).toEqual({
     origin: "Egypt",
@@ -82,4 +83,9 @@ test("a quick filter replaces the current search and filters", async ({
   await expect(
     page.getByRole("button", { name: "Art periods" }),
   ).toHaveAccessibleDescription("1 selected");
+
+  // Clicking the active quick filter again clears every filter.
+  await quickFilter.click();
+  await expect(quickFilter).toHaveAttribute("aria-pressed", "false");
+  await expect(page).toHaveURL(/\/$/);
 });

@@ -156,10 +156,11 @@ describe("CatalogueControls filters", () => {
   it("applies a quick filter and marks the active one", async () => {
     const user = userEvent.setup();
     const onApplyFilters = vi.fn();
+    const onReset = vi.fn();
     const quickFilter = QUICK_FILTERS[0]!;
     const { rerender } = render(
       <CatalogueControls
-        {...createProps({ showFilters: true, onApplyFilters })}
+        {...createProps({ showFilters: true, onApplyFilters, onReset })}
       />,
       { wrapper: MemoryRouter },
     );
@@ -182,6 +183,7 @@ describe("CatalogueControls filters", () => {
         {...createProps({
           showFilters: true,
           onApplyFilters,
+          onReset,
           origins,
           artPeriods,
           period,
@@ -196,12 +198,18 @@ describe("CatalogueControls filters", () => {
       screen.getByRole("button", { name: "Try a filter" }),
     ).toHaveAccessibleDescription(quickFilter.label);
 
+    // Clicking the active quick filter again clears it.
+    await user.click(screen.getByRole("button", { name: quickFilter.label }));
+    expect(onReset).toHaveBeenCalledOnce();
+    expect(onApplyFilters).toHaveBeenCalledOnce();
+
     // Any extra filter means the quick filter is no longer exactly applied.
     rerender(
       <CatalogueControls
         {...createProps({
           showFilters: true,
           onApplyFilters,
+          onReset,
           origins,
           artPeriods,
           period,

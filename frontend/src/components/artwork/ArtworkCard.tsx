@@ -113,7 +113,7 @@ export default function ArtworkCard({
           </div>
         )}
 
-        <h3 className="mt-4 mb-2 text-2xl leading-[1.2] wrap-anywhere">
+        <h3 className="mt-4 mb-2 line-clamp-2 text-2xl leading-[1.2] wrap-anywhere">
           {artwork.title}
         </h3>
         <p className="m-0 text-[#595959] wrap-anywhere dark:text-gray-300">

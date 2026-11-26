@@ -274,12 +274,12 @@ export default function CatalogueControls({
               ) : facetsLoading ? (
                 <p
                   role="status"
-                  className="mt-3 text-sm text-[#80766f] dark:text-[#b6aaa0]"
+                  className="mt-3 text-sm text-[#756b64] dark:text-[#b6aaa0]"
                 >
                   Loading year range...
                 </p>
               ) : facetsError ? null : (
-                <p className="mt-3 text-sm text-[#80766f] dark:text-[#b6aaa0]">
+                <p className="mt-3 text-sm text-[#756b64] dark:text-[#b6aaa0]">
                   No matching artworks have a year.
                 </p>
               )}
@@ -333,7 +333,7 @@ export default function CatalogueControls({
           <button
             type="button"
             onClick={onToggleFilters}
-            className="flex-1 cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+            className="flex-1 cursor-pointer border border-[#756b64] bg-[#756b64] px-3 py-3 text-sm text-white hover:bg-[#6f655f] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
           >
             Close filters
           </button>

@@ -20,7 +20,7 @@ export default function GalleryCard({
     >
       {imageUrls.length === 0 ? (
         <div className="flex aspect-[8/5] w-full items-center justify-center rounded-xl bg-gray-200 dark:bg-[#302e2a]">
-          <span className="text-gray-500 dark:text-gray-400">No image yet</span>
+          <span className="text-gray-600 dark:text-gray-400">No image yet</span>
         </div>
       ) : imageUrls.length === 1 ? (
         <img

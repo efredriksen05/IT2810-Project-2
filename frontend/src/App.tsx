@@ -4,6 +4,7 @@ import "./index.css";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useThemeStore } from "./store/themeStore";
+import { useScrollToTopOnNavigate } from "./hooks/common/useScrollToTopOnNavigate";
 // The catalogue is the start page, so it is part of the main bundle instead of
 // being fetched in a second request. The other pages load when opened.
 import ArtCataloguePage from "./pages/ArtCataloguePage";
@@ -16,6 +17,7 @@ const GalleryPage = lazy(() => import("./pages/GalleryPage"));
 
 function App() {
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
+  useScrollToTopOnNavigate();
   // No footers for Login and CreateAccount Pages
   const { pathname } = useLocation();
   const showFooter = pathname !== "/login" && pathname !== "/create-account";

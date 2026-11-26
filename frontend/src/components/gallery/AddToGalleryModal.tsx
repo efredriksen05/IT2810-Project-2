@@ -9,6 +9,8 @@ type AddToGalleryModalProps = {
   onAdded?: (galleryTitle: string) => void;
 };
 
+// Dialog for saving an artwork to one of the user's galleries, or to a new
+// gallery created in the same step
 export default function AddToGalleryModal({
   artworkId,
   onClose,
@@ -24,10 +26,13 @@ export default function AddToGalleryModal({
   const [createdGalleryId, setCreatedGalleryId] = useState<string | null>(null);
   const [createError, setCreateError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // State updates are not instant, so a ref stops a double click from
+  // creating two galleries
   const submittingRef = useRef(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  // A native modal dialog keeps focus inside it and closes on Escape
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -54,6 +59,8 @@ export default function AddToGalleryModal({
     setCreateError("");
 
     try {
+      // Reuses the gallery from an earlier attempt, so retrying after a
+      // failed add does not create the same gallery twice
       let galleryId = createdGalleryId;
 
       if (!galleryId) {
@@ -83,6 +90,7 @@ export default function AddToGalleryModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="add-to-gallery-title"
+      // Lets the parent remove the dialog instead of the browser closing it
       onCancel={(event) => {
         event.preventDefault();
         onClose();

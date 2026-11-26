@@ -13,6 +13,7 @@ type ArtworkCardProps = {
   onAdded: (galleryTitle: string) => void;
 };
 
+// Shows a placeholder instead of a broken image if the museum's image fails
 function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   const [hasError, setHasError] = useState(false);
 
@@ -37,6 +38,8 @@ function ArtworkImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+// A catalogue or gallery card that links to the artwork, with a button for
+// saving it to a gallery
 export default function ArtworkCard({
   artwork,
   showGalleryAction = true,
@@ -48,6 +51,8 @@ export default function ArtworkCard({
   const navigate = useNavigate();
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+  // A user who logs in to save an artwork comes back here with the artwork's
+  // ID in the history state, and the gallery dialog opens for that card
   const [showGalleryModal, setShowGalleryModal] = useState(
     () =>
       showGalleryAction &&
@@ -56,6 +61,7 @@ export default function ArtworkCard({
       location.state?.pendingArtworkId === artwork.id,
   );
 
+  // Clears that state again, so the dialog does not reopen on back or refresh
   useEffect(() => {
     if (
       !showGalleryAction ||
@@ -77,6 +83,8 @@ export default function ArtworkCard({
   }, [showGalleryAction, isLoggedIn, location, artwork.id, navigate]);
 
   // Made with AI help.
+  // Saves the scroll position and the card, so the catalogue can return to it
+  // after the user has viewed the artwork or logged in
   function rememberCataloguePosition() {
     try {
       sessionStorage.setItem(

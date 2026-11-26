@@ -17,6 +17,8 @@ type EditProfileDialogProps = {
   onProfileImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
+// Dialog for changing or removing the profile and cover image. It stays in the
+// page while closed, so the cover and picture buttons can use its file inputs.
 export default function EditProfileDialog({
   dialogRef,
   coverInputRef,
@@ -105,6 +107,8 @@ export default function EditProfileDialog({
           Done
         </button>
       </div>
+      {/* Hidden file pickers, opened by the Change buttons so they can be
+          styled like the other buttons */}
       <input
         disabled={busy}
         aria-label="Cover image file"

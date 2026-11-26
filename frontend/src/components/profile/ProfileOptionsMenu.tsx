@@ -9,6 +9,8 @@ type ProfileOptionsMenuProps = {
   onDeleteAccount?: () => void;
 };
 
+// The "..." menu next to the username. Delete account is left out when no
+// handler is given, as for the test account.
 export default function ProfileOptionsMenu({
   buttonRef,
   onEdit,
@@ -18,6 +20,7 @@ export default function ProfileOptionsMenu({
   const optionsRef = useRef<HTMLDivElement>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
 
+  // Closes the menu when the user clicks or taps anywhere outside it
   useEffect(() => {
     if (!optionsOpen) return;
     function dismiss(event: PointerEvent) {
@@ -32,6 +35,8 @@ export default function ProfileOptionsMenu({
     <div
       ref={optionsRef}
       className="relative shrink-0"
+      // Closes the menu when keyboard focus leaves it, and Escape closes it and
+      // returns focus to the button
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
           setOptionsOpen(false);

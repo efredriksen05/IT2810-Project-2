@@ -14,6 +14,8 @@ type HeroProps = {
   onExploreClick: () => void;
 };
 
+// The introduction at the top of the catalogue. On desktop the artwork images
+// sit next to the text; on mobile one image fills the background behind it.
 function Hero({ onExploreClick }: HeroProps) {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const isDarkMode = useThemeStore((state) => state.isDarkMode);

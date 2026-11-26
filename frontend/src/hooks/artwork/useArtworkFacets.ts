@@ -1,5 +1,6 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
+import type { ArtworkYearBounds } from "../../types/ArtworkYearBounds";
 
 export type ArtworkFacetOption = {
   value: string;
@@ -11,6 +12,7 @@ export type ArtworkFacetOptions = {
   origins: ArtworkFacetOption[];
   artPeriods: ArtworkFacetOption[];
   periods: ArtworkFacetOption[];
+  yearBounds: ArtworkYearBounds | null;
 };
 
 type ArtworkFacetFilters = {
@@ -35,6 +37,7 @@ const emptyOptions: ArtworkFacetOptions = {
   origins: [],
   artPeriods: [],
   periods: [],
+  yearBounds: null,
 };
 
 const GET_ARTWORK_FACETS: TypedDocumentNode<
@@ -76,6 +79,10 @@ const GET_ARTWORK_FACETS: TypedDocumentNode<
       periods {
         value
         count
+      }
+      yearBounds {
+        minYear
+        maxYear
       }
     }
   }

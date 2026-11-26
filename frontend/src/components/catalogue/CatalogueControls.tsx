@@ -35,11 +35,6 @@ type CatalogueControlsProps = {
   dateFrom: number | undefined;
   dateTo: number | undefined;
   onDateRangeChange: (from: number | undefined, to: number | undefined) => void;
-  dateRangeAvailable?: boolean;
-  dateRangeLoading?: boolean;
-  dateRangeError?: string;
-  minYear: number;
-  maxYear: number;
   totalCount: number;
   onReset: () => void;
   onApplyFilters: (values: QuickFilterValues) => void;
@@ -65,11 +60,6 @@ export default function CatalogueControls({
   dateFrom,
   dateTo,
   onDateRangeChange,
-  dateRangeAvailable = true,
-  dateRangeLoading = false,
-  dateRangeError = "",
-  minYear,
-  maxYear,
   totalCount,
   onReset,
   onApplyFilters,
@@ -97,13 +87,6 @@ export default function CatalogueControls({
     handleFilterPanelKeyDown,
     resetSearch,
   } = controls;
-  const dateRange = useCatalogueDateRange({
-    dateFrom,
-    dateTo,
-    minYear,
-    maxYear,
-  });
-
   const {
     options: facets,
     loading: facetsLoading,
@@ -121,6 +104,15 @@ export default function CatalogueControls({
     },
     showFilters,
   );
+
+  // The slider spans the years of the artworks that match the other filters.
+  const yearBounds = facets.yearBounds;
+  const dateRange = useCatalogueDateRange({
+    dateFrom,
+    dateTo,
+    minYear: yearBounds?.minYear ?? 0,
+    maxYear: yearBounds?.maxYear ?? 0,
+  });
 
   const availablePeriodValues = new Set(
     facets.periods.map(({ value }) => value),
@@ -270,32 +262,25 @@ export default function CatalogueControls({
                   onPeriodChange((value as ArtworkPeriod) || undefined)
                 }
               />
-              {dateRangeLoading ? (
+              {yearBounds ? (
+                <DateRangeFilter
+                  {...dateRange}
+                  dateFrom={dateFrom}
+                  dateTo={dateTo}
+                  minYear={yearBounds.minYear}
+                  maxYear={yearBounds.maxYear}
+                  onDateRangeChange={onDateRangeChange}
+                />
+              ) : facetsLoading ? (
                 <p
                   role="status"
                   className="mt-3 text-sm text-[#80766f] dark:text-[#b6aaa0]"
                 >
                   Loading year range...
                 </p>
-              ) : dateRangeError ? (
-                <p
-                  role="alert"
-                  className="mt-3 text-sm text-red-700 dark:text-red-400"
-                >
-                  Could not load year range: {dateRangeError}
-                </p>
-              ) : dateRangeAvailable ? (
-                <DateRangeFilter
-                  {...dateRange}
-                  dateFrom={dateFrom}
-                  dateTo={dateTo}
-                  minYear={minYear}
-                  maxYear={maxYear}
-                  onDateRangeChange={onDateRangeChange}
-                />
-              ) : (
+              ) : facetsError ? null : (
                 <p className="mt-3 text-sm text-[#80766f] dark:text-[#b6aaa0]">
-                  No dated artworks available.
+                  No matching artworks have a year.
                 </p>
               )}
             </div>

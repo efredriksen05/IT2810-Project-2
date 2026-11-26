@@ -6,18 +6,14 @@ import type {
 } from "../../features/artworks/types.js";
 import {
   distinctArtworkValues,
-  getArtworkFilterOptions,
   getArtists,
   getArtworks,
-  getArtworkYearBounds,
 } from "../../features/artworks/queries.js";
+import { getArtworkFilterOptions } from "../../features/artworks/filterOptions.js";
 
 // Creates GraphQL resolvers for artwork queries
 export function createArtworkResolvers(db: Db) {
   return {
-    // Returns the earliest and latest artwork years
-    artworkYearBounds: () => getArtworkYearBounds(db),
-
     // Returns available artwork filter options and their counts
     artworkFilterOptions: (
       _: unknown,

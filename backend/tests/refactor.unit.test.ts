@@ -4,10 +4,8 @@ import {
   makeArtworkFilter,
   makePeriodFilter,
 } from "../src/features/artworks/filters.js";
-import {
-  getArtworks,
-  getArtworkFilterOptions,
-} from "../src/features/artworks/queries.js";
+import { getArtworks } from "../src/features/artworks/queries.js";
+import { getArtworkFilterOptions } from "../src/features/artworks/filterOptions.js";
 import { requireUserId } from "../src/validation/identity.js";
 import { validateProfileImage } from "../src/validation/profileImage.js";
 import { createContext } from "../src/graphql/context.js";

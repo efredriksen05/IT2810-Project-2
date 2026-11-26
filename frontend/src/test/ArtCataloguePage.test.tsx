@@ -5,13 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ArtCataloguePage from "../pages/ArtCataloguePage";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 
-vi.mock("../hooks/artwork/useArtworkYearBounds", () => ({
-  useArtworkYearBounds: () => ({
-    bounds: { minYear: 1400, maxYear: 2026 },
-    loading: false,
-    error: "",
-  }),
-}));
 vi.mock("../hooks/artwork/useArtworks", () => ({ useArtworks: vi.fn() }));
 vi.mock("../components/artwork/ArtworkGrid", () => ({
   default: () => <div>Artwork grid</div>,

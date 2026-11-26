@@ -56,6 +56,23 @@ for (const theme of ["light", "dark"] as const) {
       ).toBeVisible();
       await expectNoViolations(page, "profile");
 
+      await page.getByRole("button", { name: "Profile options" }).click();
+      await expectNoViolations(page, "profile options menu");
+
+      await page.getByRole("button", { name: "Edit profile" }).click();
+      await expect(
+        page.getByRole("dialog", { name: "Edit profile" }),
+      ).toBeVisible();
+      await expectNoViolations(page, "edit profile dialog");
+      await page.keyboard.press("Escape");
+
+      await page.getByRole("button", { name: "Create gallery" }).click();
+      await expect(
+        page.getByRole("dialog", { name: "Create a new gallery" }),
+      ).toBeVisible();
+      await expectNoViolations(page, "create gallery dialog");
+      await page.keyboard.press("Escape");
+
       await page.getByRole("link").filter({ hasText: "Inspiration" }).click();
       await expect(
         page.getByRole("heading", { name: "Inspiration", level: 1 }),
@@ -64,6 +81,11 @@ for (const theme of ["light", "dark"] as const) {
 
       await page.getByRole("button", { name: "Edit gallery" }).click();
       await expectNoViolations(page, "gallery in edit mode");
+
+      await page.getByRole("button", { name: "Delete gallery" }).click();
+      await expect(page.getByRole("dialog", { name: /delete/i })).toBeVisible();
+      await expectNoViolations(page, "delete gallery dialog");
+      await page.keyboard.press("Escape");
 
       await page
         .getByRole("list", { name: "Artwork results" })

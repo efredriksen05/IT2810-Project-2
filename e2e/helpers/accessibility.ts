@@ -11,7 +11,7 @@ export async function useTheme(page: Page, theme: "light" | "dark") {
   }, theme === "dark");
 }
 
-// Checks the page against the WCAG 2.1 A and AA rules and lists each problem
+// Checks the page against the WCAG 2.2 A and AA rules and lists each problem
 // with the elements it was found on
 export async function expectNoViolations(page: Page, name: string) {
   // Waits for panels and fades to finish, so colours are measured at rest
@@ -22,7 +22,7 @@ export async function expectNoViolations(page: Page, name: string) {
   );
 
   const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
 
   const problems = violations.flatMap((violation) =>

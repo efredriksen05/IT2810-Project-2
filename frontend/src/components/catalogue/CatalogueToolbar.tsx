@@ -2,7 +2,7 @@ import { CircleUserRound, Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import type { useCatalogueControls } from "../../hooks/catalogue/useCatalogueControls";
-import ThemeToggleButton from "../ThemeToggleButton";
+import ThemeToggleButton from "../common/ThemeToggleButton";
 
 type CatalogueToolbarProps = Pick<
   ReturnType<typeof useCatalogueControls>,

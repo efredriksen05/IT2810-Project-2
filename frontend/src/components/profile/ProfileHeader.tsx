@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type Ref } from "react";
 import { Pencil, UserRound } from "lucide-react";
-import BackLink from "../BackLink";
+import BackLink from "../common/BackLink";
 import DeleteAccountDialog from "./DeleteAccountDialog";
 import EditProfileDialog from "./EditProfileDialog";
 import ProfileOptionsMenu from "./ProfileOptionsMenu";

@@ -3,7 +3,7 @@ import { useRef, useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { getAuthReturnDestination } from "../lib/authReturn";
 import { TEST_USER } from "../lib/testUser";
 import TestAccountButton from "../components/auth/TestAccountButton";
-import BackLink from "../components/BackLink";
+import BackLink from "../components/common/BackLink";
 
 // Hooks
 import { useLogin } from "../hooks/auth/useLogin";

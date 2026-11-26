@@ -1,16 +1,16 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
-import SuccessToast from "../components/SuccessToast";
+import SuccessToast from "../components/common/SuccessToast";
 
 // Types
 import type { Artwork } from "../types/Artwork";
 
 // Components
-import BackLink from "../components/BackLink";
+import BackLink from "../components/common/BackLink";
 import GalleryHeader from "../components/gallery/GalleryHeader";
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
-import Pagination from "../components/Pagination";
+import Pagination from "../components/common/Pagination";
 import DeleteGalleryDialog from "../components/gallery/DeleteGalleryDialog";
 
 // Hooks

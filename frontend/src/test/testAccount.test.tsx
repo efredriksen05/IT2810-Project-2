@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Login from "../pages/LoginPage";
-import LoginRequiredDialog from "../components/LoginRequiredDialog";
+import LoginRequiredDialog from "../components/auth/LoginRequiredDialog";
 import ProfileOptionsMenu from "../components/profile/ProfileOptionsMenu";
 import { TEST_USER, isTestUser } from "../lib/testUser";
 

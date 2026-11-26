@@ -1,7 +1,7 @@
 import type { Artwork } from "../../types/Artwork";
 import type { ReactNode } from "react";
 import { useSuccessMessage } from "../../hooks/common/useSuccessMessage";
-import SuccessToast from "../SuccessToast";
+import SuccessToast from "../common/SuccessToast";
 import ArtworkCard from "./ArtworkCard";
 
 type ArtworkGridProps = {

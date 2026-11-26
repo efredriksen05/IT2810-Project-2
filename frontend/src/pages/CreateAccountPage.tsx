@@ -1,7 +1,7 @@
 import { useRef, useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { getAuthReturnDestination } from "../lib/authReturn";
-import BackLink from "../components/BackLink";
+import BackLink from "../components/common/BackLink";
 
 // Hooks
 import { useRegister } from "../hooks/auth/useRegister";

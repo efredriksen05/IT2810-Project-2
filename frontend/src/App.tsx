@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import "./index.css";
-import Footer from "./components/Footer";
-import ProtectedRoute from "./components/ProtectedRoute";
-import NotFound from "./components/NotFound";
+import Footer from "./components/common/Footer";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import NotFound from "./components/common/NotFound";
 import { useThemeStore } from "./store/themeStore";
 import { useScrollToTopOnNavigate } from "./hooks/common/useScrollToTopOnNavigate";
 // The catalogue is the start page, so it is part of the main bundle instead of

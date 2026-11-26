@@ -9,11 +9,11 @@ import { CircleUserRound } from "lucide-react";
 
 // Components
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
-import Hero from "../components/Hero";
-import Pagination from "../components/Pagination";
-import SkipLink from "../components/SkipLink";
+import Hero from "../components/catalogue/Hero";
+import Pagination from "../components/common/Pagination";
+import SkipLink from "../components/common/SkipLink";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
-import ThemeToggleButton from "../components/ThemeToggleButton";
+import ThemeToggleButton from "../components/common/ThemeToggleButton";
 
 // Hooks
 import { useArtworks } from "../hooks/artwork/useArtworks";

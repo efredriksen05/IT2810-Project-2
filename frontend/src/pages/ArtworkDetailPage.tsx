@@ -2,11 +2,11 @@ import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { LucidePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useAuthStore } from "../store/authStore";
-import SuccessToast from "../components/SuccessToast";
+import SuccessToast from "../components/common/SuccessToast";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
-import LoginRequiredDialog from "../components/LoginRequiredDialog";
-import BackLink from "../components/BackLink";
-import NotFound from "../components/NotFound";
+import LoginRequiredDialog from "../components/auth/LoginRequiredDialog";
+import BackLink from "../components/common/BackLink";
+import NotFound from "../components/common/NotFound";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";

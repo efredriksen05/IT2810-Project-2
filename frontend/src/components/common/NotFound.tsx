@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
-import { usePageTitle } from "../hooks/common/usePageTitle";
+import { useFocusOnLoad } from "../../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 type NotFoundProps = {
   title: string;

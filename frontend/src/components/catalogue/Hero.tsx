@@ -1,14 +1,14 @@
-import heroImageBack from "../assets/hero-light-back.webp";
-import heroImageFront from "../assets/hero-light-front.webp";
-import darkHeroImageBack from "../assets/hero-dark-back.webp";
-import darkHeroImageFront from "../assets/hero-dark-front.webp";
+import heroImageBack from "../../assets/hero-light-back.webp";
+import heroImageFront from "../../assets/hero-light-front.webp";
+import darkHeroImageBack from "../../assets/hero-dark-back.webp";
+import darkHeroImageFront from "../../assets/hero-dark-front.webp";
 import { ArrowDown, CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useMediaQuery } from "../hooks/common/useMediaQuery";
-import { useShownThemes } from "../hooks/common/useShownThemes";
-import { useAuthStore } from "../store/authStore";
-import { useThemeStore } from "../store/themeStore";
-import ThemeToggleButton from "./ThemeToggleButton";
+import { useMediaQuery } from "../../hooks/common/useMediaQuery";
+import { useShownThemes } from "../../hooks/common/useShownThemes";
+import { useAuthStore } from "../../store/authStore";
+import { useThemeStore } from "../../store/themeStore";
+import ThemeToggleButton from "../common/ThemeToggleButton";
 
 type HeroProps = {
   onExploreClick: () => void;

@@ -56,12 +56,16 @@ test("a quick filter replaces the current search and filters", async ({
 }) => {
   await page.goto("/?search=study&sort=TITLE_DESC");
   await page.getByRole("button", { name: "Show filters" }).click();
+  await page.getByRole("button", { name: "Try a filter" }).click();
 
   const quickFilter = page.getByRole("button", { name: "Egypt's New Kingdom" });
   await expect(quickFilter).toHaveAttribute("aria-pressed", "false");
   await quickFilter.click();
 
   await expect(quickFilter).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Try a filter" }),
+  ).toHaveAccessibleDescription("Egypt's New Kingdom");
   const params = new URL(page.url()).searchParams;
   expect(Object.fromEntries(params)).toEqual({
     origin: "Egypt",

@@ -7,6 +7,7 @@ import DateRangeFilter from "./DateRangeFilter";
 import CatalogueSelect from "./CatalogueSelect";
 import ChoiceList from "./ChoiceList";
 import QuickFilters from "./QuickFilters";
+import { activeQuickFilter } from "./quickFilterOptions";
 import {
   sortOptions,
   periodOptions,
@@ -137,6 +138,17 @@ export default function CatalogueControls({
         ? { ...option, label: `${option.label} (${facet.count})` }
         : option;
     });
+
+  const currentFilters = {
+    search,
+    artists: selectedArtists,
+    origins: selectedOrigins,
+    artPeriods: selectedArtPeriods,
+    sort,
+    period,
+    dateFrom,
+    dateTo,
+  };
 
   function handleApplyQuickFilter(values: QuickFilterValues) {
     resetSearch();
@@ -311,19 +323,17 @@ export default function CatalogueControls({
             />
           </FilterSection>
 
-          <QuickFilters
-            current={{
-              search,
-              artists: selectedArtists,
-              origins: selectedOrigins,
-              artPeriods: selectedArtPeriods,
-              sort,
-              period,
-              dateFrom,
-              dateTo,
-            }}
-            onApply={handleApplyQuickFilter}
-          />
+          <FilterSection
+            title="Try a filter"
+            open={openSections.has("quick")}
+            onToggle={() => toggleSection("quick")}
+            selectedLabel={activeQuickFilter(currentFilters)?.label}
+          >
+            <QuickFilters
+              current={currentFilters}
+              onApply={handleApplyQuickFilter}
+            />
+          </FilterSection>
         </div>
 
         <div className="sticky bottom-0 -mx-5 mt-auto flex gap-3 border-t border-[#dedbd8] bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-[#45413c] dark:bg-[#171615] lg:sticky lg:bottom-0 lg:mx-0 lg:justify-between lg:border-0 lg:bg-white lg:px-2 lg:pb-2 lg:pt-4 dark:lg:bg-[#171615]">

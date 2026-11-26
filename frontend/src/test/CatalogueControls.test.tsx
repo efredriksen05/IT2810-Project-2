@@ -164,6 +164,10 @@ describe("CatalogueControls filters", () => {
       { wrapper: MemoryRouter },
     );
 
+    const section = screen.getByRole("button", { name: "Try a filter" });
+    expect(section).toHaveAttribute("aria-expanded", "false");
+    await user.click(section);
+
     const button = screen.getByRole("button", { name: quickFilter.label });
     expect(button).toHaveAttribute("aria-pressed", "false");
     expect(button).toHaveAccessibleDescription(
@@ -188,6 +192,9 @@ describe("CatalogueControls filters", () => {
     expect(
       screen.getByRole("button", { name: quickFilter.label }),
     ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Try a filter" }),
+    ).toHaveAccessibleDescription(quickFilter.label);
 
     // Any extra filter means the quick filter is no longer exactly applied.
     rerender(

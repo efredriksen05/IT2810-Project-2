@@ -63,6 +63,14 @@ export function describeQuickFilter(values: QuickFilterValues) {
     .join(" · ");
 }
 
+export function activeQuickFilter(
+  current: Parameters<typeof matchesQuickFilter>[0],
+) {
+  return QUICK_FILTERS.find(({ values }) =>
+    matchesQuickFilter(current, values),
+  );
+}
+
 export function matchesQuickFilter(
   current: QuickFilterValues & { search?: string },
   values: QuickFilterValues,

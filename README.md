@@ -186,6 +186,7 @@ The application currently supports:
 - Artist filtering with debounced artist search
 - Country filtering, where each artwork's country and culture are grouped into one option per country, and values that are not a known country or region are grouped under Other
 - Sorting by title, artist and year
+- Filtering by time period or a year range, where the year slider spans the oldest to the newest artwork that matches the other filters
 - Quick filters that combine several filters and a sort order in one click, such as _Egypt's New Kingdom_ (country, art period, time period and oldest first) or _Hokusai and his school_
 - Server-side filtering and sorting
 - Pagination of artwork results
@@ -237,7 +238,7 @@ The frontend communicates with the backend through GraphQL. This allows the clie
 
 Artwork results are loaded using pagination. The frontend sends a `limit` and `offset` to the GraphQL backend, and the backend retrieves only the requested portion of the dataset from MongoDB. The catalogue currently displays 12 artworks per page. This approach was chosen with scalability in mind, since the application should be able to handle a significantly larger dataset without transferring all artwork data to the client at once.
 
-Filtering and sorting are also performed by the backend so that they apply to the complete result set rather than only the artworks currently displayed in the browser. The application supports sorting by title, artist and year in ascending or descending order.
+Filtering and sorting are also performed by the backend so that they apply to the complete result set rather than only the artworks currently displayed in the browser. The application supports sorting by title, artist and year in ascending or descending order. The year range is returned together with the other filter options and leaves out the selected time filter, so a chosen range can always be widened again.
 
 The main artwork search is submitted explicitly instead of sending a request for every character typed into the search field. Artist search uses a debounce before requesting matching artists from the backend. These choices reduce unnecessary network requests while still providing a responsive user experience.
 

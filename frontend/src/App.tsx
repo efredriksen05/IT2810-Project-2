@@ -4,8 +4,10 @@ import "./index.css";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useThemeStore } from "./store/themeStore";
+// The catalogue is the start page, so it is part of the main bundle instead of
+// being fetched in a second request. The other pages load when opened.
+import ArtCataloguePage from "./pages/ArtCataloguePage";
 
-const ArtCataloguePage = lazy(() => import("./pages/ArtCataloguePage"));
 const Login = lazy(() => import("./pages/LoginPage"));
 const CreateAccount = lazy(() => import("./pages/CreateAccountPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));

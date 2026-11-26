@@ -12,6 +12,32 @@ export default defineConfig(({ command }) => ({
     tailwindcss(),
   ],
 
+  // Puts the larger libraries in their own files. They still load with the
+  // start page, but in parallel, and the browser can keep them cached when only
+  // the app code changes. It also keeps every file under Vite's 500 kB warning.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
+            {
+              name: "apollo",
+              test: /node_modules[\\/](@apollo|graphql|@wry|optimism|rxjs)[\\/]/,
+            },
+            {
+              name: "react-select",
+              test: /node_modules[\\/](react-select|@emotion|@floating-ui)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
+
   server: {
     proxy: {
       "/graphql": {

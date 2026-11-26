@@ -38,6 +38,18 @@ sudo systemctl reload apache2
 
 Only run the reload after the configuration test reports `Syntax OK`.
 
+## Test user
+
+Reviewers can use the app without creating an account:
+
+| Username   | Password    |
+| ---------- | ----------- |
+| `testuser` | `Artex2026` |
+
+Use **Use test account** on the login page, or in the dialog shown when a signed-out user tries to save an artwork. The account starts with a sample gallery, _Examiner's picks_.
+
+The backend creates the account and gallery on startup if they are missing, and fills the gallery again if it has been emptied. The account is shared by all reviewers and cannot be deleted.
+
 ## Overview
 
 Artex is a searchable artwork catalogue developed as part of IT2810 Web Development at NTNU.
@@ -174,6 +186,7 @@ The application currently supports:
 - Artist filtering with debounced artist search
 - Country filtering, where each artwork's country and culture are grouped into one option per country, and values that are not a known country or region are grouped under Other
 - Sorting by title, artist and year
+- Quick filters that combine several filters and a sort order in one click, such as _Egypt's New Kingdom_ (country, art period, time period and oldest first) or _Hokusai and his school_
 - Server-side filtering and sorting
 - Pagination of artwork results
 - Individual artwork detail pages

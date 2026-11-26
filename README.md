@@ -6,59 +6,20 @@ The application is available on the group's virtual machine at:
 
 http://it2810-12.idi.ntnu.no/project2/
 
-The MongoDB database and GraphQL backend are hosted directly on the virtual machine.
-
-The backend is configured to run on port `3001`.
-
-### Apache routing
-
-Apache serves the production frontend from `/var/www/html/project2`.
-The following configuration is inside the virtual host in
-`/etc/apache2/sites-available/000-default.conf`:
-
-```apache
-ProxyPass /project2/graphql http://127.0.0.1:3001/
-ProxyPassReverse /project2/graphql http://127.0.0.1:3001/
-
-<Directory "/var/www/html/project2">
-    FallbackResource /project2/index.html
-</Directory>
-```
-
-`FallbackResource` serves the React application when opening or refreshing
-client-side routes such as `/project2/login` and `/project2/artworks/57299`.
-Existing static files are served directly, and GraphQL requests use the proxy.
-
-After changing the configuration on the VM, validate it before reloading Apache:
-
-```bash
-sudo apache2ctl configtest
-sudo systemctl reload apache2
-```
-
-Only run the reload after the configuration test reports `Syntax OK`.
-
-## Test user
-
-Reviewers can use the app without creating an account:
-
-| Username   | Password    |
-| ---------- | ----------- |
-| `VanGoggi` | `Artex2026` |
-
-Use **Use test account** on the login page, or in the dialog shown when a signed-out user tries to save an artwork. The account has a profile picture, a cover image and two galleries, _Inspiration_ and _My masterpieces_.
-
-On startup, the backend adds the account, its images and galleries if they are missing, and fills a gallery again if it has been emptied. The account is shared by all reviewers and cannot be deleted.
+The MongoDB database and GraphQL backend are hosted directly on the virtual machine. The backend is configured to run on port `3001`.
 
 ## Overview
 
-Artex is a searchable artwork catalogue developed as part of IT2810 Web Development at NTNU.
-
-The application allows users to explore artworks from the Metropolitan Museum of Art collection through a React frontend connected to our own GraphQL backend and MongoDB database.
+Artex is a searchable artwork catalogue developed as part of IT2810 Web Development at NTNU. The application allows users to explore artworks from the Metropolitan Museum of Art collection through a React frontend connected to our own GraphQL backend and MongoDB database.
 
 Users can search, filter and sort the artwork catalogue, browse results using pagination and open individual artworks to view additional information. Users can also create an account, log in, create personal galleries and add artworks to their galleries. User-generated gallery data is stored persistently in the database.
 
-For the third delivery, the project represents a first complete prototype of the application, with particular focus on catalogue functionality, frontend/backend integration, accessibility and sustainable web development.
+## Developed by
+
+- Emma Fredriksen
+- Mina Ellingsen
+- Karen Skauge
+- Gurveer Singh
 
 ## Getting started
 
@@ -72,7 +33,40 @@ npm ci
 
 Run `nvm use` in each new terminal before starting the frontend or backend. Node 20 is not supported by the current test dependencies.
 
-The repository contains separate `frontend` and `backend` directories.
+### Database connection
+
+The MongoDB database is hosted on the group's virtual machine. When running the backend locally, an SSH tunnel can be used to connect to the database. Open a separate terminal and run:
+
+```bash
+ssh -N -L 27018:127.0.0.1:27017 <username>@it2810-12.idi.ntnu.no
+```
+
+Replace `<username>` with your NTNU username and keep the terminal open while running the backend.
+
+### Backend
+
+Before starting the backend, a `.env` file must be created in the `backend` directory and configured with a JWT secret. For detailed instructions on how to create and configure the file, see the [Environment Setup Guide](/docs/env_setup.md).
+
+#### Installation and Startup
+
+Navigate to the backend directory and install the dependencies:
+
+```bash
+cd backend
+npm install
+```
+
+Start the backend while connected to the database through the SSH tunnel:
+
+```bash
+MONGODB_URI=mongodb://127.0.0.1:27018 npm run dev
+```
+
+The GraphQL backend is available locally at:
+
+```text
+http://localhost:3001/
+```
 
 ### Frontend
 
@@ -95,146 +89,134 @@ The application will normally be available at:
 http://localhost:5173/
 ```
 
-### Database connection
+### Test User
 
-The MongoDB database is hosted on the group's virtual machine.
+The application can be explored using a predefined test account. This account contains pre-existing galleries and sample data, providing a realistic representation of how the application is intended to be used. The login credentials for the test account are provided below but can also be accessed to a temporary button on the login page:
 
-When running the backend locally, an SSH tunnel can be used to connect to the database.
+Username
 
-Open a separate terminal and run:
-
-```bash
-ssh -N -L 27018:127.0.0.1:27017 <username>@it2810-12.idi.ntnu.no
+```
+VanGoggi
 ```
 
-Replace `<username>` with your NTNU username and keep the terminal open while running the backend.
+Password
 
-### Backend
-
-Navigate to the backend directory and install the dependencies:
-
-```bash
-cd backend
-npm install
+```
+Artex2026
 ```
 
-The backend requires a `JWT_SECRET` for authentication.
+_Note:_ This account can't be deleted in the graphical user interface to ensure it is available to all testers. To test account deletion please create your own account.
 
-Create a `.env` file in the backend directory and add:
-
-```env
-JWT_SECRET=<your-secret>
-```
-
-A random secret can for example be generated with:
-
-```bash
-openssl rand -hex 32
-```
-
-Start the backend while connected to the database through the SSH tunnel:
-
-```bash
-MONGODB_URI=mongodb://127.0.0.1:27018 npm run dev
-```
-
-The GraphQL backend is available locally at:
-
-```text
-http://localhost:3001/
-```
-
-To run the complete application locally, the SSH tunnel, backend and frontend must run at the same time.
-
-## Code quality and testing
-
-The project uses ESLint and Prettier. After installing the root, frontend and backend dependencies, run these commands from the repository root:
-
-```bash
-npm run check         # Formatting, lint and production builds for both projects
-npm run format        # Fix formatting
-npm run format:check  # Check formatting without changing files
-```
-
-You can also run `npm run lint` and `npm run build` separately from the root, frontend or backend directory.
-
-Check dependency security in all three packages:
-
-```bash
-npm audit
-npm --prefix frontend audit
-npm --prefix backend audit
-```
-
-The frontend and backend override `minimatch` to a patched 11.x release because their lint dependencies still request vulnerable 10.x versions. See the [security advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249). Review this override when updating ESLint or typescript-eslint; remove it once their dependency versions include the fix.
-
-The `packages are looking for funding` message is informational and does not indicate an error or vulnerability.
-
-The application is structured into pages, reusable components, hooks, stores and types to separate responsibilities and make the code easier to maintain and test.
-
-Testing will be expanded further towards the final delivery. The final project will include component testing using Vitest, API testing and automated end-to-end testing of important user flows.
-
-For the third delivery, the primary focus has been completing and validating the functional prototype, including search, pagination, filtering, sorting, authentication, galleries, accessibility and sustainable development choices.
-
-## Main functionality
+## Functionality
 
 The application currently supports:
 
-- Searching artworks by title or artist
-- Case- and accent-insensitive search that matches the start of words, so _gog_ finds _Gogh_ and _cezanne_ finds _Cézanne_
-- Search submission through a search button to avoid unnecessary requests
-- Artist filtering with debounced artist search
-- Country filtering, where each artwork's country and culture are grouped into one option per country, and values that are not a known country or region are grouped under Other
-- Sorting by title, artist and year
-- Filtering by time period or a year range, where the year slider spans the oldest to the newest artwork that matches the other filters
-- Quick filters that combine several filters and a sort order in one click, such as _Egypt's New Kingdom_ (country, art period, time period and oldest first) or _Hokusai and his school_
-- Server-side filtering and sorting
-- Pagination of artwork results
-- Individual artwork detail pages
-- Responsive layouts for different screen sizes
-- User registration and login
-- Protected profile pages for authenticated users
-- Creation of personal galleries
-- Adding artworks to galleries
-- Persistent user-generated gallery data
-- Profile and cover image customization
-- Loading, empty and error states for relevant functionality
-
-Sorting, filtering and pagination are performed through the backend rather than only on the data currently loaded in the browser. This allows the solution to scale to larger datasets.
+| Functionality                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalogue exploration           | Users can explore the artwork catalogue, which displays 12 artworks per page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Search for artworks and artists | Users can perform case-insensitive searches for artworks and artists within the catalogue. Searches are submitted explicitly by pressing the search button to avoid unnecessary requests.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Filter artworks                 | Artworks can be filtered by artist, country, and time period. The number of selected filters is displayed in the filter panel. Users can search for specific filter options, with debouncing applied to reduce unnecessary requests and ensure a responsive experience. When five or fewer options are available, the search field is hidden and all options are displayed. Only filter options that yield results are shown. The available date range is dynamically adjusted based on the oldest and newest matching artworks. Filter selections and the state of the filter panel are preserved, allowing users to navigate between pages and explore individual artworks without losing their preferences. |
+| Sort artworks                   | Artworks are sorted by their IDs by default. Users can change the sorting order based on title or artist (alphabetical or reverse alphabetical), or year (oldest or newest first).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Pagination                      | The catalogue loads and displays 12 artworks per page. Users can navigate between pages using the provided pagination controls. This limits the amount of data fetched at a time by loading artworks only when needed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Artwork details                 | Users can select an artwork from the catalogue to explore additional information, such as its medium, culture, period, place, dimensions, artist, and year. The available information may vary between artworks depending on the data provided by the Met API.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Account creation and management | Users can register an account with a unique username and a password containing at least eight characters. Registered users can log in and access their personal data, which is associated with their account. Passwords are securely stored, and users can delete their accounts through the settings on their profile page.                                                                                                                                                                                                                                                                                                                                                                                   |
+| Gallery creation and management | Users can create personal galleries to save and organize artworks. Galleries can be renamed, and saved artworks can be removed. Artworks can be added to galleries directly from the catalogue or the artwork details page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Profile customization           | Users can personalize their profiles by uploading a profile image and a cover image. Both images must be in JPEG, PNG, or WebP format and have a maximum file size of 2 MB each. The images are displayed alongside the username on the profile page, where users can access their galleries and manage their account settings.                                                                                                                                                                                                                                                                                                                                                                                |
+| Responsive design               | The application features a responsive layout that adapts to different screen sizes, providing a consistent user experience across desktop, tablet, and mobile devices.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Accessibility                   | The application supports keyboard navigation and makes consistent use of ARIA labels and alternative text for images. Colors have been selected with contrast and readability in mind to improve accessibility.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Error handling                  | Users receive error feedback when data cannot be loaded, a form submission fails or an action cannot be completed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## Technologies
 
+The application is built using a combination of technologies that support its functionality, performance, maintainability, and development workflow. The technologies are categorized below according to their role in the project.
+
 ### Frontend
 
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- React Router
-- Zustand
-- React Select
-- Lucide React
+| Technology     | Purpose                                                              |
+| :------------- | :------------------------------------------------------------------- |
+| React          | Builds the user interface using reusable components                  |
+| TypeScript     | Static typing and type checking                                      |
+| Vite           | Runs the frontend development server and builds the application      |
+| Tailwind CSS   | Component styling and creation of responsive and consistent layouts  |
+| React Router   | Handles client-side routing and navigation without full page reloads |
+| Zustand        | Manages shared client-side application state across components       |
+| Apollo Client  | Fetches, modifies, and caches data from the GraphQL backend          |
+| Lucide React   | Icon library                                                         |
+| React Compiler | Automatic optimization of React components through memoization       |
 
 ### Backend
 
-- Node.js
-- TypeScript
-- GraphQL
-- Apollo Server
-- MongoDB
+| Technology    | Purpose                                                        |
+| :------------ | :------------------------------------------------------------- |
+| Node.js       | Runtime environment for the backend                            |
+| TypeScript    | Static typing and type checking                                |
+| GraphQL       | Defines the API schema, queries, and mutations                 |
+| Apollo Server | Hosts the GraphQL API and handles incoming requests            |
+| MongoDB       | Stores artworks, user accounts, galleries, and associated data |
+| dotenv        | Loads environment variables from the `.env` file               |
 
-### Development tools
+### Authentication and Security
 
-- ESLint
-- Prettier
-- Git
-- GitLab
+| Technology   | Purpose                             |
+| :----------- | :---------------------------------- |
+| JWT          | Token-based user authentication     |
+| jsonwebtoken | Generates, signs, and verifies JWTs |
+| bcryptjs     | Password hashing and verification   |
+
+### Testing
+
+| Technology                 | Purpose                                           |
+| :------------------------- | :------------------------------------------------ |
+| Vitest                     | Automated frontend and backend testing            |
+| React Testing Library      | Testing React components and their behaviour      |
+| Testing Library User Event | Simulation of user interactions during testing    |
+| Testing Library Jest DOM   | Additional assertions for DOM elements            |
+| jsdom                      | Simulated browser environment for frontend tests  |
+| Playwright                 | End-to-end testing of user flows in real browsers |
+
+### Development Tools
+
+| Technology | Purpose                                                     |
+| :--------- | :---------------------------------------------------------- |
+| ESLint     | Static code analysis and enforcement of coding standards    |
+| Prettier   | Consistent code formatting                                  |
+| tsx        | Execution of TypeScript files and automatic backend reloads |
+| npm        | Dependency management and execution of project scripts      |
+| Git        | Version control and tracking of code changes                |
+| GitHub     | Repository hosting, issue tracking, and collaboration       |
+
+### External APIs
+
+| Technology                                    | Purpose                                    |
+| :-------------------------------------------- | :----------------------------------------- |
+| The Metropolitan Museum of Art Collection API | Source of artworks and associated metadata |
 
 ## Technical choices
 
-The project is divided into a frontend, backend and database. The frontend is built with React and TypeScript using Vite, while the backend is built with Node.js, TypeScript, GraphQL and Apollo Server. MongoDB is used to store artwork data, users and galleries.
+Throughout the development of our project, we have made several decisions regarding both technical implementation and design. Many of these decisions arose naturally and were addressed as the project evolved. However, several fundamental decisions were made simultaneously during the early stages of development, such as the choice of database, frameworks, and overall application architecture.
 
-The frontend communicates with the backend through GraphQL. This allows the client to request only the fields it needs and makes it possible to perform pagination, search, filtering and sorting on the backend instead of loading the complete dataset into the browser.
+Based on previous experience and common development practices, we divided the application into three main parts: a frontend, a backend, and a database. The frontend is built with React and TypeScript, using Vite as the development and build tool. React's component-based architecture allows us to divide the user interface into smaller, reusable components with clearly defined responsibilities. TypeScript complements this approach by providing static typing and reusable type definitions, making the codebase more consistent, reliable, and easier to maintain.
+
+The backend technologies were primarily chosen based on the project requirements and information presented in the lectures. Node.js, TypeScript, and GraphQL were explicit requirements, so the remaining technologies were selected with these in mind. Some of our team members had previous experience with MongoDB and were familiar with its scalability and ability to handle large amounts of data. Although our application currently operates with a relatively small dataset, scalability is an important aspect of the project assignment. We therefore chose MongoDB to accommodate potential future growth and ensure that the database architecture would not be limited by the current size of our dataset. Apollo Server was introduced in the lectures as a technology commonly used alongside MongoDB in GraphQL-based applications. As we had little to no previous experience with GraphQL-based backend development, we used the lectures as a starting point. After evaluating whether Apollo Server supported the requirements and intended functionality of our application, we decided to incorporate it into our backend architecture.
+
+### Communication
+
+The frontend communicates with the backend through GraphQL in form of pre-defined queries made by the group. This allows the client to request only the fields it needs and makes it possible to perform pagination, search, filtering and sorting on the backend instead of loading the complete dataset into the browser. The queries supports:
+
+| Query                  | Returns                                                     |
+| :--------------------- | :---------------------------------------------------------- |
+| GetArtworks            | Static code analysis and enforcement of coding standards    |
+| GetArtwork             | Details for an art piece                                    |
+| ArtworkFilterOptions   | Execution of TypeScript files and automatic backend reloads |
+| ArtistOptions          | Dependency management and execution of project scripts      |
+| GetArtworkOptions      | Version control and tracking of code changes                |
+| GetArtworkByYearBounds | Repository hosting, issue tracking, and collaboration       |
+| GetMyGalleries         | lol                                                         |
+| GetGallery             | lol                                                         |
+| GetProfileImages       | lol                                                         |
+| GetArtworkImage        | lol                                                         |
+
+### Features
 
 Artwork results are loaded using pagination. The frontend sends a `limit` and `offset` to the GraphQL backend, and the backend retrieves only the requested portion of the dataset from MongoDB. The catalogue currently displays 12 artworks per page. This approach was chosen with scalability in mind, since the application should be able to handle a significantly larger dataset without transferring all artwork data to the client at once.
 
@@ -250,79 +232,97 @@ Artex also includes persistent user-generated data through personal galleries. A
 
 The design is based on our Figma prototype and is implemented responsively so that the layout adapts to different screen sizes. The frontend is divided into reusable components and hooks to separate responsibilities and make the code easier to maintain and test.
 
-## Search, filtering and sorting at scale
+## Code quality tools and testing
 
-Each artwork stores a small set of derived fields (`normalized`): lowercase search words without accents, normalized filter values, its origins, start and end year, and sort keys. They are built by one function (`backend/src/features/artworks/normalizedFields.ts`), set by the import script and added on backend startup to artworks that are missing them. The fields are indexed, so search, every filter and every sort order use an index instead of computing values for every artwork in each query.
+### Code quality
 
-Search matches the start of words, ignoring letter case and accents, so the search can use an index. A search for the middle of a word, such as _ogh_ for _Gogh_, no longer matches.
+The project uses ESLint and Prettier to improve code quality. After installing the root, frontend and backend dependencies, run these commands from the repository root:
 
-Sorting and filter comparisons use the same case- and accent-insensitive collation as the indexes (`backend/src/features/artworks/collation.ts`); MongoDB only uses an index when the query and the index share a collation.
+```bash
+npm run check         # Formatting, lint and production builds for both projects
+npm run format        # Fix formatting
+npm run format:check  # Check formatting without changing files
+```
 
-### Measured results
+You can also run `npm run lint` and `npm run build` separately from the root, frontend or backend directory.
 
-`npm run benchmark:queries -- --setup --drop` in `backend` copies the collection 30 times into a separate `artex_benchmark` database (107,730 artworks), runs each request without and with the indexes, and deletes the copy afterwards. Times are the median of five runs.
+### Dependency security
 
-| Request                           | Artworks read: no index | Artworks read: index | Results: no index | Results: index | Filter options: no index | Filter options: index |
-| --------------------------------- | ----------------------: | -------------------: | ----------------: | -------------: | -----------------------: | --------------------: |
-| Search one word                   |                 107,730 |                  450 |            467 ms |          12 ms |                  2047 ms |                 40 ms |
-| Search two words                  |                 107,730 |                  540 |            525 ms |          12 ms |                  2077 ms |                 46 ms |
-| Origin and time period            |                 107,730 |                4,620 |            200 ms |          33 ms |                  1060 ms |                369 ms |
-| Artists and year range            |                 107,730 |                1,410 |            525 ms |          18 ms |                  1201 ms |                188 ms |
-| Title A–Z, first page             |                 107,730 |                   12 |            209 ms |           7 ms |                  2261 ms |               2071 ms |
-| Artist Z–A, page at offset 50,000 |                 107,730 |                   12 |            521 ms |          42 ms |                  2192 ms |               2088 ms |
-| Art period, newest first          |                 107,730 |                3,420 |            166 ms |          28 ms |                  1110 ms |                514 ms |
+To identify known security vulnerabilities in third-party dependencies, `npm audit` can be run for all three packages using the following commands, without the assosiated comments, from the root directory:
 
-On the real collection (3,591 artworks), the same queries went from reading every artwork to reading only the matches, for example 1 artwork for a one-word search and 12 for a sorted page.
+```bash
+npm audit
+npm --prefix frontend audit
+npm --prefix backend audit
+```
 
-The filter options without any active filter still count every artwork, because each option's count needs all of them. With filters active they read only the matching artworks. Caching the unfiltered counts would be the next step for a much larger collection.
+The frontend and backend override `minimatch` to a patched 11.x release because their lint dependencies still request vulnerable 10.x versions. See the [security advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+
+### General tests
+
+Application logic is tested using Vitest to verify that individual parts of the application work as intended. To run the tests, navigate to the `frontend` or `backend` directory, depending on which part of the application you wish to test, and run the following command:
+
+```bash
+npm test
+```
+
+### E2E Testing
+
+Several end-to-end (E2E) tests have been implemented to verify the main user flows and ensure that they work as intended. All E2E tests can be run using the following command from the root directory:
+
+```
+npm run test:e2e
+```
+
+_Note:_ Keep the MongoDB tunnel on port `27018` active, provide `JWT_SECRET` in `backend/.env`, and stop any existing backend on port `3001`
+
+To ensure that the E2E tests do not interfere with the application's existing data and vice versa, we have created a separate database, `artex_e2e_test`, dedicated to testing. This allows the tests to run in an isolated environment without affecting the application's regular data. Playwright seeds `artex_e2e_test`, starts a backend using that database, and starts or reuses the frontend on port `5173`.
 
 ## Accessibility
 
-Accessibility has been considered throughout the frontend implementation.
+Artex aims to provide an accessible and inclusive user experience. Keyboard navigation is supported, with a distinct focus outline applied to interactive elements to clearly indicate when they are in focus. Input fields are associated with their corresponding labels, while aria-label is used for icon-only controls. Appropriate ARIA attributes are also used for expandable filters and dialogs to improve accessibility for users who rely on screen readers. We also tried to support assitive technologies by using semantic HTML elements such as`<main>`, `<section>`, `<form>` and `<button>` and having meaningful alternative text, such as artwork title, for important images (decorative images use empty alternative text where appropriate).
 
-Examples of accessibility choices include semantic HTML elements such as `main`, `section`, `form`, `button` and links, labels connected to form inputs, `aria-label` for icon-only controls and accessible attributes for expandable filters and dialogs.
+The application's color palette has been chosen with readability and color contrast in mind across both light and dark mode. The color contrasts has been evaluated through automated accessibility testing using axe, with the aim of meeting the WCAG AA minimum contrast ratio of 4.5:1 for normal-sized text. The application also provides loading states, empty-result messages and error feedback so that users receive clear information about what is happening.
 
-The catalogue search uses `role="search"`, while relevant feedback is presented using `role="alert"` and `role="status"`. Meaningful images use alternative text, while decorative images use empty alternative text where appropriate. Interactive elements use keyboard-accessible buttons and links, and visible focus styles are included for relevant controls.
+## Sustainability
 
-The application also provides loading states, empty-result messages and error feedback so that users receive clear information about what is happening.
+Sustainability has been a consideration throughout the development process and is reflected in several of Artex's current implementation choices. Our measures and approach are documented in the table below:
 
-The main flows can be used with the keyboard alone. The catalogue starts with a skip link past the hero, each page has its own title, and focus moves to the page heading after navigation. When the user returns from an artwork, focus goes back to the card that was opened.
+| Implementation                    | Description                                                                                                                                                                                                                                  | Sustainability impact                                                                                                                               |
+| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pagination                        | Only 12 artworks are retrieved at a time rather than transferring the entire dataset to the browser.                                                                                                                                         | Reduces data transfer and browser memory usage.                                                                                                     |
+| Server-side filtering and sorting | Filtering and sorting are performed on the backend rather than in the browser.                                                                                                                                                               | Reduces unnecessary data transfer and client-side computation.                                                                                      |
+| Caching                           | Previously fetched data is cached using Apollo Client, allowing existing data to be reused.                                                                                                                                                  | Reduces repeated network requests and backend workload.                                                                                             |
+| Search on submission              | The main artwork search is triggered by form submission rather than every keystroke.                                                                                                                                                         | Avoids unnecessary network requests and backend processing.                                                                                         |
+| Debouncing                        | The search functionality within the artist filter uses debouncing.                                                                                                                                                                           | Reduces the frequency of network requests during user input.                                                                                        |
+| Selective data fetching           | GraphQL queries are defined according to the specific data requirements of each view. The catalogue retrieves only the information required for artwork cards, while additional information is fetched when opening an artwork details page. | Reduces unnecessary data transfer and memory usage.                                                                                                 |
+| Image optimization                | Artwork listings use smaller image variants where available rather than requesting higher-resolution images.                                                                                                                                 | Reduces image-related data transfer and browser resource usage.                                                                                     |
+| Image placeholders                | Missing artwork images are handled using placeholders.                                                                                                                                                                                       | Avoids unnecessary attempts to display unavailable images.                                                                                          |
+| Image upload size limit           | User-uploaded profile and cover images are limited to a maximum file size of 2 MB per image.                                                                                                                                                 | Limits storage requirements and reduces the amount of data transferred when uploading and retrieving user images.                                   |
+| Light and dark mode               | Users can choose between light and dark mode according to their preferences. Darker colors require less power on OLED displays.                                                                                                              | Enables users to potentially reduce their device's energy consumption, depending on display technology, brightness settings, and displayed content. |
 
-Headings follow a logical order on every page. The artwork page is an `article`, with the image in a `figure` and the details in a description list, so screen readers and browser reader mode can follow its structure. Icon-only controls have labels, and controls with visible text are named by that text. Text colours meet the WCAG AA contrast ratio of 4.5:1 in both the light and the dark theme.
-
-Automated E2E tests run [axe](https://github.com/dequelabs/axe-core) against the WCAG 2.1 A and AA rules on the main pages and dialogs, in both themes and on desktop and mobile. Another E2E test covers the skip link and focus handling. The tests are in `e2e/accessibility.spec.ts`, `e2e/accessibility.mobile.spec.ts` and `e2e/keyboard.spec.ts`.
-
-## Sustainable web development
-
-Sustainable web development has influenced several technical and design choices in Artex.
-
-Pagination ensures that only a limited number of artworks are retrieved at a time instead of transferring the complete database to the browser. Server-side filtering and sorting further reduce unnecessary client-side processing and data transfer.
-
-The main artwork search is triggered by form submission rather than every keyboard input, while artist search uses debouncing. This reduces unnecessary network requests.
-
-GraphQL allows each view to request only the fields it needs. The catalogue view therefore retrieves only the information required for artwork cards, while additional artwork information is fetched when the user opens an individual detail page.
-
-Artwork listings use smaller artwork image variants where available rather than unnecessarily requesting higher-resolution images. Missing images are handled using placeholders.
-
-The hero images are WebP files scaled to the size they are shown at. The page only loads the images for the current theme and screen size, and the other theme's images are loaded only after switching theme. A visit to the catalogue therefore loads 121–656 KB of hero images, down from 15.3 MB.
-
-Together, these choices reduce network traffic, browser memory usage and unnecessary client-side computation while also improving the scalability of the application.
+Together, these technical and visual design choices contribute to more efficient resource usage by reducing network traffic, browser memory usage, unnecessary computation on both the client and server, and potentially the energy consumption of users' devices.
 
 ## Use of AI
 
-AI has been used as a supporting tool during the development of Artex.
+Initially, we wanted to develop as much of the project as possible with little to no reliance on AI-generated code. Rather than having AI write code for us, we intended to use it as a learning tool to explain fundamental concepts and assist with debugging. We believed that relying on AI without a basic understanding of the underlying technologies would not benefit our learning objectives or the project itself, as AI can amplify both good and bad development practices.
 
-It has mainly been used for discussing implementation approaches, troubleshooting development and configuration issues, explaining unfamiliar technologies and concepts, reviewing code and suggesting improvements, discussing accessibility and sustainable web development, supporting documentation and wording, and identifying possible edge cases.
+However, this approach proved to be time-consuming and difficult to maintain in practice, and our use of AI gradually increased. As we progressively allowed AI to take on a larger role in the development process, we did not fully recognize this shift and consequently failed to adapt our development practices accordingly. Since our initial intention was to write most of the code ourselves, we did not establish a shared context for AI agents, discuss effective prompting strategies, or define common practices for reviewing AI-generated code and ensuring code quality. This resulted in a less structured and increasingly inconsistent codebase, where none of us had a complete understanding of the implementation.
 
-AI-generated suggestions are reviewed and adapted before being included in the project. The group aims to understand and be able to explain all code that is committed.
+As the submission deadline approached, we therefore carried out a comprehensive refactoring of the entire project. Given that this was a relatively small project with no active users, addressing these issues through refactoring was a feasible approach. However, it resulted in unnecessary technical debt throughout the development process and required additional time and effort that could potentially have been avoided through better practices from the beginning.
 
-Issues, branches, pull requests and code reviews are used to maintain control over the development process and ensure that changes are reviewed and understood by the group.
+Throughout the project, we shared the belief that AI should not replace our own reasoning and that all AI-generated contributions should be critically reviewed. However, we did not translate this shared understanding into concrete guidelines or establish mechanisms to verify that AI-generated code had been thoroughly reviewed and understood. Our review process primarily focused on ensuring that all tests passed and that the application remained functional and responsive before approving merge requests. Beyond these requirements, we had no clearly defined criteria for evaluating general code quality or AI-generated contributions specifically. As a result, the thoroughness and focus of each review largely depended on the individual reviewer. While passing tests and verifying functionality are important aspects of code review, they do not necessarily ensure that the underlying implementation is maintainable, consistent with the existing architecture, or free from unnecessary complexity. This became particularly relevant as our reliance on AI-generated code increased.
 
-AI is therefore used primarily as a development and learning aid rather than as a replacement for the group's own implementation and technical decisions.
+As the project progressed, we created numerous issues addressing shortcomings in already implemented functionality rather than focusing solely on further development. We thus gradually established shared practices for documenting and commenting code, separating responsibilities, and extracting logic from components to improve readability, reusability, and maintainability. Although these practices helped improve the overall quality and consistency of the codebase, establishing them earlier would have allowed us to address these concerns proactively rather than through subsequent refactoring. Establishing a similar set of guidelines specifically tailored to AI-generated code would also have been beneficial, particularly to ensure that generated implementations were thoroughly understood, critically evaluated, and aligned with our shared development practices.
 
-## Developed by
+The lack of shared guidelines also introduced potential security risks. Throughout the project, we relied on individual team members to recognize and avoid exposing sensitive information to AI tools, such as secrets, credentials, and the contents of `.env` files. Even though we initially did not intend to use AI for code generation, we should have established dedicated configuration files and appropriate access restrictions for AI agents from the beginning.
 
-- Emma Fredriksen
-- Mina Ellingsen
-- Karen Skauge
-- Gurveer Singh
+In retrospect, defining clear boundaries for what AI agents could access and how they could contribute would have been more effective than relying on our own ability to limit AI usage. For future projects, we therefore aim to establish a shared context for AI agents within the repository from the beginning, alongside common guidelines for prompting, reviewing AI-generated code, maintaining code quality, and protecting sensitive information. After this project we consider it important to establish these practices even if extensive use of AI is not initially planned, as its role in the development process may evolve over time, as it did in this project.
+
+## Additional documentation
+
+Further information about the project can be found in the following documents:
+
+- [Environment setup](/docs/env_setup.md)
+- [Benchmarks](/docs/benchmarks.md)
+- [Scripts](/docs/scripts.md)

@@ -83,7 +83,6 @@ export const typeDefs = `#graphql
   }
 
   type Query {
-    artworkYearBounds: ArtworkYearBounds
     artwork(id: Int!): Artwork
     hello: String!
     me: User!

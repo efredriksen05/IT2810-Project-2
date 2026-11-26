@@ -15,7 +15,6 @@ import CatalogueControls from "../components/catalogue/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
 // Hooks
-import { useArtworkYearBounds } from "../hooks/artwork/useArtworkYearBounds";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
@@ -86,12 +85,6 @@ export default function ArtCataloguePage() {
     useElementVisibility<HTMLDivElement>({
       rootMargin: "0px 0px 96px 0px",
     });
-
-  const {
-    bounds: yearBounds,
-    loading: yearBoundsLoading,
-    error: yearBoundsError,
-  } = useArtworkYearBounds();
 
   // Artwork data
   const { artworks, totalCount, loading, error } = useArtworks(
@@ -170,11 +163,6 @@ export default function ArtCataloguePage() {
           dateFrom={dateFrom}
           dateTo={dateTo}
           onDateRangeChange={handleDateRangeChange}
-          minYear={yearBounds?.minYear ?? 0}
-          maxYear={yearBounds?.maxYear ?? 0}
-          dateRangeAvailable={yearBounds !== null}
-          dateRangeLoading={yearBoundsLoading}
-          dateRangeError={yearBoundsError}
           totalCount={totalCount}
           onReset={handleReset}
           onApplyFilters={handleApplyFilters}

@@ -190,7 +190,7 @@ export async function getArtworkFilterOptions(
 }
 
 // Returns the earliest and latest year among the artworks matching the filter
-export async function getArtworkYearBounds(
+async function getArtworkYearBounds(
   db: Db,
   filter: Filter<ArtworkDocument> = {},
 ) {

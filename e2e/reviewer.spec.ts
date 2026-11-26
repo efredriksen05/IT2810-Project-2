@@ -89,3 +89,21 @@ test("a quick filter replaces the current search and filters", async ({
   await expect(quickFilter).toHaveAttribute("aria-pressed", "false");
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("bases the year range on the matching artworks", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Show filters" }).click();
+  await page.getByRole("button", { name: "Time travel" }).click();
+  const from = page.getByRole("spinbutton", { name: "From year" });
+  const to = page.getByRole("spinbutton", { name: "To year" });
+  await expect(from).toHaveValue("1754");
+  await expect(to).toHaveValue("1931");
+
+  // A search narrows the range to the years of the matching artworks.
+  await page
+    .getByRole("searchbox", { name: "Search artworks by title or artist" })
+    .fill("Bierstadt");
+  await page.getByRole("button", { name: "Search artworks" }).click();
+  await expect(from).toHaveValue("1861");
+  await expect(to).toHaveValue("1890");
+});

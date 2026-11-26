@@ -26,6 +26,7 @@ const facetOptions = {
   origins: [{ value: "India", count: 3 }],
   artPeriods: [{ value: "Mughal", count: 2 }],
   periods: [{ value: "BEFORE_1500", count: 2 }],
+  yearBounds: { minYear: -8000, maxYear: 2026 },
 };
 
 function createProps(
@@ -47,8 +48,6 @@ function createProps(
     dateFrom: undefined,
     dateTo: undefined,
     onDateRangeChange: vi.fn(),
-    minYear: -8000,
-    maxYear: 2026,
     totalCount: 25,
     onReset: vi.fn(),
     onApplyFilters: vi.fn(),
@@ -581,6 +580,53 @@ describe("CatalogueControls filters", () => {
 
     await user.click(screen.getByRole("button", { name: "Clear all" }));
     expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it("spans the year slider over the years of the matching artworks", async () => {
+    const user = userEvent.setup();
+    const props = createProps({ showFilters: true });
+    mockedUseArtworkFacets.mockReturnValue({
+      options: {
+        ...facetOptions,
+        yearBounds: { minYear: 1615, maxYear: 1868 },
+      },
+      loading: false,
+      error: "",
+    });
+    const { rerender } = render(<CatalogueControls {...props} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Time travel" }));
+    const fromSlider = screen.getByRole("slider", { name: "From year slider" });
+    expect(fromSlider).toHaveAttribute("min", "1615");
+    expect(fromSlider).toHaveAttribute("max", "1868");
+
+    mockedUseArtworkFacets.mockReturnValue({
+      options: {
+        ...facetOptions,
+        yearBounds: { minYear: -2575, maxYear: 400 },
+      },
+      loading: false,
+      error: "",
+    });
+    rerender(<CatalogueControls {...props} />);
+    expect(
+      screen.getByRole("slider", { name: "From year slider" }),
+    ).toHaveAttribute("min", "-2575");
+
+    mockedUseArtworkFacets.mockReturnValue({
+      options: { ...facetOptions, yearBounds: null },
+      loading: false,
+      error: "",
+    });
+    rerender(<CatalogueControls {...props} />);
+    expect(
+      screen.queryByRole("slider", { name: "From year slider" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("No matching artworks have a year."),
+    ).toBeInTheDocument();
   });
 
   it("waits for Apply date range before notifying the catalogue", async () => {

@@ -1,8 +1,8 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 import type { Artwork } from "../../types/Artwork";
-import type { ArtworkSort } from "../../types/ArtworkSort";
-import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
+import type { CatalogueFilters } from "../../types/CatalogueFilters";
+import { EMPTY_CATALOGUE_FILTERS } from "../../lib/catalogueSearchParams";
 
 type ArtworksData = {
   artworks: {
@@ -11,17 +11,9 @@ type ArtworksData = {
   };
 };
 
-type ArtworksVariables = {
+type ArtworksVariables = CatalogueFilters & {
   limit: number;
   offset: number;
-  search: string;
-  artists: string[];
-  origins: string[];
-  artPeriods: string[];
-  sort?: ArtworkSort;
-  period?: ArtworkPeriod;
-  dateFrom?: number;
-  dateTo?: number;
 };
 
 const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
@@ -60,30 +52,17 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
   }
 `;
 
+// Fetches one page of artworks that match the filters
 export function useArtworks(
   page: number,
   pageSize = 12,
-  search = "",
-  artists: string[] = [],
-  origins: string[] = [],
-  artPeriods: string[] = [],
-  sort?: ArtworkSort,
-  period?: ArtworkPeriod,
-  dateFrom?: number,
-  dateTo?: number,
+  filters: CatalogueFilters = EMPTY_CATALOGUE_FILTERS,
 ) {
   const { data, previousData, loading, error } = useQuery(GET_ARTWORKS, {
     variables: {
       limit: pageSize,
       offset: (page - 1) * pageSize,
-      search,
-      artists,
-      origins,
-      artPeriods,
-      sort,
-      period,
-      dateFrom,
-      dateTo,
+      ...filters,
     },
     notifyOnNetworkStatusChange: true,
   });

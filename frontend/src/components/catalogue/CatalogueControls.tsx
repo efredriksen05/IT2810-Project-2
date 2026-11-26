@@ -15,59 +15,54 @@ import {
   timeSummary,
 } from "./filterOptions";
 import { useArtworkFacets } from "../../hooks/artwork/useArtworkFacets";
-import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
 import type { QuickFilterValues } from "../../types/QuickFilter";
+import type {
+  CatalogueFilterActions,
+  CatalogueFilters,
+} from "../../types/CatalogueFilters";
 
 type CatalogueControlsProps = {
-  search: string;
-  onSearch: (value: string) => void;
-  artists: string[];
-  onArtistChange: (value: string[]) => void;
-  origins: string[];
-  onOriginChange: (value: string[]) => void;
-  artPeriods: string[];
-  onArtPeriodChange: (value: string[]) => void;
-  sort: ArtworkSort | undefined;
-  onSortChange: (value: ArtworkSort | undefined) => void;
-  period: ArtworkPeriod | undefined;
-  onPeriodChange: (value: ArtworkPeriod | undefined) => void;
-  dateFrom: number | undefined;
-  dateTo: number | undefined;
-  onDateRangeChange: (from: number | undefined, to: number | undefined) => void;
+  filters: CatalogueFilters;
+  actions: CatalogueFilterActions;
   totalCount: number;
-  onReset: () => void;
-  onApplyFilters: (values: QuickFilterValues) => void;
   showFilters: boolean;
   onToggleFilters: () => void;
   paginationVisible: boolean;
   galleryVisible: boolean;
 };
 
+// The search bar, the filter panel and the buttons that open it
 export default function CatalogueControls({
-  search,
-  onSearch,
-  artists: selectedArtists,
-  onArtistChange,
-  origins: selectedOrigins,
-  onOriginChange,
-  artPeriods: selectedArtPeriods,
-  onArtPeriodChange,
-  sort,
-  onSortChange,
-  period,
-  onPeriodChange,
-  dateFrom,
-  dateTo,
-  onDateRangeChange,
+  filters,
+  actions,
   totalCount,
-  onReset,
-  onApplyFilters,
   showFilters,
   onToggleFilters,
   paginationVisible,
   galleryVisible,
 }: CatalogueControlsProps) {
+  const {
+    search,
+    artists: selectedArtists,
+    origins: selectedOrigins,
+    artPeriods: selectedArtPeriods,
+    sort,
+    period,
+    dateFrom,
+    dateTo,
+  } = filters;
+  const {
+    onSearch,
+    onArtistChange,
+    onOriginChange,
+    onArtPeriodChange,
+    onSortChange,
+    onPeriodChange,
+    onDateRangeChange,
+    onApplyFilters,
+    onReset,
+  } = actions;
   const controls = useCatalogueControls({
     search,
     onSearch,
@@ -130,17 +125,6 @@ export default function CatalogueControls({
         ? { ...option, label: `${option.label} (${facet.count})` }
         : option;
     });
-
-  const currentFilters = {
-    search,
-    artists: selectedArtists,
-    origins: selectedOrigins,
-    artPeriods: selectedArtPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
-  };
 
   function handleApplyQuickFilter(values: QuickFilterValues) {
     resetSearch();
@@ -312,10 +296,10 @@ export default function CatalogueControls({
             title="Try a filter"
             open={openSections.has("quick")}
             onToggle={() => toggleSection("quick")}
-            selectedLabel={activeQuickFilter(currentFilters)?.label}
+            selectedLabel={activeQuickFilter(filters)?.label}
           >
             <QuickFilters
-              current={currentFilters}
+              current={filters}
               onApply={handleApplyQuickFilter}
               onClear={handleReset}
             />

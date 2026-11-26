@@ -3,6 +3,7 @@ import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { ApolloProvider } from "@apollo/client/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apolloClient } from "../lib/apolloClient";
+import { EMPTY_CATALOGUE_FILTERS } from "../lib/catalogueSearchParams";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -60,7 +61,8 @@ describe("useArtworks", () => {
 
   it("keeps the previous results while new filters load", async () => {
     const { result, rerender } = renderHook(
-      ({ search }) => useArtworks(1, 12, search),
+      ({ search }) =>
+        useArtworks(1, 12, { ...EMPTY_CATALOGUE_FILTERS, search }),
       { wrapper, initialProps: { search: "monet" } },
     );
 

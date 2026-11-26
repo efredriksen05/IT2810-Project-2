@@ -6,6 +6,8 @@ import FacetFilter from "./FacetFilter";
 import DateRangeFilter from "./DateRangeFilter";
 import CatalogueSelect from "./CatalogueSelect";
 import ChoiceList from "./ChoiceList";
+import QuickFilters from "./QuickFilters";
+import { activeQuickFilter } from "./quickFilterOptions";
 import {
   sortOptions,
   periodOptions,
@@ -15,6 +17,7 @@ import {
 import { useArtworkFacets } from "../../hooks/artwork/useArtworkFacets";
 import type { ArtworkSort } from "../../types/ArtworkSort";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
+import type { QuickFilterValues } from "../../types/QuickFilter";
 
 type CatalogueControlsProps = {
   search: string;
@@ -39,6 +42,7 @@ type CatalogueControlsProps = {
   maxYear: number;
   totalCount: number;
   onReset: () => void;
+  onApplyFilters: (values: QuickFilterValues) => void;
   showFilters: boolean;
   onToggleFilters: () => void;
   paginationVisible: boolean;
@@ -68,6 +72,7 @@ export default function CatalogueControls({
   maxYear,
   totalCount,
   onReset,
+  onApplyFilters,
   showFilters,
   onToggleFilters,
   paginationVisible,
@@ -133,6 +138,23 @@ export default function CatalogueControls({
         ? { ...option, label: `${option.label} (${facet.count})` }
         : option;
     });
+
+  const currentFilters = {
+    search,
+    artists: selectedArtists,
+    origins: selectedOrigins,
+    artPeriods: selectedArtPeriods,
+    sort,
+    period,
+    dateFrom,
+    dateTo,
+  };
+
+  function handleApplyQuickFilter(values: QuickFilterValues) {
+    resetSearch();
+    dateRange.resetDateRange();
+    onApplyFilters(values);
+  }
 
   function handleReset() {
     resetSearch();
@@ -298,6 +320,19 @@ export default function CatalogueControls({
               onSearchQueryChange={setArtistSearchInput}
               searching={Boolean(artistSearch)}
               orderByCount
+            />
+          </FilterSection>
+
+          <FilterSection
+            title="Try a filter"
+            open={openSections.has("quick")}
+            onToggle={() => toggleSection("quick")}
+            selectedLabel={activeQuickFilter(currentFilters)?.label}
+          >
+            <QuickFilters
+              current={currentFilters}
+              onApply={handleApplyQuickFilter}
+              onClear={handleReset}
             />
           </FilterSection>
         </div>

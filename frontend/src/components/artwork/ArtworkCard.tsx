@@ -153,6 +153,10 @@ export default function ArtworkCard({
       {showGalleryAction && showLoginDialog && (
         <LoginRequiredDialog
           onClose={() => setShowLoginDialog(false)}
+          onLoggedIn={() => {
+            setShowLoginDialog(false);
+            setShowGalleryModal(true);
+          }}
           onLogin={() => {
             rememberCataloguePosition();
             navigate("/login", {

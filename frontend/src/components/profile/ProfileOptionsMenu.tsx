@@ -6,7 +6,7 @@ type ProfileOptionsMenuProps = {
   buttonRef: RefObject<HTMLButtonElement | null>;
   onEdit: () => void;
   onLogout: () => void;
-  onDeleteAccount: () => void;
+  onDeleteAccount?: () => void;
 };
 
 export default function ProfileOptionsMenu({
@@ -70,17 +70,19 @@ export default function ProfileOptionsMenu({
             <Pencil size={16} aria-hidden="true" />
             Edit profile
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              onDeleteAccount();
-              setOptionsOpen(false);
-            }}
-            className={`${actionClass} flex w-full items-center gap-3 text-left text-red-700 dark:text-red-400`}
-          >
-            <Trash2 size={16} aria-hidden="true" />
-            Delete account
-          </button>
+          {onDeleteAccount && (
+            <button
+              type="button"
+              onClick={() => {
+                onDeleteAccount();
+                setOptionsOpen(false);
+              }}
+              className={`${actionClass} flex w-full items-center gap-3 text-left text-red-700 dark:text-red-400`}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              Delete account
+            </button>
+          )}
           <button
             type="button"
             onClick={onLogout}

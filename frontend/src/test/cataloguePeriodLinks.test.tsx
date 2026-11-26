@@ -53,6 +53,37 @@ describe("catalogue period links", () => {
     expect(params.has("culture")).toBe(false);
   });
 
+  it("replaces every filter when a quick filter is applied", () => {
+    const { result } = renderFilters(
+      "?search=bowl&artist=Monet&origin=France&dateFrom=1700&page=3",
+    );
+    act(() =>
+      result.current.filters.handleApplyFilters({
+        artists: ["Edgar Degas", "Edouard Manet"],
+        dateFrom: 1870,
+        dateTo: 1890,
+        sort: "TITLE_ASC",
+      }),
+    );
+
+    const { filters, location } = result.current;
+    expect(filters.search).toBe("");
+    expect(filters.artists).toEqual(["Edgar Degas", "Edouard Manet"]);
+    expect(filters.origins).toEqual([]);
+    expect(filters.dateFrom).toBe(1870);
+    expect(filters.dateTo).toBe(1890);
+    expect(filters.sort).toBe("TITLE_ASC");
+    const params = new URLSearchParams(location.search);
+    expect([...params.keys()]).toEqual([
+      "artist",
+      "artist",
+      "sort",
+      "dateFrom",
+      "dateTo",
+    ]);
+    expect(params.getAll("artist")).toEqual(["Edgar Degas", "Edouard Manet"]);
+  });
+
   it("writes the current period value when a selection changes", () => {
     const { result } = renderFilters("?period=CENTURY_19&country=France");
     act(() => result.current.filters.handlePeriodChange("YEARS_1900_PLUS"));

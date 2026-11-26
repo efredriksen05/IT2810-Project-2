@@ -64,6 +64,7 @@ export default function ArtCataloguePage() {
     handleSortChange,
     handlePeriodChange,
     handleDateRangeChange,
+    handleApplyFilters,
     handleReset,
 
     artists,
@@ -176,6 +177,7 @@ export default function ArtCataloguePage() {
           dateRangeError={yearBoundsError}
           totalCount={totalCount}
           onReset={handleReset}
+          onApplyFilters={handleApplyFilters}
           showFilters={showFilters}
           onToggleFilters={handleToggleFilters}
           paginationVisible={paginationVisible}

@@ -87,7 +87,7 @@ export default function AddToGalleryModal({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-lg backdrop:bg-black/40 dark:bg-[#242321] dark:text-[#f3f0ea]"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-lg backdrop:bg-black/40 dark:bg-surface-dark dark:text-foreground-dark"
     >
       <div className="flex items-center justify-between">
         <h2 id="add-to-gallery-title" className="font-serif text-2xl">
@@ -98,7 +98,7 @@ export default function AddToGalleryModal({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="rounded text-2xl text-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-300 dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
+          className="rounded text-2xl text-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-300 dark:hover:text-white dark:focus-visible:outline-accent-dark"
         >
           ×
         </button>
@@ -137,12 +137,12 @@ export default function AddToGalleryModal({
                 autoFocus
                 required
                 readOnly={isSubmitting || createdGalleryId !== null}
-                className="w-full rounded-lg border border-[#928a84] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#7a7169] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+                className="w-full rounded-lg border border-input-border-light p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-input-border-dark dark:bg-[#1d1c1a] dark:text-foreground-dark dark:focus-visible:outline-accent-dark"
               />
               <button
                 type="submit"
                 disabled={!title.trim() || isSubmitting}
-                className="mt-4 w-full rounded-lg bg-gray-900 px-4 py-3 text-white transition-[background-color] enabled:hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:disabled:bg-[#35322e] dark:disabled:text-gray-400 dark:focus-visible:outline-[#e6dfd6]"
+                className="mt-4 w-full rounded-lg bg-gray-900 px-4 py-3 text-white transition-[background-color] enabled:hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-accent-dark dark:text-foreground-on-accent dark:enabled:hover:bg-foreground-dark dark:disabled:bg-surface-active-dark dark:disabled:text-gray-400 dark:focus-visible:outline-accent-dark"
               >
                 {isSubmitting
                   ? "Saving..."
@@ -155,7 +155,7 @@ export default function AddToGalleryModal({
             <button
               type="button"
               onClick={() => setShowCreateForm(true)}
-              className="mt-4 w-full rounded-lg border border-gray-200 px-4 py-3 transition-[background-color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:hover:bg-[#35322e] dark:focus-visible:outline-[#e6dfd6]"
+              className="mt-4 w-full rounded-lg border border-gray-200 px-4 py-3 transition-[background-color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-border-dark dark:hover:bg-surface-active-dark dark:focus-visible:outline-accent-dark"
             >
               Create gallery
             </button>
@@ -166,7 +166,7 @@ export default function AddToGalleryModal({
           {galleries.map((gallery) => (
             <li key={gallery.id}>
               {gallery.artworkIds.includes(artworkId) ? (
-                <div className="rounded-lg border border-gray-200 px-4 py-3 wrap-anywhere dark:border-[#504b46]">
+                <div className="rounded-lg border border-gray-200 px-4 py-3 wrap-anywhere dark:border-border-dark">
                   {gallery.title}
                   <span className="mt-1 block text-sm text-gray-600 dark:text-gray-300">
                     Already added
@@ -177,7 +177,7 @@ export default function AddToGalleryModal({
                   type="button"
                   disabled={adding}
                   onClick={() => void handleAddToGallery(gallery.id)}
-                  className="w-full rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition-[background-color,opacity] disabled:opacity-50 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:hover:bg-[#35322e] dark:focus-visible:outline-[#e6dfd6]"
+                  className="w-full rounded-lg border border-gray-200 px-4 py-3 text-left wrap-anywhere transition-[background-color,opacity] disabled:opacity-50 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-border-dark dark:hover:bg-surface-active-dark dark:focus-visible:outline-accent-dark"
                 >
                   {gallery.title}
                 </button>

@@ -115,16 +115,16 @@ export default function ArtCataloguePage() {
       />
       <div
         id="catalogue-navbar"
-        className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden"
+        className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-canvas-dark/30 lg:hidden"
       >
         <Link
           to={isLoggedIn ? "/profile" : "/login"}
           aria-label={isLoggedIn ? "Open profile" : "Open login"}
-          className="grid h-10 w-10 place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10"
+          className="grid h-10 w-10 place-items-center rounded-full text-foreground-secondary-light transition-colors hover:bg-surface-hover-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-light dark:text-accent-dark dark:hover:bg-white/10"
         >
           <CircleUserRound size={23} strokeWidth={1.5} aria-hidden="true" />
         </Link>
-        <ThemeToggleButton className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10" />
+        <ThemeToggleButton className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-foreground-secondary-light transition-colors hover:bg-surface-hover-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-light dark:text-accent-dark dark:hover:bg-white/10" />
       </div>
       <Hero onExploreClick={handleExploreArtworks} />
 
@@ -135,7 +135,7 @@ export default function ArtCataloguePage() {
         ref={catalogueRef}
         id="artwork-catalogue"
         tabIndex={-1}
-        className="mx-3 min-h-dvh scroll-mt-14 lg:mx-8 lg:grid lg:min-h-[calc(100dvh+9rem)] lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="mx-3 min-h-dvh scroll-mt-14 lg:mx-8 lg:grid lg:min-h-[calc(100dvh+9rem)] lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"
@@ -164,7 +164,7 @@ export default function ArtCataloguePage() {
           tabIndex={-1}
           role="region"
           aria-label="Catalogue results"
-          className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
+          className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
           <h2 className="sr-only">Artworks</h2>

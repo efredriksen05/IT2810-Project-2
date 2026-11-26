@@ -121,7 +121,7 @@ export default function ArtworkDetailPage() {
                   setShowLoginDialog(true);
                 }
               }}
-              className="flex p-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition-[background-color,border-color,color] hover:border-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:text-gray-300 dark:hover:border-gray-400 dark:hover:text-white dark:focus-visible:outline-[#e6dfd6]"
+              className="flex p-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-2xl font-light text-gray-500 transition-[background-color,border-color,color] hover:border-gray-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-border-dark dark:text-gray-300 dark:hover:border-gray-400 dark:hover:text-white dark:focus-visible:outline-accent-dark"
             >
               <span className="flex items-center justify-center">
                 <LucidePlus size={20} />
@@ -145,10 +145,10 @@ export default function ArtworkDetailPage() {
             <img
               src={artwork.image_url}
               alt={`${artwork.title} by ${artist}`}
-              className="h-auto max-h-107.5 w-full max-w-xl bg-[#f5f4f1] object-contain dark:bg-[#302e2a]"
+              className="h-auto max-h-107.5 w-full max-w-xl bg-[#f5f4f1] object-contain dark:bg-surface-hover-dark"
             />
           ) : (
-            <div className="flex aspect-4/3 w-full max-w-xl items-center justify-center bg-gray-100 text-gray-500 dark:bg-[#242321] dark:text-gray-400">
+            <div className="flex aspect-4/3 w-full max-w-xl items-center justify-center bg-gray-100 text-gray-500 dark:bg-surface-dark dark:text-gray-400">
               Image unavailable
             </div>
           )}

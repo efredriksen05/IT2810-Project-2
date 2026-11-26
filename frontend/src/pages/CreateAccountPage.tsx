@@ -40,7 +40,7 @@ export default function CreateAccount() {
   }
 
   return (
-    <section className="flex min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
+    <section className="flex min-h-dvh bg-white text-foreground-light dark:bg-canvas-dark dark:text-foreground-dark">
       <section
         aria-labelledby="create-account-heading"
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:px-8 md:pb-8"
@@ -76,7 +76,7 @@ export default function CreateAccount() {
                 aria-describedby={
                   error ? "username-hint register-error" : "username-hint"
                 }
-                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg border border-input-border-light bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark focus:bg-white dark:border-input-border-dark dark:bg-input-dark dark:text-white dark:hover:bg-surface-active-dark dark:focus:bg-input-dark"
               />
               <p
                 id="username-hint"
@@ -104,7 +104,7 @@ export default function CreateAccount() {
                 aria-describedby={
                   error ? "password-hint register-error" : "password-hint"
                 }
-                className="w-full rounded-lg border border-[#928a84] bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus:bg-white dark:border-[#7a7169] dark:bg-[#292724] dark:text-white dark:hover:bg-[#35322e] dark:focus:bg-[#292724]"
+                className="w-full rounded-lg border border-input-border-light bg-gray-100 px-4 py-3 text-base text-black transition-[background-color] placeholder:text-gray-600 dark:placeholder:text-gray-400 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark focus:bg-white dark:border-input-border-dark dark:bg-input-dark dark:text-white dark:hover:bg-surface-active-dark dark:focus:bg-input-dark"
               />
               <p
                 id="password-hint"
@@ -117,7 +117,7 @@ export default function CreateAccount() {
             <button
               type="submit"
               disabled={isSubmitting || !username.trim() || !password}
-              className="w-full rounded-lg bg-gray-900 py-3 text-white transition-[background-color,scale] enabled:hover:bg-gray-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:focus-visible:outline-[#e6dfd6]"
+              className="w-full rounded-lg bg-gray-900 py-3 text-white transition-[background-color,scale] enabled:hover:bg-gray-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-accent-dark dark:text-foreground-on-accent dark:enabled:hover:bg-foreground-dark dark:focus-visible:outline-accent-dark"
             >
               {isSubmitting ? "Creating account..." : "Create account"}
             </button>
@@ -138,7 +138,7 @@ export default function CreateAccount() {
             <Link
               to="/login"
               state={location.state}
-              className="text-gray-900 underline underline-offset-4 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-100 dark:hover:text-gray-300 dark:focus-visible:outline-[#e6dfd6]"
+              className="text-gray-900 underline underline-offset-4 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:text-gray-100 dark:hover:text-gray-300 dark:focus-visible:outline-accent-dark"
             >
               Login
             </Link>

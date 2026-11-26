@@ -87,7 +87,7 @@ export default function SearchableChoiceList({
           aria-hidden="true"
           size={15}
           strokeWidth={1.75}
-          className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#756b64] dark:text-[#b6aaa0]"
+          className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-accent-muted-light dark:text-foreground-muted-dark"
         />
         <input
           id={`${id}-search`}
@@ -96,7 +96,7 @@ export default function SearchableChoiceList({
           value={query}
           onChange={(event) => handleQueryChange(event.target.value)}
           placeholder={`Search ${plural}...`}
-          className="min-h-[38px] w-full rounded-[2px] border border-[#928a84] bg-white py-1.5 pr-2 pl-8 text-sm text-[#333333] placeholder:text-[#6f6f6f] hover:border-[#756b64] focus-visible:border-[#80766f] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#80766f] dark:border-[#7a7169] dark:bg-[#242321] dark:text-[#eee9e2] dark:placeholder:text-[#aaa198] dark:hover:border-[#a99b8d] dark:focus-visible:border-[#a99b8d] dark:focus-visible:ring-[#a99b8d]"
+          className="min-h-38px w-full rounded-2px border border-input-border-light bg-white py-1.5 pr-2 pl-8 text-sm text-[#333333] placeholder:text-[#6f6f6f] hover:border-accent-muted-light focus-visible:border-focus-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-light dark:border-input-border-dark dark:bg-surface-dark dark:text-foreground-secondary-dark dark:placeholder:text-[#aaa198] dark:hover:border-accent-muted-dark dark:focus-visible:border-accent-muted-dark dark:focus-visible:ring-accent-muted-dark"
         />
       </div>
 
@@ -115,7 +115,7 @@ export default function SearchableChoiceList({
       ) : (
         <p
           role="status"
-          className="m-0 text-sm text-[#756b64] dark:text-[#b6aaa0]"
+          className="m-0 text-sm text-accent-muted-light dark:text-foreground-muted-dark"
         >
           {loading
             ? `Updating available ${plural}...`
@@ -124,7 +124,7 @@ export default function SearchableChoiceList({
       )}
 
       {hiddenCount > 0 && (
-        <p className="m-0 text-xs text-[#756b64] dark:text-[#b6aaa0]">
+        <p className="m-0 text-xs text-accent-muted-light dark:text-foreground-muted-dark">
           {orderedByCount
             ? `Showing the ${listed.length} ${plural} with the most artworks.`
             : `Showing ${listed.length} of ${ordered.length}.`}{" "}
@@ -133,13 +133,13 @@ export default function SearchableChoiceList({
       )}
 
       {selected.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-[#756b64] dark:text-[#b6aaa0]">
+        <div className="flex items-center justify-between text-xs text-accent-muted-light dark:text-foreground-muted-dark">
           <span>{selected.length} selected</span>
           <button
             type="button"
             onClick={() => onChange([])}
             aria-label={`Clear selected ${plural}`}
-            className="cursor-pointer border-0 bg-transparent p-0 text-xs text-[#514943] underline underline-offset-2 hover:text-[#292624] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:text-white"
+            className="cursor-pointer border-0 bg-transparent p-0 text-xs text-foreground-secondary-light underline underline-offset-2 hover:text-foreground-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-light dark:text-accent-dark dark:hover:text-white"
           >
             Clear
           </button>

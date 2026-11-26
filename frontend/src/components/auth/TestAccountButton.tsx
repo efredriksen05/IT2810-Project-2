@@ -22,7 +22,7 @@ export default function TestAccountButton({
         type="button"
         onClick={handleClick}
         disabled={isSubmitting}
-        className="w-full rounded-lg border border-gray-900 bg-transparent px-4 py-3 text-gray-900 transition-[background-color,scale] hover:bg-gray-100 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#e6dfd6] dark:text-[#f3f0ea] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
+        className="w-full rounded-lg border border-gray-900 bg-transparent px-4 py-3 text-gray-900 transition-[background-color,scale] hover:bg-gray-100 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-accent-dark dark:text-foreground-dark dark:hover:bg-surface-hover-dark dark:focus-visible:outline-accent-dark"
       >
         {isSubmitting ? "Logging in..." : "Use test account"}
       </button>

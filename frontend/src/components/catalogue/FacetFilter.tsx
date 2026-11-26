@@ -74,13 +74,13 @@ export default function FacetFilter({
       {waitingForOptions ? (
         <p
           role="status"
-          className="m-0 text-sm text-[#756b64] dark:text-[#b6aaa0]"
+          className="m-0 text-sm text-accent-muted-light dark:text-foreground-muted-dark"
         >
           Updating available {plural}...
         </p>
       ) : showChoices && choices.length === 0 ? (
         // Nothing to choose, so show a message instead of an empty list.
-        <p className="m-0 text-sm text-[#756b64] dark:text-[#b6aaa0]">
+        <p className="m-0 text-sm text-accent-muted-light dark:text-foreground-muted-dark">
           No {plural} with matching artworks
         </p>
       ) : showChoices ? (

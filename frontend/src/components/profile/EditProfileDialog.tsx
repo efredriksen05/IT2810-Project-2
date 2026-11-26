@@ -38,7 +38,7 @@ export default function EditProfileDialog({
       ref={dialogRef}
       aria-labelledby="edit-profile-title"
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-[#292624] shadow-xl backdrop:bg-black/40 dark:bg-[#242321] dark:text-[#f3f0ea]"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-foreground-light shadow-xl backdrop:bg-black/40 dark:bg-surface-dark dark:text-foreground-dark"
     >
       <div className="mb-6 flex items-center justify-between gap-4">
         <h2 id="edit-profile-title" className="text-xl font-semibold">
@@ -59,7 +59,7 @@ export default function EditProfileDialog({
         return (
           <div
             key={type}
-            className="flex items-center justify-between gap-3 border-t border-[#dedbd8] py-4 dark:border-[#504b46]"
+            className="flex items-center justify-between gap-3 border-t border-border-light py-4 dark:border-border-dark"
           >
             <span className="text-sm font-medium">
               {type === "profile" ? "Profile image" : "Cover image"}
@@ -102,7 +102,7 @@ export default function EditProfileDialog({
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
-          className={`${actionClass} border border-[#dedbd8] dark:border-[#504b46]`}
+          className={`${actionClass} border border-border-light dark:border-border-dark`}
         >
           Done
         </button>

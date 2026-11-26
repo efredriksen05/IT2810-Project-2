@@ -26,14 +26,14 @@ export default function FilterSection({
     selectedCount > 0 ? `${selectedCount} selected` : selectedLabel;
 
   return (
-    <section className="border-b border-[#dedbd8] dark:border-[#45413c]">
+    <section className="border-b border-border-light dark:border-[#45413c]">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={contentId}
         aria-describedby={description ? descriptionId : undefined}
-        className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-3 border-0 bg-transparent py-4 pl-2 pr-3 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#eee9e2]"
+        className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-3 border-0 bg-transparent py-4 pl-2 pr-3 text-left font-sans text-sm uppercase tracking-[0.16em] text-[#282523] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-light dark:text-foreground-secondary-dark"
       >
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span>{title}</span>

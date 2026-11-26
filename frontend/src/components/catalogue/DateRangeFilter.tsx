@@ -86,7 +86,7 @@ export default function DateRangeFilter({
         aria-label="Select an artwork date range"
       >
         <div
-          className="absolute top-3 inset-x-9px h-1 rounded-full bg-[#e5e1de]"
+          className="absolute top-3 inset-x-2.25 h-1 rounded-full bg-[#e5e1de]"
           aria-hidden="true"
         >
           <span

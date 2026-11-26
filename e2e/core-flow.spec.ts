@@ -101,8 +101,8 @@ test("core user flow", async ({ page }) => {
 
   // Use the desktop login link specifically because the page contains multiple links with the same accessible name.
   await page
-    .getByLabel("Explore Artex")
-    .getByRole("link", { name: "Open login" })
+    .getByRole("group", { name: "Explore Artex" })
+    .getByRole("link", { name: "Log in" })
     .click();
 
   await expect(page).toHaveURL(/\/login$/);
@@ -237,8 +237,8 @@ test("core user flow", async ({ page }) => {
 
   // Use the desktop profile link specifically because the page contains multiple links with the same accessible name.
   await page
-    .getByLabel("Explore Artex")
-    .getByRole("link", { name: "Open profile" })
+    .getByRole("group", { name: "Explore Artex" })
+    .getByRole("link", { name: "Profile" })
     .click();
 
   await expect(page).toHaveURL(/\/profile$/);

@@ -24,18 +24,18 @@ export default function ArtworkDetails({
     <section className={className}>
       <h2 className="font-serif text-3xl">Details</h2>
 
-      <div className="mt-4 border-t border-gray-300 dark:border-[#504b46]">
+      <dl className="mt-4 border-t border-gray-300 dark:border-[#504b46]">
         {details.map((detail) => (
           <div
             key={detail.label}
             className="grid grid-cols-[110px_1fr] gap-6 py-4 sm:grid-cols-[200px_1fr] lg:grid-cols-[110px_1fr]"
           >
-            <p className="font-medium">{detail.label}</p>
+            <dt className="font-medium">{detail.label}</dt>
 
-            <p className="text-gray-500 dark:text-gray-400">{detail.value}</p>
+            <dd className="text-gray-500 dark:text-gray-400">{detail.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }

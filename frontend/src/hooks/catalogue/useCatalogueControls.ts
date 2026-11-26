@@ -5,6 +5,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type SubmitEvent,
 } from "react";
+import { useMediaQuery } from "../common/useMediaQuery";
 
 type FilterSection =
   "sort" | "artists" | "period" | "origin" | "artPeriod" | "quick";
@@ -44,23 +45,12 @@ export function useCatalogueControls({
   );
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
-  const [isMobileLayout, setIsMobileLayout] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 1023px)").matches,
-  );
+  const isMobileLayout = useMediaQuery("(max-width: 1023px)");
   const filterPanelRef = useRef<HTMLElement>(null);
   const desktopFilterButtonRef = useRef<HTMLButtonElement>(null);
   const mobileFilterButtonRef = useRef<HTMLButtonElement>(null);
   const mobileSearchButtonRef = useRef<HTMLButtonElement>(null);
   const previousShowFilters = useRef(showFilters);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 1023px)");
-    const updateLayout = () => setIsMobileLayout(mediaQuery.matches);
-    mediaQuery.addEventListener("change", updateLayout);
-    return () => mediaQuery.removeEventListener("change", updateLayout);
-  }, []);
 
   function toggleSection(section: FilterSection) {
     setOpenSections((current) => {

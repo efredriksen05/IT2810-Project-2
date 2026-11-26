@@ -1,6 +1,8 @@
+import type { Ref } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 
 type GalleryHeaderProps = {
+  headingRef?: Ref<HTMLHeadingElement>;
   title: string;
   totalCount: number;
   isEditing: boolean;
@@ -19,6 +21,7 @@ type GalleryHeaderProps = {
 
 // Displays gallery details and controls for editing the gallery name
 export default function GalleryHeader({
+  headingRef,
   title,
   totalCount,
   isEditing,
@@ -86,7 +89,11 @@ export default function GalleryHeader({
           </form>
         ) : (
           <div className="sm:flex sm:items-center sm:gap-3">
-            <h1 className="inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] sm:text-5xl"
+            >
               {title}
             </h1>
 

@@ -87,7 +87,7 @@ export default function SearchableChoiceList({
           aria-hidden="true"
           size={15}
           strokeWidth={1.75}
-          className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#80766f] dark:text-[#b6aaa0]"
+          className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#756b64] dark:text-[#b6aaa0]"
         />
         <input
           id={`${id}-search`}
@@ -96,7 +96,7 @@ export default function SearchableChoiceList({
           value={query}
           onChange={(event) => handleQueryChange(event.target.value)}
           placeholder={`Search ${plural}...`}
-          className="min-h-[38px] w-full rounded-[2px] border border-[#cccccc] bg-white py-1.5 pr-2 pl-8 text-sm text-[#333333] placeholder:text-[#808080] hover:border-[#b3b3b3] focus-visible:border-[#80766f] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#80766f] dark:border-[#494540] dark:bg-[#242321] dark:text-[#eee9e2] dark:placeholder:text-[#aaa198] dark:hover:border-[#625c55] dark:focus-visible:border-[#a99b8d] dark:focus-visible:ring-[#a99b8d]"
+          className="min-h-[38px] w-full rounded-[2px] border border-[#cccccc] bg-white py-1.5 pr-2 pl-8 text-sm text-[#333333] placeholder:text-[#6f6f6f] hover:border-[#b3b3b3] focus-visible:border-[#80766f] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#80766f] dark:border-[#494540] dark:bg-[#242321] dark:text-[#eee9e2] dark:placeholder:text-[#aaa198] dark:hover:border-[#625c55] dark:focus-visible:border-[#a99b8d] dark:focus-visible:ring-[#a99b8d]"
         />
       </div>
 
@@ -115,7 +115,7 @@ export default function SearchableChoiceList({
       ) : (
         <p
           role="status"
-          className="m-0 text-sm text-[#80766f] dark:text-[#b6aaa0]"
+          className="m-0 text-sm text-[#756b64] dark:text-[#b6aaa0]"
         >
           {loading
             ? `Updating available ${plural}...`
@@ -124,7 +124,7 @@ export default function SearchableChoiceList({
       )}
 
       {hiddenCount > 0 && (
-        <p className="m-0 text-xs text-[#80766f] dark:text-[#b6aaa0]">
+        <p className="m-0 text-xs text-[#756b64] dark:text-[#b6aaa0]">
           {orderedByCount
             ? `Showing the ${listed.length} ${plural} with the most artworks.`
             : `Showing ${listed.length} of ${ordered.length}.`}{" "}
@@ -133,7 +133,7 @@ export default function SearchableChoiceList({
       )}
 
       {selected.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-[#80766f] dark:text-[#b6aaa0]">
+        <div className="flex items-center justify-between text-xs text-[#756b64] dark:text-[#b6aaa0]">
           <span>{selected.length} selected</span>
           <button
             type="button"

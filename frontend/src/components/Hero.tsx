@@ -1,9 +1,11 @@
-import heroImageBack from "../assets/hero2.png";
-import heroImageFront from "../assets/hero1.png";
-import darkHeroImageBack from "../assets/hero4.jpg";
-import darkHeroImageFront from "../assets/hero3.jpg";
+import heroImageBack from "../assets/hero-light-back.webp";
+import heroImageFront from "../assets/hero-light-front.webp";
+import darkHeroImageBack from "../assets/hero-dark-back.webp";
+import darkHeroImageFront from "../assets/hero-dark-front.webp";
 import { ArrowDown, CircleUserRound } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useMediaQuery } from "../hooks/common/useMediaQuery";
+import { useShownThemes } from "../hooks/common/useShownThemes";
 import { useAuthStore } from "../store/authStore";
 import { useThemeStore } from "../store/themeStore";
 import ThemeToggleButton from "./ThemeToggleButton";
@@ -15,21 +17,30 @@ type HeroProps = {
 function Hero({ onExploreClick }: HeroProps) {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
   const isDarkMode = useThemeStore((state) => state.isDarkMode);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+
+  const { light: showLight, dark: showDark } = useShownThemes(isDarkMode);
 
   return (
     <section className="relative mx-auto -mt-14 flex min-h-svh max-w-350 flex-col items-center gap-5 overflow-hidden px-6 pb-8 pt-22 lg:mt-0 lg:min-h-152 lg:flex-row lg:justify-between lg:gap-12 lg:overflow-visible lg:px-10 lg:py-16 lg:pt-20">
-      <img
-        src={heroImageFront}
-        alt=""
-        aria-hidden="true"
-        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:hidden ${isDarkMode ? "opacity-0" : "opacity-100"}`}
-      />
-      <img
-        src={darkHeroImageFront}
-        alt=""
-        aria-hidden="true"
-        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:hidden ${isDarkMode ? "opacity-100" : "opacity-0"}`}
-      />
+      {!isDesktop && showLight && (
+        <img
+          src={heroImageFront}
+          alt=""
+          aria-hidden="true"
+          fetchPriority={isDarkMode ? undefined : "high"}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:hidden ${isDarkMode ? "opacity-0" : "opacity-100"}`}
+        />
+      )}
+      {!isDesktop && showDark && (
+        <img
+          src={darkHeroImageFront}
+          alt=""
+          aria-hidden="true"
+          fetchPriority={isDarkMode ? "high" : undefined}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:hidden ${isDarkMode ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
       <div
         className="absolute inset-0 bg-linear-to-b from-black/75 via-black/40 to-black/60 lg:hidden"
         aria-hidden="true"
@@ -47,12 +58,12 @@ function Hero({ onExploreClick }: HeroProps) {
         </p>
 
         <div
-          className="mt-8 hidden w-full grid-cols-3 gap-2 sm:gap-3 lg:grid"
+          role="group"
           aria-label="Explore Artex"
+          className="mt-8 hidden w-full grid-cols-3 gap-2 sm:gap-3 lg:grid"
         >
           <Link
             to={isLoggedIn ? "/profile" : "/login"}
-            aria-label={isLoggedIn ? "Open profile" : "Open login"}
             className="flex min-h-20 flex-col items-center justify-center gap-2 rounded border border-[#dedbd8] bg-white/60 px-2 py-3 text-center text-xs text-[#514943] transition-[background-color,border-color,color] hover:border-[#aaa19a] hover:bg-[#f7f5f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:bg-[#22211f]/70 dark:text-[#e6dfd6] dark:hover:border-[#777068] dark:hover:bg-[#302e2a] sm:text-sm"
           >
             <CircleUserRound size={22} strokeWidth={1.5} aria-hidden="true" />
@@ -75,40 +86,51 @@ function Hero({ onExploreClick }: HeroProps) {
         </div>
       </div>
 
-      <div className="relative hidden lg:translate-y-12 min-h-88 w-full items-center justify-center lg:flex lg:min-h-136 lg:flex-1 lg:justify-end">
-        <img
-          src={heroImageBack}
-          alt=""
-          aria-hidden={isDarkMode}
-          className={`absolute left-1/2 top-1/2 hidden aspect-1686/1377 w-[88%] max-w-2xl -translate-x-1/2 -translate-y-1/2 object-contain transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:block ${isDarkMode ? "opacity-0" : "opacity-100"}`}
-        />
+      {isDesktop && (
+        <div className="relative hidden lg:translate-y-12 min-h-88 w-full items-center justify-center lg:flex lg:min-h-136 lg:flex-1 lg:justify-end">
+          {showLight && (
+            <img
+              src={heroImageBack}
+              alt=""
+              aria-hidden={isDarkMode}
+              className={`absolute left-1/2 top-1/2 hidden aspect-1686/1377 w-[88%] max-w-2xl -translate-x-1/2 -translate-y-1/2 object-contain transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:block ${isDarkMode ? "opacity-0" : "opacity-100"}`}
+            />
+          )}
 
-        <img
-          src={darkHeroImageBack}
-          alt=""
-          aria-hidden={!isDarkMode}
-          className={`absolute left-1/2 top-1/2 hidden aspect-1686/1377 w-[88%] max-w-2xl -translate-x-1/2 -translate-y-1/2 object-cover transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:block ${isDarkMode ? "opacity-100" : "opacity-0"}`}
-        />
+          {showDark && (
+            <img
+              src={darkHeroImageBack}
+              alt=""
+              aria-hidden={!isDarkMode}
+              className={`absolute left-1/2 top-1/2 hidden aspect-1686/1377 w-[88%] max-w-2xl -translate-x-1/2 -translate-y-1/2 object-cover transition-opacity duration-500 ease-in-out motion-reduce:transition-none lg:block ${isDarkMode ? "opacity-100" : "opacity-0"}`}
+            />
+          )}
 
-        <img
-          src={heroImageFront}
-          alt={isDarkMode ? "" : "Featured artwork"}
-          aria-hidden={isDarkMode}
-          className={`absolute left-1/2 top-1/2 hidden aspect-843/1081 w-[72%] min-w-[320px] max-w-xl -translate-x-1/2 -translate-y-1/2 object-contain transition-opacity duration-500 ease-in-out motion-reduce:transition-none min-[1000px]:block ${isDarkMode ? "opacity-0" : "opacity-100"}`}
-        />
+          {showLight && (
+            <img
+              src={heroImageFront}
+              alt={isDarkMode ? "" : "Featured artwork"}
+              aria-hidden={isDarkMode}
+              fetchPriority={isDarkMode ? undefined : "high"}
+              className={`absolute left-1/2 top-1/2 hidden aspect-843/1081 w-[72%] min-w-[320px] max-w-xl -translate-x-1/2 -translate-y-1/2 object-contain transition-opacity duration-500 ease-in-out motion-reduce:transition-none min-[1000px]:block ${isDarkMode ? "opacity-0" : "opacity-100"}`}
+            />
+          )}
 
-        <img
-          src={darkHeroImageFront}
-          alt={isDarkMode ? "Featured artwork" : ""}
-          aria-hidden={!isDarkMode}
-          className={`absolute left-1/2 top-1/2 hidden aspect-843/1081 w-[72%] min-w-[320px] max-w-xl -translate-x-1/2 -translate-y-1/2 object-cover transition-opacity duration-500 ease-in-out motion-reduce:transition-none min-[1000px]:block ${isDarkMode ? "opacity-100" : "opacity-0"}`}
-        />
-      </div>
+          {showDark && (
+            <img
+              src={darkHeroImageFront}
+              alt={isDarkMode ? "Featured artwork" : ""}
+              aria-hidden={!isDarkMode}
+              fetchPriority={isDarkMode ? "high" : undefined}
+              className={`absolute left-1/2 top-1/2 hidden aspect-843/1081 w-[72%] min-w-[320px] max-w-xl -translate-x-1/2 -translate-y-1/2 object-cover transition-opacity duration-500 ease-in-out motion-reduce:transition-none min-[1000px]:block ${isDarkMode ? "opacity-100" : "opacity-0"}`}
+            />
+          )}
+        </div>
+      )}
 
       <button
         type="button"
         onClick={onExploreClick}
-        aria-label="Scroll to filters"
         className="relative z-10 mt-auto inline-flex shrink-0 animate-bounce items-center gap-2 rounded-full px-4 py-2 text-sm text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:animate-none lg:hidden"
       >
         <ArrowDown size={19} strokeWidth={1.6} aria-hidden="true" />

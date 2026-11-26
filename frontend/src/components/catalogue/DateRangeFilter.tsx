@@ -34,7 +34,7 @@ export default function DateRangeFilter({
 }: DateRangeFilterProps) {
   return (
     <div className="mt-3 border-t border-[#eeeae7] pt-3 dark:border-[#45413c]">
-      <p className="mb-2 text-xs text-[#80766f] dark:text-[#b6aaa0]">
+      <p className="mb-2 text-xs text-[#756b64] dark:text-[#b6aaa0]">
         Or choose an exact range
       </p>
       <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
@@ -81,6 +81,7 @@ export default function DateRangeFilter({
       </div>
       <div
         className="relative mt-4 h-7 touch-pan-y [--year-range-focus-color:var(--color-gray-700)] dark:[--year-range-focus-color:#e6dfd6]"
+        role="group"
         aria-label="Select an artwork date range"
       >
         <div
@@ -135,7 +136,7 @@ export default function DateRangeFilter({
               rangeEnd >= maxYear ? undefined : rangeEnd,
             )
           }
-          className="mt-3 w-full cursor-pointer border border-[#80766f] bg-[#80766f] px-3 py-2.5 text-sm text-white hover:bg-[#6f655f] dark:border-[#a99b8d] dark:bg-[#74685c] dark:hover:bg-[#847769] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+          className="mt-3 w-full cursor-pointer border border-[#756b64] bg-[#756b64] px-3 py-2.5 text-sm text-white hover:bg-[#6f655f] dark:border-[#a99b8d] dark:bg-[#74685c] dark:hover:bg-[#665b50] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         >
           Apply date range
         </button>
@@ -150,7 +151,7 @@ export default function DateRangeFilter({
             setDraftTo(maxYear);
             onDateRangeChange(undefined, undefined);
           }}
-          className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#80766f] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+          className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-xs text-[#756b64] underline underline-offset-2 hover:text-[#292624] dark:text-[#c0b5aa] dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
         >
           Clear date range
         </button>

@@ -11,6 +11,7 @@ import { CircleUserRound } from "lucide-react";
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
 import Hero from "../components/Hero";
 import Pagination from "../components/Pagination";
+import SkipLink from "../components/SkipLink";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
 import ThemeToggleButton from "../components/ThemeToggleButton";
 
@@ -18,6 +19,7 @@ import ThemeToggleButton from "../components/ThemeToggleButton";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
 import { useCatalogueScroll } from "../hooks/catalogue/useCatalogueScroll";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
@@ -103,6 +105,7 @@ export default function ArtCataloguePage() {
   // Loading and scrolling restoration
   const showLoading = useDelayedLoading(loading);
   useCatalogueScrollRestoration(loading);
+  usePageTitle();
   const { requestPageScroll, handleExploreArtworks } = useCatalogueScroll(
     page,
     loading,
@@ -119,6 +122,11 @@ export default function ArtCataloguePage() {
 
   return (
     <div>
+      <SkipLink
+        targetId="artwork-catalogue"
+        label="Skip to the catalogue"
+        onSkip={handleExploreArtworks}
+      />
       <div
         id="catalogue-navbar"
         className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden"
@@ -185,6 +193,7 @@ export default function ArtCataloguePage() {
           className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
+          <h2 className="sr-only">Artworks</h2>
           {!error && artworks.length > 0 && (
             <ArtworkGrid artworks={artworks} showFilters={showFilters} />
           )}

@@ -20,7 +20,7 @@ export default function GalleryCard({
     >
       {imageUrls.length === 0 ? (
         <div className="flex aspect-[8/5] w-full items-center justify-center rounded-xl bg-gray-200 dark:bg-[#302e2a]">
-          <span className="text-gray-500 dark:text-gray-400">No image yet</span>
+          <span className="text-gray-600 dark:text-gray-400">No image yet</span>
         </div>
       ) : imageUrls.length === 1 ? (
         <img
@@ -61,7 +61,7 @@ export default function GalleryCard({
         </div>
       )}
 
-      <h2 className="mt-3 text-lg font-bold wrap-anywhere">{title}</h2>
+      <h3 className="mt-3 text-lg font-bold wrap-anywhere">{title}</h3>
 
       <p className="text-sm text-gray-700 dark:text-gray-300">
         {artworkCount} {artworkCount === 1 ? "artwork" : "artworks"}

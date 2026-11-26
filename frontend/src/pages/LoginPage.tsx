@@ -1,12 +1,14 @@
-import { LucideArrowLeft } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useState, type SubmitEvent as ReactSubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { getAuthReturnDestination } from "../lib/authReturn";
 import { TEST_USER } from "../lib/testUser";
 import TestAccountButton from "../components/auth/TestAccountButton";
+import BackLink from "../components/BackLink";
 
 // Hooks
 import { useLogin } from "../hooks/auth/useLogin";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 function Login() {
   // Router
@@ -19,6 +21,9 @@ function Login() {
 
   // Hooks
   const { login, isSubmitting, error } = useLogin();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle("Log in");
+  useFocusOnLoad(headingRef);
 
   // Handlers
   function continueAfterLogin() {
@@ -43,14 +48,14 @@ function Login() {
         className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
       >
         <div className="w-full max-w-sm">
-          <Link
-            to="/"
-            className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-          >
-            <LucideArrowLeft size="18" />
-          </Link>
+          <BackLink to="/" label="Back to catalogue" />
 
-          <h1 id="login-heading" className="mb-8 text-4xl md:text-5xl">
+          <h1
+            ref={headingRef}
+            id="login-heading"
+            tabIndex={-1}
+            className="mb-8 text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] md:text-5xl"
+          >
             Login
           </h1>
 

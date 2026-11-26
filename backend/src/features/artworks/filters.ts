@@ -11,6 +11,11 @@ import { originsOf } from "./origins.js";
 // Builds a filter for artworks whose dates overlap the given years. Every
 // condition uses the stored normalized years, so it can use an index.
 function yearRangeFilter(from?: number, to?: number): Filter<ArtworkDocument> {
+  // Treats a range given backwards, such as 1900 to 1800, as 1800 to 1900
+  if (from !== undefined && to !== undefined && from > to) {
+    [from, to] = [to, from];
+  }
+
   return {
     // Requires a known start year that is not after the end of the range
     "normalized.yearStart": {
@@ -50,6 +55,12 @@ export function makePeriodFilter(
   }
 }
 
+// Removes extra spaces and empty values from a list of selected filter values,
+// so an empty value, for example from "?artist=" in a link, filters nothing
+function selectedValues(values?: string[] | null) {
+  return (values ?? []).map((value) => value.trim()).filter(Boolean);
+}
+
 /**
  * Builds a MongoDB filter based on the selected artwork filters.
  * Optionally skips one filter category using omit.
@@ -79,12 +90,9 @@ export function makeArtworkFilter(
   }
 
   // Filters by multiple artists, ignoring extra spaces around the names
-  if (omit !== "artists" && filters.artists?.length) {
-    parts.push({
-      "normalized.artist": {
-        $in: filters.artists.map((artist) => artist.trim()),
-      },
-    });
+  const artists = selectedValues(filters.artists);
+  if (omit !== "artists" && artists.length) {
+    parts.push({ "normalized.artist": { $in: artists } });
   }
 
   // Helper function for filtering by country, culture or art period, ignoring
@@ -95,10 +103,11 @@ export function makeArtworkFilter(
     values?: string[] | null,
   ) => {
     // Skips the filter if omitted or no values are selected
-    if (omit === facet || !values?.length) return;
+    const selected = selectedValues(values);
+    if (omit === facet || !selected.length) return;
 
     parts.push({
-      [`normalized.${field}`]: { $in: values.map(comparableValue) },
+      [`normalized.${field}`]: { $in: selected.map(comparableValue) },
     });
   };
 
@@ -126,10 +135,9 @@ export function makeArtworkFilter(
 
   // Filters by selected origins, which group countries and cultures. Old links
   // may use a raw country or culture value, so the selection is grouped too.
-  if (omit !== "origins" && filters.origins?.length) {
-    parts.push({
-      "normalized.origins": { $in: originsOf(...filters.origins) },
-    });
+  const origins = selectedValues(filters.origins);
+  if (omit !== "origins" && origins.length) {
+    parts.push({ "normalized.origins": { $in: originsOf(...origins) } });
   }
 
   // Filters by selected art periods (supports one or multiple periods)

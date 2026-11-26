@@ -1,6 +1,7 @@
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { CatalogueFilters } from "../types/CatalogueFilters";
+import { MAX_GRAPHQL_INT } from "./graphqlLimits";
 
 export const EMPTY_CATALOGUE_FILTERS: CatalogueFilters = {
   search: "",
@@ -51,12 +52,35 @@ function readPeriod(value: string | null): ArtworkPeriod | undefined {
   }
 }
 
+// Reads every value of a list parameter, leaving out empty ones such as the
+// value in "?artist="
+function readList(params: URLSearchParams, name: string) {
+  return params
+    .getAll(name)
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+// Reads a year as a whole number. Decimals and numbers too large for the API
+// are left out, like any other invalid value.
 function readYear(params: URLSearchParams, name: string) {
   const text = params.get(name)?.trim();
   if (!text) return undefined;
 
   const value = Number(text);
-  return Number.isFinite(value) ? value : undefined;
+  return Number.isInteger(value) && Math.abs(value) <= MAX_GRAPHQL_INT
+    ? value
+    : undefined;
+}
+
+// Reads the page number as a whole number from 1. Very large numbers are
+// lowered so the offset sent to the API stays a valid GraphQL Int; the
+// catalogue then moves to the last page that exists.
+export function readPage(params: URLSearchParams, pageSize: number) {
+  const lastPossiblePage = Math.floor(MAX_GRAPHQL_INT / pageSize) + 1;
+  const page = Math.floor(Number(params.get("page")));
+  if (Number.isNaN(page) || page < 1) return 1;
+  return Math.min(page, lastPossiblePage);
 }
 
 // Reads the filters from the URL and ignores values the catalogue does not
@@ -64,22 +88,29 @@ function readYear(params: URLSearchParams, name: string) {
 export function readCatalogueFilters(
   params: URLSearchParams,
 ): CatalogueFilters {
+  // A range written backwards in the URL is read the right way round
+  let dateFrom = readYear(params, "dateFrom");
+  let dateTo = readYear(params, "dateTo");
+  if (dateFrom !== undefined && dateTo !== undefined && dateFrom > dateTo) {
+    [dateFrom, dateTo] = [dateTo, dateFrom];
+  }
+
   return {
     search: params.get("search") ?? "",
-    artists: params.getAll("artist"),
+    artists: readList(params, "artist"),
     // Origin replaced the country and culture filters, so old links still work
     origins: [
       ...new Set([
-        ...params.getAll("origin"),
-        ...params.getAll("country"),
-        ...params.getAll("culture"),
+        ...readList(params, "origin"),
+        ...readList(params, "country"),
+        ...readList(params, "culture"),
       ]),
     ],
-    artPeriods: params.getAll("artPeriod"),
+    artPeriods: readList(params, "artPeriod"),
     sort: readSort(params.get("sort")),
     period: readPeriod(params.get("period")),
-    dateFrom: readYear(params, "dateFrom"),
-    dateTo: readYear(params, "dateTo"),
+    dateFrom,
+    dateTo,
   };
 }
 

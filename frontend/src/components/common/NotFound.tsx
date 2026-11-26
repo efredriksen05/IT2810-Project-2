@@ -19,7 +19,7 @@ export default function NotFound({ title, message }: NotFoundProps) {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="font-serif text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="font-serif text-4xl focus:outline-none"
       >
         {title}
       </h1>

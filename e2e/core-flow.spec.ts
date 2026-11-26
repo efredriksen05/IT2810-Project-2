@@ -165,7 +165,10 @@ test("core user flow", async ({ page }) => {
     }),
   ).toBeVisible();
 
-  await page.getByPlaceholder("Enter gallery title").fill(galleryTitle);
+  await page
+    .getByRole("dialog", { name: "Create a new gallery" })
+    .getByLabel("Gallery name")
+    .fill(galleryTitle);
 
   await page
     .getByRole("button", {

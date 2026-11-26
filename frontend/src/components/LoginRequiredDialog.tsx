@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from "react";
+import { useId } from "react";
+import { useModalDialog } from "../hooks/common/useModalDialog";
 import TestAccountButton from "./auth/TestAccountButton";
 
 type LoginRequiredDialogProps = {
@@ -12,17 +13,10 @@ export default function LoginRequiredDialog({
   onLogin,
   onLoggedIn,
 }: LoginRequiredDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const dialogRef = useModalDialog();
 
   return (
     <dialog

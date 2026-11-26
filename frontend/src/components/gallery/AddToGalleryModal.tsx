@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useModalDialog } from "../../hooks/common/useModalDialog";
 import { useMyGalleries } from "../../hooks/gallery/useMyGallery";
 import { useAddArtworkToGallery } from "../../hooks/gallery/useAddArtworkToGallery";
 import { useCreateGallery } from "../../hooks/gallery/useCreateGallery";
@@ -30,16 +31,7 @@ export default function AddToGalleryModal({
   // creating two galleries
   const submittingRef = useRef(false);
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // A native modal dialog keeps focus inside it and closes on Escape
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const dialogRef = useModalDialog();
 
   async function handleAddToGallery(galleryId: string) {
     if (adding) return;

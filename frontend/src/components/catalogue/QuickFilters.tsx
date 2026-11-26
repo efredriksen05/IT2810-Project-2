@@ -4,7 +4,7 @@ import {
   QUICK_FILTERS,
   describeQuickFilter,
   matchesQuickFilter,
-} from "./quickFilterOptions";
+} from "../../lib/quickFilters";
 
 type QuickFiltersProps = {
   current: Parameters<typeof matchesQuickFilter>[0];

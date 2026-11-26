@@ -1,5 +1,5 @@
-import type { QuickFilter, QuickFilterValues } from "../../types/QuickFilter";
-import { sortSummary, timeSummary } from "./filterOptions";
+import type { QuickFilter, QuickFilterValues } from "../types/QuickFilter";
+import { sortSummary, timeSummary } from "./catalogueFilterOptions";
 
 export const QUICK_FILTERS: QuickFilter[] = [
   {

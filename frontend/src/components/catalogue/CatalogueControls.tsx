@@ -7,13 +7,13 @@ import DateRangeFilter from "./DateRangeFilter";
 import CatalogueSelect from "./CatalogueSelect";
 import ChoiceList from "./ChoiceList";
 import QuickFilters from "./QuickFilters";
-import { activeQuickFilter } from "./quickFilterOptions";
+import { activeQuickFilter } from "../../lib/quickFilters";
 import {
   sortOptions,
   periodOptions,
   sortSummary,
   timeSummary,
-} from "./filterOptions";
+} from "../../lib/catalogueFilterOptions";
 import { useArtworkFacets } from "../../hooks/artwork/useArtworkFacets";
 import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
 import type { QuickFilterValues } from "../../types/QuickFilter";
@@ -86,19 +86,7 @@ export default function CatalogueControls({
     options: facets,
     loading: facetsLoading,
     error: facetsError,
-  } = useArtworkFacets(
-    {
-      search,
-      artistSearch,
-      artists: selectedArtists,
-      origins: selectedOrigins,
-      artPeriods: selectedArtPeriods,
-      period,
-      dateFrom,
-      dateTo,
-    },
-    showFilters,
-  );
+  } = useArtworkFacets({ ...filters, artistSearch }, showFilters);
 
   // The slider spans the years of the artworks that match the other filters.
   const yearBounds = facets.yearBounds;

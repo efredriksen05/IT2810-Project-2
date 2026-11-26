@@ -1,30 +1,9 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
-import type { ArtworkYearBounds } from "../../types/ArtworkYearBounds";
-
-export type ArtworkFacetOption = {
-  value: string;
-  count: number;
-};
-
-export type ArtworkFacetOptions = {
-  artists: ArtworkFacetOption[];
-  origins: ArtworkFacetOption[];
-  artPeriods: ArtworkFacetOption[];
-  periods: ArtworkFacetOption[];
-  yearBounds: ArtworkYearBounds | null;
-};
-
-type ArtworkFacetFilters = {
-  search: string;
-  artistSearch: string;
-  artists: string[];
-  origins: string[];
-  artPeriods: string[];
-  period: string | undefined;
-  dateFrom: number | undefined;
-  dateTo: number | undefined;
-};
+import type {
+  ArtworkFacetFilters,
+  ArtworkFacetOptions,
+} from "../../types/ArtworkFacets";
 
 type ArtworkFacetsData = {
   artworkFilterOptions: ArtworkFacetOptions;
@@ -88,6 +67,8 @@ const GET_ARTWORK_FACETS: TypedDocumentNode<
   }
 `;
 
+// Fetches the options and counts for every filter, based on the other filters
+// that are selected. Nothing is fetched while the filter panel is closed.
 export function useArtworkFacets(filters: ArtworkFacetFilters, enabled = true) {
   const { data, previousData, loading, error } = useQuery(GET_ARTWORK_FACETS, {
     variables: {

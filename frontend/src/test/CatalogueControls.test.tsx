@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router-dom";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
 import { useArtworkFacets } from "../hooks/artwork/useArtworkFacets";
-import { QUICK_FILTERS } from "../components/catalogue/quickFilterOptions";
+import { QUICK_FILTERS } from "../lib/quickFilters";
 import type {
   CatalogueFilterActions,
   CatalogueFilters,

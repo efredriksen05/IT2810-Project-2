@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { ArtworkFacetOption } from "../../hooks/artwork/useArtworkFacets";
+import type { ArtworkFacetOption } from "../../types/ArtworkFacets";
 import ChoiceList from "./ChoiceList";
 import SearchableChoiceList from "./SearchableChoiceList";
-import { MAX_DIRECT_OPTIONS } from "./filterOptions";
+import { MAX_DIRECT_OPTIONS } from "../../lib/catalogueFilterOptions";
 
 type FacetFilterProps = {
   id: string;

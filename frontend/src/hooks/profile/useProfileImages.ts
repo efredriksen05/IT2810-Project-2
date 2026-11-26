@@ -8,7 +8,7 @@ type ProfileImagesData = {
   } | null;
 };
 
-const GET_PROFILE_IMAGES: TypedDocumentNode<ProfileImagesData> = gql`
+export const GET_PROFILE_IMAGES: TypedDocumentNode<ProfileImagesData> = gql`
   query GetProfileImages {
     me {
       profileImage
@@ -21,7 +21,6 @@ const GET_PROFILE_IMAGES: TypedDocumentNode<ProfileImagesData> = gql`
 export function useProfileImages(token: string | null) {
   const { data, loading } = useQuery(GET_PROFILE_IMAGES, {
     skip: !token,
-    fetchPolicy: "cache-first",
   });
 
   return {

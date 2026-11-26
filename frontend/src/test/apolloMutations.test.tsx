@@ -194,4 +194,31 @@ describe("Apollo gallery mutation cache handling", () => {
       }
     },
   );
+
+  it("fetches the gallery list again after deleting while the list is not shown", async () => {
+    // Cache the list and close it, like leaving the profile for a gallery page
+    const list = renderHook(() => useMyGalleries(), { wrapper });
+    await waitFor(() =>
+      expect(list.result.current.galleries[0]?.title).toBe("Original"),
+    );
+    list.unmount();
+    await waitFor(() =>
+      expect(apolloClient.getObservableQueries("all").size).toBe(0),
+    );
+
+    const deletion = renderHook(() => useDeleteGallery(), { wrapper });
+    await act(async () => {
+      expect(
+        await deletion.result.current.deleteGallery("gallery"),
+      ).not.toBeNull();
+    });
+
+    // Opening the list again must not show the deleted gallery from the cache
+    const reopened = renderHook(() => useMyGalleries(), { wrapper });
+    await waitFor(() => expect(reopened.result.current.isLoading).toBe(false));
+    expect(reopened.result.current.galleries).toEqual([]);
+    expect(operations.filter((name) => name === "GetMyGalleries")).toHaveLength(
+      2,
+    );
+  });
 });

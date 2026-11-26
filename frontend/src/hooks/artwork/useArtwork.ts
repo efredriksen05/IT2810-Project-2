@@ -31,7 +31,6 @@ const GET_ARTWORK: TypedDocumentNode<ArtworkData, ArtworkVariables> = gql`
 export function useArtwork(id: number) {
   const { data, loading, error } = useQuery(GET_ARTWORK, {
     variables: { id },
-    fetchPolicy: "cache-first",
   });
 
   return {

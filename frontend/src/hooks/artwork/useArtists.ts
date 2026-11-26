@@ -25,7 +25,6 @@ export function useArtists(search = "", enabled = true) {
       offset: 0,
     },
     skip: !enabled,
-    fetchPolicy: "cache-first",
     notifyOnNetworkStatusChange: true,
   });
 

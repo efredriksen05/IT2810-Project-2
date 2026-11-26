@@ -101,7 +101,6 @@ export function useArtworkFacets(filters: ArtworkFacetFilters, enabled = true) {
       dateTo: filters.dateTo,
     },
     skip: !enabled,
-    fetchPolicy: "cache-first",
     notifyOnNetworkStatusChange: true,
   });
 

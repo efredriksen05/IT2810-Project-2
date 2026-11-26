@@ -14,7 +14,6 @@ const GET_COUNTRIES: TypedDocumentNode<CountriesData> = gql`
 export function useCountries(enabled = true) {
   const { data, loading, error } = useQuery(GET_COUNTRIES, {
     skip: !enabled,
-    fetchPolicy: "cache-first",
   });
 
   return {

@@ -50,7 +50,6 @@ export function useGalleryCoverImages(galleries: Gallery[]) {
                 const { data } = await client.query({
                   query: GET_ARTWORK_IMAGE,
                   variables: { id: artworkId },
-                  fetchPolicy: "cache-first",
                 });
 
                 return data?.artwork?.image_url ?? null;

@@ -1,7 +1,7 @@
 import { useRef, useState, type SubmitEvent as ReactSubmitEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { getAuthReturnDestination } from "../lib/authReturn";
-import BackLink from "../components/BackLink";
+import BackLink from "../components/common/BackLink";
 
 // Hooks
 import { useRegister } from "../hooks/auth/useRegister";
@@ -43,7 +43,7 @@ export default function CreateAccount() {
     <section className="flex min-h-dvh bg-white text-foreground-light dark:bg-canvas-dark dark:text-foreground-dark">
       <section
         aria-labelledby="create-account-heading"
-        className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:p-8"
+        className="flex w-full items-center justify-center px-6 pb-10 pt-20 md:w-2/5 md:px-8 md:pb-8"
       >
         <div className="w-full max-w-sm">
           <BackLink to="/" label="Back to catalogue" />
@@ -52,7 +52,7 @@ export default function CreateAccount() {
             ref={headingRef}
             id="create-account-heading"
             tabIndex={-1}
-            className="mb-8 text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark md:text-5xl"
+            className="focus:outline-none mb-8 text-4xl md:text-5xl"
           >
             Create account
           </h1>

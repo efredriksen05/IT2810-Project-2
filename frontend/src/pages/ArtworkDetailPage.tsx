@@ -2,11 +2,11 @@ import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { LucidePlus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useAuthStore } from "../store/authStore";
-import SuccessToast from "../components/SuccessToast";
+import SuccessToast from "../components/common/SuccessToast";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
-import LoginRequiredDialog from "../components/LoginRequiredDialog";
-import BackLink from "../components/BackLink";
-import NotFound from "../components/NotFound";
+import LoginRequiredDialog from "../components/auth/LoginRequiredDialog";
+import BackLink from "../components/common/BackLink";
+import NotFound from "../components/common/NotFound";
 
 // Components
 import AddToGalleryModal from "../components/gallery/AddToGalleryModal";
@@ -102,7 +102,7 @@ export default function ArtworkDetailPage() {
             <h1
               ref={titleRef}
               tabIndex={-1}
-              className="font-serif text-5xl leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark sm:text-6xl"
+              className="focus:outline-none font-serif text-5xl leading-tight sm:text-6xl"
             >
               {artwork.title}
             </h1>

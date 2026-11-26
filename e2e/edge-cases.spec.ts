@@ -151,3 +151,22 @@ test("a gallery that does not exist says so", async ({ page }) => {
     ).toBeVisible();
   }
 });
+
+test("opening the filter panel the first time keeps the scroll position", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByText(`${TOTAL} results`)).toBeVisible();
+  await page.evaluate(() =>
+    document.getElementById("catalogue-controls")?.scrollIntoView(),
+  );
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Show filters" }).click();
+  await expect(
+    page.getByRole("button", { name: "Hide filters" }),
+  ).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});

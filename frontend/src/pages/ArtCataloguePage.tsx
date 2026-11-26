@@ -9,11 +9,11 @@ import { CircleUserRound } from "lucide-react";
 
 // Components
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
-import Hero from "../components/Hero";
-import Pagination from "../components/Pagination";
-import SkipLink from "../components/SkipLink";
+import Hero from "../components/catalogue/Hero";
+import Pagination from "../components/common/Pagination";
+import SkipLink from "../components/common/SkipLink";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
-import ThemeToggleButton from "../components/ThemeToggleButton";
+import ThemeToggleButton from "../components/common/ThemeToggleButton";
 
 // Hooks
 import { useArtworks } from "../hooks/artwork/useArtworks";
@@ -128,11 +128,14 @@ export default function ArtCataloguePage() {
       </div>
       <Hero onExploreClick={handleExploreArtworks} />
 
+      {/* At least one screen tall (plus the top padding on desktop), so the
+          footer stays below the fold with few results and the page does not
+          jump while filtering */}
       <section
         ref={catalogueRef}
         id="artwork-catalogue"
         tabIndex={-1}
-        className="mx-3 scroll-mt-14 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
+        className="mx-3 min-h-dvh scroll-mt-14 lg:mx-8 lg:grid lg:min-h-[calc(100dvh+9rem)] lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"

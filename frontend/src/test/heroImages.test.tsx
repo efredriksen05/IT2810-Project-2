@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Hero from "../components/Hero";
+import Hero from "../components/catalogue/Hero";
 import { useMediaQuery } from "../hooks/common/useMediaQuery";
 import { useShownThemes } from "../hooks/common/useShownThemes";
 import { useThemeStore } from "../store/themeStore";

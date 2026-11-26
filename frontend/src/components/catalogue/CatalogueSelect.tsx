@@ -13,11 +13,14 @@ export default function CatalogueSelect<
         control: ({ isFocused, isDisabled }) =>
           `min-h-[38px] rounded-[2px] border bg-white dark:bg-surface-dark ${isFocused ? "border-focus-light ring-1 ring-focus-light dark:border-accent-muted-dark dark:ring-accent-muted-dark" : "border-input-border-light hover:border-accent-muted-light dark:border-input-border-dark dark:hover:border-accent-muted-dark"} ${isDisabled ? "opacity-60" : ""}`,
         valueContainer: () => "flex min-w-0 flex-wrap gap-1 px-2 py-0.5",
-        input: () => "m-0.5 py-0.5 text-[#333333] dark:text-foreground-secondary-dark",
+        input: () =>
+          "m-0.5 py-0.5 text-[#333333] dark:text-foreground-secondary-dark",
         placeholder: () => "mx-0.5 text-[#6f6f6f] dark:text-[#aaa198]",
-        singleValue: () => "mx-0.5 text-[#333333] dark:text-foreground-secondary-dark",
+        singleValue: () =>
+          "mx-0.5 text-[#333333] dark:text-foreground-secondary-dark",
         // Match the section arrows so the selects do not look disabled.
-        indicatorsContainer: () => "text-[#282523] dark:text-foreground-secondary-dark",
+        indicatorsContainer: () =>
+          "text-[#282523] dark:text-foreground-secondary-dark",
         dropdownIndicator: () =>
           "p-2 hover:text-accent-muted-light dark:hover:text-accent-muted-dark",
         clearIndicator: () =>

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
-import { usePageTitle } from "../hooks/common/usePageTitle";
+import { useFocusOnLoad } from "../../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../../hooks/common/usePageTitle";
 
 type NotFoundProps = {
   title: string;
@@ -19,7 +19,7 @@ export default function NotFound({ title, message }: NotFoundProps) {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="font-serif text-4xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
+        className="font-serif text-4xl focus:outline-none"
       >
         {title}
       </h1>

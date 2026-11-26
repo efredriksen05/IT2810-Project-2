@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import ArtworkDetails from "../components/artwork/ArtworkDetails";
 import GalleryCard from "../components/gallery/GalleryCard";
-import Hero from "../components/Hero";
+import Hero from "../components/catalogue/Hero";
 import { useAuthStore } from "../store/authStore";
 
 afterEach(() => {

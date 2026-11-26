@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { useModalDialog } from "../hooks/common/useModalDialog";
-import TestAccountButton from "./auth/TestAccountButton";
+import { useModalDialog } from "../../hooks/common/useModalDialog";
+import TestAccountButton from "./TestAccountButton";
 
 type LoginRequiredDialogProps = {
   onClose: () => void;

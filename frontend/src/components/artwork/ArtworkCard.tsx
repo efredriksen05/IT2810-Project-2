@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import type { Artwork } from "../../types/Artwork";
 import { useAuthStore } from "../../store/authStore";
 import AddToGalleryModal from "../gallery/AddToGalleryModal";
-import LoginRequiredDialog from "../LoginRequiredDialog";
+import LoginRequiredDialog from "../auth/LoginRequiredDialog";
 
 type ArtworkCardProps = {
   artwork: Artwork;

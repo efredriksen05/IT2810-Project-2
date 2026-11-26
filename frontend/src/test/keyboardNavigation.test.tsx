@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { useRef } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import BackLink from "../components/BackLink";
-import SkipLink from "../components/SkipLink";
+import BackLink from "../components/common/BackLink";
+import SkipLink from "../components/common/SkipLink";
 import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
 import { usePageTitle } from "../hooks/common/usePageTitle";
 

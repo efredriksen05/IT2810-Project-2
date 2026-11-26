@@ -30,7 +30,7 @@ export default function Pagination({
 
   const pages = visiblePages(page, totalPages);
   const arrowClass =
-    "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#6f6f6f] text-white transition-colors hover:bg-[#5f5f5f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514943] disabled:cursor-not-allowed disabled:opacity-40 sm:size-10 dark:bg-[#504b46] dark:hover:bg-[#625c55] dark:focus-visible:outline-[#e6dfd6]";
+    "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#6f6f6f] text-white transition-colors hover:bg-[#5f5f5f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground-secondary-light disabled:cursor-not-allowed disabled:opacity-40 sm:size-10 dark:bg-border-dark dark:hover:bg-[#625c55] dark:focus-visible:outline-accent-dark";
 
   return (
     <nav
@@ -47,7 +47,7 @@ export default function Pagination({
         <ChevronLeft size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
-      <ul className="m-0 flex list-none items-center rounded-full bg-[#f6f6f6] p-1 text-sm text-[#6f6f6f] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-lg dark:bg-[#242321] dark:text-[#c0b5aa]">
+      <ul className="m-0 flex list-none items-center rounded-full bg-[#f6f6f6] p-1 text-sm text-[#6f6f6f] sm:gap-2 sm:px-3 sm:py-1.5 sm:text-lg dark:bg-surface-dark dark:text-[#c0b5aa]">
         {pages.map((number, index) => (
           <li key={number} className="flex items-center">
             {index > 0 && number - pages[index - 1] > 1 && (
@@ -65,7 +65,7 @@ export default function Pagination({
               onClick={() => {
                 if (number !== page) onPageChange(number);
               }}
-              className={`grid h-8 min-w-7 cursor-pointer place-items-center rounded-full border px-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514943] sm:h-10 sm:min-w-12 dark:focus-visible:outline-[#e6dfd6] ${number === page ? "border-[#808080] text-[#514943] dark:border-[#c0b5aa] dark:text-[#f3f0ea]" : "border-transparent hover:bg-white hover:text-[#514943] dark:hover:bg-[#35322e] dark:hover:text-[#f3f0ea]"}`}
+              className={`grid h-8 min-w-7 cursor-pointer place-items-center rounded-full border px-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground-secondary-light sm:h-10 sm:min-w-12 dark:focus-visible:outline-accent-dark ${number === page ? "border-[#808080] text-foreground-secondary-light dark:border-[#c0b5aa] dark:text-foreground-dark" : "border-transparent hover:bg-white hover:text-foreground-secondary-light dark:hover:bg-surface-active-dark dark:hover:text-foreground-dark"}`}
             >
               {number}
             </button>

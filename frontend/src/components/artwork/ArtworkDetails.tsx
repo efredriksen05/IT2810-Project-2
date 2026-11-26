@@ -24,7 +24,7 @@ export default function ArtworkDetails({
     <section className={className}>
       <h2 className="font-serif text-3xl">Details</h2>
 
-      <dl className="mt-4 border-t border-gray-300 dark:border-[#504b46]">
+      <dl className="mt-4 border-t border-gray-300 dark:border-border-dark">
         {details.map((detail) => (
           <div
             key={detail.label}

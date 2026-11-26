@@ -41,12 +41,12 @@ export default function CreateGalleryModal({
         event.preventDefault();
         onClose();
       }}
-      className="relative m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-6 text-center sm:p-8 shadow-xl backdrop:bg-black/50 dark:bg-[#242321] dark:text-[#f3f0ea]"
+      className="relative m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl bg-white p-6 text-center sm:p-8 shadow-xl backdrop:bg-black/50 dark:bg-surface-dark dark:text-foreground-dark"
     >
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-4 top-4 grid size-11 cursor-pointer place-items-center rounded sm:right-6 sm:top-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="absolute right-4 top-4 grid size-11 cursor-pointer place-items-center rounded sm:right-6 sm:top-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
         aria-label="Close"
       >
         <LucideX size={28} />
@@ -61,9 +61,9 @@ export default function CreateGalleryModal({
         aria-hidden="true"
         className="mx-auto mt-8 grid aspect-2/1 w-full max-w-80 grid-cols-2 grid-rows-2"
       >
-        <div className="row-span-2 rounded-l-lg border-2 border-white bg-gray-300 dark:border-[#242321]"></div>
-        <div className="rounded-tr-lg border-2 border-white bg-gray-300 dark:border-[#242321]"></div>
-        <div className="rounded-br-lg border-2 border-white bg-gray-300 dark:border-[#242321]"></div>
+        <div className="row-span-2 rounded-l-lg border-2 border-white bg-gray-300 dark:border-surface-dark"></div>
+        <div className="rounded-tr-lg border-2 border-white bg-gray-300 dark:border-surface-dark"></div>
+        <div className="rounded-br-lg border-2 border-white bg-gray-300 dark:border-surface-dark"></div>
       </div>
       {/* A form, so Enter in the field creates the gallery */}
       <form onSubmit={handleCreateGallery} className="mt-8 text-left">
@@ -77,12 +77,12 @@ export default function CreateGalleryModal({
           onChange={(e) => setTitle(e.target.value)}
           placeholder="For example Landscapes"
           ref={inputRef}
-          className="w-full rounded-lg border border-[#928a84] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#7a7169] dark:bg-[#1d1c1a] dark:text-[#f3f0ea] dark:placeholder:text-gray-400"
+          className="w-full rounded-lg border border-input-border-light p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark dark:border-input-border-dark dark:bg-[#1d1c1a] dark:text-foreground-dark dark:placeholder:text-gray-400"
         />
         <button
           type="submit"
           disabled={!title.trim() || isCreating}
-          className="mt-6 h-14 w-full rounded-full bg-gray-900 text-xl text-white transition-[background-color] enabled:hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-[#e6dfd6] dark:text-[#242321] dark:enabled:hover:bg-[#f3f0ea] dark:disabled:bg-[#35322e] dark:disabled:text-gray-400 dark:focus-visible:outline-[#e6dfd6]"
+          className="mt-6 h-14 w-full rounded-full bg-gray-900 text-xl text-white transition-[background-color] enabled:hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:bg-accent-dark dark:text-foreground-on-accent dark:enabled:hover:bg-foreground-dark dark:disabled:bg-surface-active-dark dark:disabled:text-gray-400 dark:focus-visible:outline-accent-dark"
         >
           {isCreating ? "Creating..." : "Create"}
         </button>

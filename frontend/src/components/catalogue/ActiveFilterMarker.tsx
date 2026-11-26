@@ -16,7 +16,7 @@ export default function ActiveFilterMarker({
     return (
       <span
         aria-hidden="true"
-        className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-[#6f655f] px-1.5 font-sans text-[0.7rem] leading-none tracking-normal text-white dark:bg-[#a99b8d] dark:text-[#1d1c1a]"
+        className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-[#6f655f] px-1.5 font-sans text-[0.7rem] leading-none tracking-normal text-white dark:bg-accent-muted-dark dark:text-[#1d1c1a]"
       >
         {count}
       </span>
@@ -27,7 +27,7 @@ export default function ActiveFilterMarker({
     return (
       <span
         aria-hidden="true"
-        className="basis-full truncate text-xs normal-case tracking-normal text-[#6f655f] dark:text-[#b6aaa0]"
+        className="basis-full truncate text-xs normal-case tracking-normal text-[#6f655f] dark:text-foreground-muted-dark"
       >
         {label}
       </span>

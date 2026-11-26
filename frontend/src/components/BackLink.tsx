@@ -15,7 +15,7 @@ export default function BackLink({ to, label, state }: BackLinkProps) {
       to={to}
       state={state}
       aria-label={label}
-      className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0] focus-visible:ring-4 focus-visible:ring-white dark:focus-visible:ring-[#171615]"
+      className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-border-light bg-white/90 p-4 text-sm text-foreground-secondary-light transition-colors hover:bg-surface-hover-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-light dark:border-border-dark dark:bg-surface-dark/90 dark:text-accent-dark dark:hover:bg-surface-hover-dark dark:focus-visible:outline-foreground-muted-dark focus-visible:ring-4 focus-visible:ring-white dark:focus-visible:ring-canvas-dark"
     >
       <ArrowLeft size={18} aria-hidden="true" />
     </Link>

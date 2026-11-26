@@ -16,10 +16,10 @@ export default function GalleryCard({
   return (
     <Link
       to={`/galleries/${id}`}
-      className="block w-full sm:w-64 max-w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+      className="block w-full sm:w-64 max-w-full min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
     >
       {imageUrls.length === 0 ? (
-        <div className="flex aspect-8/5 w-full items-center justify-center rounded-xl bg-gray-200 dark:bg-[#302e2a]">
+        <div className="flex aspect-8/5 w-full items-center justify-center rounded-xl bg-gray-200 dark:bg-surface-hover-dark">
           <span className="text-gray-600 dark:text-gray-400">No image yet</span>
         </div>
       ) : imageUrls.length === 1 ? (

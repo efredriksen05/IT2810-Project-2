@@ -1,6 +1,7 @@
 import type { ArtworkPeriod } from "../types/ArtworkPeriod";
 import type { ArtworkSort } from "../types/ArtworkSort";
 import type { CatalogueFilters } from "../types/CatalogueFilters";
+import { MAX_GRAPHQL_INT } from "./graphqlLimits";
 
 export const EMPTY_CATALOGUE_FILTERS: CatalogueFilters = {
   search: "",
@@ -60,12 +61,26 @@ function readList(params: URLSearchParams, name: string) {
     .filter(Boolean);
 }
 
+// Reads a year as a whole number. Decimals and numbers too large for the API
+// are left out, like any other invalid value.
 function readYear(params: URLSearchParams, name: string) {
   const text = params.get(name)?.trim();
   if (!text) return undefined;
 
   const value = Number(text);
-  return Number.isFinite(value) ? value : undefined;
+  return Number.isInteger(value) && Math.abs(value) <= MAX_GRAPHQL_INT
+    ? value
+    : undefined;
+}
+
+// Reads the page number as a whole number from 1. Very large numbers are
+// lowered so the offset sent to the API stays a valid GraphQL Int; the
+// catalogue then moves to the last page that exists.
+export function readPage(params: URLSearchParams, pageSize: number) {
+  const lastPossiblePage = Math.floor(MAX_GRAPHQL_INT / pageSize) + 1;
+  const page = Math.floor(Number(params.get("page")));
+  if (Number.isNaN(page) || page < 1) return 1;
+  return Math.min(page, lastPossiblePage);
 }
 
 // Reads the filters from the URL and ignores values the catalogue does not

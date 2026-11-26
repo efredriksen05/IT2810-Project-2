@@ -103,15 +103,18 @@ test("the last page works and a page past it goes to the last page", async ({
   await expect(results(page).getByRole("article")).toHaveCount(TOTAL - 60);
   await expect(pagination.getByRole("button", { name: "Next" })).toBeDisabled();
 
-  await page.goto("/?page=999");
-  await expect(page).toHaveURL(/page=6/);
-  await expect(pagination).toContainText("Page 6 of 6");
-  await expect(page.getByText(noMatches)).toBeHidden();
+  // Also numbers so large that the offset would not fit in a GraphQL Int
+  for (const pageNumber of ["999", "999999999", "1e400"]) {
+    await page.goto(`/?page=${pageNumber}`);
+    await expect(page).toHaveURL(/page=6$/);
+    await expect(pagination).toContainText("Page 6 of 6");
+    await expect(page.getByText(noMatches)).toBeHidden();
+  }
 });
 
 test("invalid values in the address are ignored", async ({ page }) => {
   await page.goto(
-    "/?sort=NOPE&period=LATER&dateFrom=abc&dateTo=&page=abc&artPeriod=",
+    "/?sort=NOPE&period=LATER&dateFrom=1800.5&dateTo=99999999999&page=abc&artPeriod=",
   );
   await expect(page.getByText(`${TOTAL} results`)).toBeVisible();
   await expect(results(page).getByRole("article")).toHaveCount(12);

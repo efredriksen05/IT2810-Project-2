@@ -23,6 +23,7 @@ import { usePageTitle } from "../hooks/common/usePageTitle";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
 import { useCatalogueScroll } from "../hooks/catalogue/useCatalogueScroll";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
+import { readPage } from "../lib/catalogueSearchParams";
 
 // Store
 import { useAuthStore } from "../store/authStore";
@@ -37,10 +38,7 @@ export default function ArtCataloguePage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Reads the page from the URL as a whole number, starting at 1
-  const [page, setPage] = useState(() =>
-    Math.max(1, Math.floor(Number(searchParams.get("page"))) || 1),
-  );
+  const [page, setPage] = useState(() => readPage(searchParams, PAGE_SIZE));
 
   // Restore whether the filter panel was open when returning from an artwork.
   const showFilters = location.state?.showFilters === true;

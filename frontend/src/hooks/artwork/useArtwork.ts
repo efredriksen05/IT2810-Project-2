@@ -1,6 +1,7 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 import type { Artwork } from "../../types/Artwork";
+import { MAX_GRAPHQL_INT } from "../../lib/graphqlLimits";
 
 type ArtworkData = {
   artwork: Artwork | null;
@@ -27,9 +28,6 @@ const GET_ARTWORK: TypedDocumentNode<ArtworkData, ArtworkVariables> = gql`
     }
   }
 `;
-
-// The largest value a GraphQL Int can hold
-const MAX_GRAPHQL_INT = 2_147_483_647;
 
 // Fetches one artwork. An ID from the address that cannot be an artwork, such
 // as "abc" or a decimal, is not sent to the server and counts as not found.

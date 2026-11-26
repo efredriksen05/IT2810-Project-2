@@ -80,7 +80,7 @@ export default function ProfileHeader({
           disabled={busy}
           aria-label="Change cover image"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute right-4 top-4 z-20 px-4 py-3 text-sm grid cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+          className="absolute right-4 top-4 z-20 px-4 py-3 text-sm grid cursor-pointer place-items-center rounded-full bg-white text-gray-700 opacity-0 shadow-sm transition-opacity hover:bg-gray-100 focus:opacity-100 group-hover/cover:opacity-100 group-focus-within/cover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-[#242321] dark:text-gray-200 dark:hover:bg-[#35322e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] focus-visible:ring-4 focus-visible:ring-white dark:focus-visible:ring-[#171615]"
         >
           Change
         </button>

@@ -1,5 +1,5 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import { useApolloClient, useMutation } from "@apollo/client/react";
+import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 
 import type { User } from "../../types/User";
@@ -44,7 +44,6 @@ const LOGIN_MUTATION: TypedDocumentNode<LoginData, AuthVariables> = gql`
 
 // Handles account registration and automatic login
 export function useRegister() {
-  const client = useApolloClient();
   const setAuth = useAuthStore((state) => state.setAuth);
 
   const [registerMutation] = useMutation(REGISTER_MUTATION);
@@ -90,9 +89,6 @@ export function useRegister() {
       }
 
       const { user, token } = loginData.login;
-
-      // Remove cached data from the previous session.
-      await client.clearStore();
 
       // Save the newly authenticated user and token.
       setAuth(user, token);

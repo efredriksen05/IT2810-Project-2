@@ -3,6 +3,7 @@ import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { useAuthStore } from "../../store/authStore";
 import type { Gallery } from "../../types/Gallery";
+import { afterGalleryChanged } from "./galleryCache";
 
 type AddArtworkData = {
   addArtworkToGallery: Gallery;
@@ -29,20 +30,10 @@ export function useAddArtworkToGallery() {
   const token = useAuthStore((state) => state.token);
   const [error, setError] = useState("");
 
-  const [addArtworkMutation, { loading: adding }] = useMutation(ADD_ARTWORK, {
-    refetchQueries: ["GetMyGalleries", "GetGallery"],
-    awaitRefetchQueries: true,
-
-    update(cache) {
-      // Remove cached gallery queries, including previously visited pages.
-      cache.evict({
-        id: "ROOT_QUERY",
-        fieldName: "gallery",
-      });
-
-      cache.gc();
-    },
-  });
+  const [addArtworkMutation, { loading: adding }] = useMutation(
+    ADD_ARTWORK,
+    afterGalleryChanged,
+  );
 
   async function addArtwork(
     galleryId: string,

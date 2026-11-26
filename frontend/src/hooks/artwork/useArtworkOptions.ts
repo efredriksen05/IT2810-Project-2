@@ -18,7 +18,6 @@ const GET_ARTWORK_OPTIONS: TypedDocumentNode<ArtworkOptionsData> = gql`
 export function useArtworkOptions(field: ArtworkOptionField, enabled = true) {
   const { data, loading, error } = useQuery(GET_ARTWORK_OPTIONS, {
     skip: !enabled,
-    fetchPolicy: "cache-first",
   });
 
   return {

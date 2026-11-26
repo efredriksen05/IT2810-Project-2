@@ -85,7 +85,6 @@ export function useArtworks(
       dateFrom,
       dateTo,
     },
-    fetchPolicy: "cache-first",
     notifyOnNetworkStatusChange: true,
   });
 

@@ -3,6 +3,7 @@ import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { useAuthStore } from "../../store/authStore";
 import type { Gallery } from "../../types/Gallery";
+import { afterGalleryChanged } from "./galleryCache";
 
 type RenameGalleryData = {
   renameGallery: Gallery;
@@ -34,20 +35,7 @@ export function useRenameGalleryMutation() {
 
   const [renameGalleryMutation, { loading: renaming }] = useMutation(
     RENAME_GALLERY,
-    {
-      refetchQueries: ["GetMyGalleries", "GetGallery"],
-      awaitRefetchQueries: true,
-
-      update(cache) {
-        // Invalidate cached gallery details, including inactive queries.
-        cache.evict({
-          id: "ROOT_QUERY",
-          fieldName: "gallery",
-        });
-
-        cache.gc();
-      },
-    },
+    afterGalleryChanged,
   );
 
   async function renameGallery(

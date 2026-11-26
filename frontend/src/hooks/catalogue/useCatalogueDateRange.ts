@@ -7,6 +7,8 @@ export type DateRangeOptions = {
   maxYear: number;
 };
 
+// The year range the user is choosing. Changes stay as a draft until they are
+// applied, so dragging the slider does not send a request for every year.
 export function useCatalogueDateRange({
   dateFrom,
   dateTo,
@@ -22,6 +24,8 @@ export function useCatalogueDateRange({
     dateFrom,
     dateTo,
   });
+  // Moves the draft back inside the bounds when the filters or the matching
+  // artworks change
   if (
     previousInputs.minYear !== minYear ||
     previousInputs.maxYear !== maxYear ||
@@ -38,6 +42,7 @@ export function useCatalogueDateRange({
   const rangeSpan = Math.max(1, maxYear - minYear);
   const rangeStartPercent = ((rangeStart - minYear) / rangeSpan) * 100;
   const rangeEndPercent = ((rangeEnd - minYear) / rangeSpan) * 100;
+  // Shows the Apply button only when the draft differs from the active filter
   const hasUnappliedDateRange =
     rangeStart !== (dateFrom ?? minYear) || rangeEnd !== (dateTo ?? maxYear);
 

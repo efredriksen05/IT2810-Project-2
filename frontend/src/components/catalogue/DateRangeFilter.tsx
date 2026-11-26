@@ -14,6 +14,7 @@ type DateRangeFilterProps = DateRangeOptions &
 const rangeInputClasses =
   "absolute top-0 left-0 m-0 h-7 w-full appearance-none bg-transparent pointer-events-none [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#80766f] [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#80766f] [&:active::-webkit-slider-thumb]:cursor-grabbing [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:w-[14px] [&::-moz-range-thumb]:h-[14px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#80766f] [&::-moz-range-thumb]:shadow-[0_0_0_1px_#80766f] [&:active::-moz-range-thumb]:cursor-grabbing [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:appearance-none focus-visible:[outline:2px_solid_var(--year-range-focus-color)] focus-visible:outline-offset-2 [&:focus-visible::-webkit-slider-thumb]:[outline:2px_solid_var(--year-range-focus-color)] [&:focus-visible::-webkit-slider-thumb]:outline-offset-2 [&:focus-visible::-moz-range-thumb]:[outline:2px_solid_var(--year-range-focus-color)] [&:focus-visible::-moz-range-thumb]:outline-offset-2";
 
+// Year fields and a two-handled slider for choosing an exact year range
 export default function DateRangeFilter({
   dateFrom,
   dateTo,
@@ -96,6 +97,8 @@ export default function DateRangeFilter({
             }}
           />
         </div>
+        {/* Two range inputs share one track. The one last touched is raised,
+            so a handle can still be grabbed when both are at the same year. */}
         <input
           type="range"
           aria-label="From year slider"
@@ -130,6 +133,7 @@ export default function DateRangeFilter({
       {hasUnappliedDateRange && (
         <button
           type="button"
+          // A handle at the end of the slider means no limit on that side
           onClick={() =>
             onDateRangeChange(
               rangeStart <= minYear ? undefined : rangeStart,

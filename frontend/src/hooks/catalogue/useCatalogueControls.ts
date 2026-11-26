@@ -19,6 +19,9 @@ type ControlsOptions = {
   galleryVisible: boolean;
 };
 
+// State for the search bar and the filter panel that is only needed in the
+// browser: typed text that has not been submitted yet, open sections, the
+// artist search and where keyboard focus goes
 export function useCatalogueControls({
   search,
   onSearch,
@@ -32,6 +35,8 @@ export function useCatalogueControls({
   const [previousPaginationVisible, setPreviousPaginationVisible] =
     useState(paginationVisible);
 
+  // The mobile search bar floats at the bottom of the screen, so it closes
+  // when the pagination scrolls into view instead of covering it
   if (paginationVisible !== previousPaginationVisible) {
     setPreviousPaginationVisible(paginationVisible);
 
@@ -61,6 +66,7 @@ export function useCatalogueControls({
     });
   }
 
+  // Waits until the user stops typing before searching for artists
   useEffect(() => {
     if (!showFilters) return;
 
@@ -73,6 +79,8 @@ export function useCatalogueControls({
     };
   }, [artistSearchInput, showFilters]);
 
+  // Moves focus into the panel when it opens and back to the button that
+  // opened it when it closes
   useEffect(() => {
     const wasOpen = previousShowFilters.current;
     previousShowFilters.current = showFilters;
@@ -88,6 +96,7 @@ export function useCatalogueControls({
     }
   }, [isMobileLayout, showFilters]);
 
+  // Escape closes the mobile search first, then the filter panel
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -104,6 +113,8 @@ export function useCatalogueControls({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [mobileSearchOpen, onToggleFilters, showFilters]);
 
+  // On mobile the panel covers the page like a dialog, so Tab wraps around
+  // inside it instead of moving to the page behind
   function handleFilterPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (event.key !== "Tab" || !showFilters || !isMobileLayout) return;
 

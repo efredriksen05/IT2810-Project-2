@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { CatalogueFilters } from "../../types/CatalogueFilters";
 import type { QuickFilterValues } from "../../types/QuickFilter";
 import {
   QUICK_FILTERS,
@@ -7,11 +8,12 @@ import {
 } from "../../lib/quickFilters";
 
 type QuickFiltersProps = {
-  current: Parameters<typeof matchesQuickFilter>[0];
+  current: CatalogueFilters;
   onApply: (values: QuickFilterValues) => void;
   onClear: () => void;
 };
 
+// Buttons for the ready-made filters. Pressing the active one clears it again.
 export default function QuickFilters({
   current,
   onApply,

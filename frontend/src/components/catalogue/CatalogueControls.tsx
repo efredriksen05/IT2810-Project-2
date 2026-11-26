@@ -97,6 +97,8 @@ export default function CatalogueControls({
     maxYear: yearBounds?.maxYear ?? 0,
   });
 
+  // Only offers time periods that still have results, with their counts. The
+  // selected period stays visible so it can be changed back.
   const availablePeriodValues = new Set(
     facets.periods.map(({ value }) => value),
   );
@@ -114,6 +116,8 @@ export default function CatalogueControls({
         : option;
     });
 
+  // Quick filters and Clear all also empty the typed text and the year draft,
+  // which only live in this component
   function handleApplyQuickFilter(values: QuickFilterValues) {
     resetSearch();
     dateRange.resetDateRange();
@@ -137,6 +141,7 @@ export default function CatalogueControls({
         galleryVisible={galleryVisible}
         paginationVisible={paginationVisible}
       />
+      {/* Dark backdrop behind the panel on mobile. Tapping it closes the panel. */}
       <button
         className={`fixed inset-0 z-50 block h-full w-full border-0 bg-black/40 lg:hidden ${showFilters ? "opacity-100" : "pointer-events-none opacity-0"}`}
         onClick={onToggleFilters}

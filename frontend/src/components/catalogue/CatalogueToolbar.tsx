@@ -22,6 +22,8 @@ type CatalogueToolbarProps = Pick<
   paginationVisible: boolean;
 };
 
+// The sticky search bar on desktop, and the floating Filter and Search buttons
+// on mobile
 export default function CatalogueToolbar({
   desktopFilterButtonRef,
   mobileFilterButtonRef,
@@ -97,6 +99,8 @@ export default function CatalogueToolbar({
           {totalCount} {totalCount === 1 ? "result" : "results"}
         </p>
       </div>
+      {/* Shown on mobile while the artworks are in view, and hidden near the
+          pagination so it does not cover the page buttons */}
       <div
         className={`fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[#dedbd8] bg-white/95 p-2 shadow-lg backdrop-blur transition duration-200 dark:border-[#46413c] dark:bg-[#171615]/95 lg:hidden ${galleryVisible && !paginationVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-24 opacity-0"}`}
       >

@@ -57,7 +57,8 @@ export default function ArtCataloguePage() {
   // Catalogue filters
   const { filters, actions, updatePageInUrl } = useCatalogueFilters(setPage);
 
-  // Element visiility
+  // Tracks whether the artworks and the pagination are on screen, which
+  // decides when the floating mobile buttons are shown
   const { elementRef: catalogueRef, isVisible: galleryVisible } =
     useElementVisibility<HTMLElement>({
       threshold: 0.01,
@@ -84,7 +85,7 @@ export default function ArtCataloguePage() {
     loading,
   );
 
-  // Dervived values
+  // Derived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   function handlePageChange(value: number) {

@@ -6,6 +6,9 @@ type PaginationProps = {
   onPageChange: (page: number) => void;
 };
 
+// Picks which page numbers to show. Five or fewer pages are all shown. With
+// more, the first and last pages are always shown, plus the pages around the
+// current one, so the list stays short on mobile.
 function visiblePages(page: number, totalPages: number): number[] {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
@@ -79,6 +82,7 @@ export default function Pagination({
       >
         <ChevronRight size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
+      {/* Tells screen reader users which page they moved to */}
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         Page {page} of {totalPages}
       </span>

@@ -1,15 +1,7 @@
-import type { ArtworkPeriod } from "./ArtworkPeriod";
-import type { ArtworkSort } from "./ArtworkSort";
+import type { CatalogueFilters } from "./CatalogueFilters";
 
-export type QuickFilterValues = {
-  artists?: string[];
-  origins?: string[];
-  artPeriods?: string[];
-  sort?: ArtworkSort;
-  period?: ArtworkPeriod;
-  dateFrom?: number;
-  dateTo?: number;
-};
+// A quick filter sets any of the filters except the search text
+export type QuickFilterValues = Partial<Omit<CatalogueFilters, "search">>;
 
 export type QuickFilter = {
   label: string;

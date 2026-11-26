@@ -5,7 +5,11 @@ import type { ComponentProps } from "react";
 import { MemoryRouter } from "react-router-dom";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
 import { useArtworkFacets } from "../hooks/artwork/useArtworkFacets";
-import { QUICK_FILTERS } from "../components/catalogue/quickFilterOptions";
+import { QUICK_FILTERS } from "../lib/quickFilters";
+import type {
+  CatalogueFilterActions,
+  CatalogueFilters,
+} from "../types/CatalogueFilters";
 
 // Mock the same module that CatalogueControls imports
 vi.mock("../hooks/artwork/useArtworkFacets", () => ({
@@ -29,33 +33,66 @@ const facetOptions = {
   yearBounds: { minYear: -8000, maxYear: 2026 },
 };
 
+type ControlsProps = ComponentProps<typeof CatalogueControls>;
+
+// Lets each test override single filters and handlers without building the
+// filters and actions objects by hand
 function createProps(
-  overrides: Partial<ComponentProps<typeof CatalogueControls>> = {},
-): ComponentProps<typeof CatalogueControls> {
+  overrides: Partial<
+    CatalogueFilters &
+      CatalogueFilterActions &
+      Omit<ControlsProps, "filters" | "actions">
+  > = {},
+): ControlsProps {
+  const {
+    search = "",
+    artists = [],
+    origins = [],
+    artPeriods = [],
+    sort,
+    period,
+    dateFrom,
+    dateTo,
+    onSearch = vi.fn(),
+    onArtistChange = vi.fn(),
+    onOriginChange = vi.fn(),
+    onArtPeriodChange = vi.fn(),
+    onSortChange = vi.fn(),
+    onPeriodChange = vi.fn(),
+    onDateRangeChange = vi.fn(),
+    onApplyFilters = vi.fn(),
+    onReset = vi.fn(),
+    ...rest
+  } = overrides;
+
   return {
-    search: "",
-    onSearch: vi.fn(),
-    artists: [],
-    onArtistChange: vi.fn(),
-    origins: [],
-    onOriginChange: vi.fn(),
-    artPeriods: [],
-    onArtPeriodChange: vi.fn(),
-    sort: undefined,
-    onSortChange: vi.fn(),
-    period: undefined,
-    onPeriodChange: vi.fn(),
-    dateFrom: undefined,
-    dateTo: undefined,
-    onDateRangeChange: vi.fn(),
+    filters: {
+      search,
+      artists,
+      origins,
+      artPeriods,
+      sort,
+      period,
+      dateFrom,
+      dateTo,
+    },
+    actions: {
+      onSearch,
+      onArtistChange,
+      onOriginChange,
+      onArtPeriodChange,
+      onSortChange,
+      onPeriodChange,
+      onDateRangeChange,
+      onApplyFilters,
+      onReset,
+    },
     totalCount: 25,
-    onReset: vi.fn(),
-    onApplyFilters: vi.fn(),
     showFilters: false,
     onToggleFilters: vi.fn(),
     paginationVisible: false,
     galleryVisible: false,
-    ...overrides,
+    ...rest,
   };
 }
 

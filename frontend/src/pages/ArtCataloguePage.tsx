@@ -55,29 +55,10 @@ export default function ArtCataloguePage() {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
 
   // Catalogue filters
-  const {
-    search,
-    updateQuery,
-    handleSearch,
-    handleArtistChange,
-    handleOriginChange,
-    handleArtPeriodChange,
-    handleSortChange,
-    handlePeriodChange,
-    handleDateRangeChange,
-    handleApplyFilters,
-    handleReset,
+  const { filters, actions, updatePageInUrl } = useCatalogueFilters(setPage);
 
-    artists,
-    origins,
-    artPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
-  } = useCatalogueFilters(setPage);
-
-  // Element visiility
+  // Tracks whether the artworks and the pagination are on screen, which
+  // decides when the floating mobile buttons are shown
   const { elementRef: catalogueRef, isVisible: galleryVisible } =
     useElementVisibility<HTMLElement>({
       threshold: 0.01,
@@ -92,14 +73,7 @@ export default function ArtCataloguePage() {
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
     PAGE_SIZE,
-    search,
-    artists,
-    origins,
-    artPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
+    filters,
   );
 
   // Loading and scrolling restoration
@@ -111,13 +85,13 @@ export default function ArtCataloguePage() {
     loading,
   );
 
-  // Dervived values
+  // Derived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   function handlePageChange(value: number) {
     requestPageScroll();
     setPage(value);
-    updateQuery({ page: value === 1 ? undefined : String(value) });
+    updatePageInUrl(value);
   }
 
   return (
@@ -156,24 +130,9 @@ export default function ArtCataloguePage() {
         aria-label="Artworks"
       >
         <CatalogueControls
-          search={search}
-          onSearch={handleSearch}
-          artists={artists}
-          onArtistChange={handleArtistChange}
-          origins={origins}
-          onOriginChange={handleOriginChange}
-          artPeriods={artPeriods}
-          onArtPeriodChange={handleArtPeriodChange}
-          sort={sort}
-          onSortChange={handleSortChange}
-          period={period}
-          onPeriodChange={handlePeriodChange}
-          dateFrom={dateFrom}
-          dateTo={dateTo}
-          onDateRangeChange={handleDateRangeChange}
+          filters={filters}
+          actions={actions}
           totalCount={totalCount}
-          onReset={handleReset}
-          onApplyFilters={handleApplyFilters}
           showFilters={showFilters}
           onToggleFilters={handleToggleFilters}
           paginationVisible={paginationVisible}

@@ -7,7 +7,7 @@ import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
 function renderFilters(query: string) {
   return renderHook(
     () => ({
-      filters: useCatalogueFilters(vi.fn()),
+      catalogue: useCatalogueFilters(vi.fn()),
       location: useLocation(),
     }),
     {
@@ -28,15 +28,15 @@ describe("catalogue period links", () => {
     ["YEARS_1900_PLUS", "YEARS_1900_PLUS"],
   ])("maps %s to the supported API value %s", (input, expected) => {
     const { result } = renderFilters(`?period=${input}&country=France`);
-    expect(result.current.filters.period).toBe(expected);
-    expect(result.current.filters.origins).toEqual(["France"]);
+    expect(result.current.catalogue.filters.period).toBe(expected);
+    expect(result.current.catalogue.filters.origins).toEqual(["France"]);
   });
 
   it.each(["", "?period=UNKNOWN"])(
     "ignores missing or invalid periods: %s",
     (query) => {
       const { result } = renderFilters(query);
-      expect(result.current.filters.period).toBeUndefined();
+      expect(result.current.catalogue.filters.period).toBeUndefined();
     },
   );
 
@@ -44,9 +44,12 @@ describe("catalogue period links", () => {
     const { result } = renderFilters(
       "?country=Japan&culture=Japan&culture=American",
     );
-    expect(result.current.filters.origins).toEqual(["Japan", "American"]);
+    expect(result.current.catalogue.filters.origins).toEqual([
+      "Japan",
+      "American",
+    ]);
 
-    act(() => result.current.filters.handleOriginChange(["Japan"]));
+    act(() => result.current.catalogue.actions.onOriginChange(["Japan"]));
     const params = new URLSearchParams(result.current.location.search);
     expect(params.getAll("origin")).toEqual(["Japan"]);
     expect(params.has("country")).toBe(false);
@@ -58,7 +61,7 @@ describe("catalogue period links", () => {
       "?search=bowl&artist=Monet&origin=France&dateFrom=1700&page=3",
     );
     act(() =>
-      result.current.filters.handleApplyFilters({
+      result.current.catalogue.actions.onApplyFilters({
         artists: ["Edgar Degas", "Edouard Manet"],
         dateFrom: 1870,
         dateTo: 1890,
@@ -66,7 +69,8 @@ describe("catalogue period links", () => {
       }),
     );
 
-    const { filters, location } = result.current;
+    const { catalogue, location } = result.current;
+    const { filters } = catalogue;
     expect(filters.search).toBe("");
     expect(filters.artists).toEqual(["Edgar Degas", "Edouard Manet"]);
     expect(filters.origins).toEqual([]);
@@ -86,7 +90,9 @@ describe("catalogue period links", () => {
 
   it("writes the current period value when a selection changes", () => {
     const { result } = renderFilters("?period=CENTURY_19&country=France");
-    act(() => result.current.filters.handlePeriodChange("YEARS_1900_PLUS"));
+    act(() =>
+      result.current.catalogue.actions.onPeriodChange("YEARS_1900_PLUS"),
+    );
     const params = new URLSearchParams(result.current.location.search);
     expect(params.get("period")).toBe("YEARS_1900_PLUS");
     expect(params.get("country")).toBe("France");

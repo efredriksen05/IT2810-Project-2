@@ -46,6 +46,7 @@ export default function GalleryHeader({
               event.preventDefault();
               onRename();
             }}
+            // Escape cancels the rename, but not while it is being saved
             onKeyDown={(event) => {
               if (event.key === "Escape" && !renaming) {
                 event.preventDefault();
@@ -58,6 +59,7 @@ export default function GalleryHeader({
               Gallery name
             </label>
 
+            {/* Focuses the field as soon as renaming starts */}
             <input
               ref={(input) => input?.focus()}
               id="gallery-title"
@@ -97,6 +99,7 @@ export default function GalleryHeader({
               {title}
             </h1>
 
+            {/* Rename and delete are only offered in edit mode */}
             {isEditing && (
               <span className="ml-3 inline-flex shrink-0 items-center gap-2 align-middle sm:ml-0">
                 <button

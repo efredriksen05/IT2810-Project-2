@@ -25,6 +25,8 @@ type ProfileHeaderProps = {
   onProfileImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
+// The cover, profile picture and name at the top of the profile, with the
+// options menu and the dialogs for editing the profile and deleting the account
 export default function ProfileHeader({
   headingRef,
   username,
@@ -48,10 +50,14 @@ export default function ProfileHeader({
   const editDialogRef = useRef<HTMLDialogElement>(null);
   const optionsButtonRef = useRef<HTMLButtonElement>(null);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  // Image buttons are disabled while images load or save, so two uploads
+  // cannot overwrite each other
   const busy = isUpdatingImages || isLoadingImages;
 
   return (
     <>
+      {/* The buttons on the cover appear on hover or keyboard focus, and are
+          always shown on touch screens where there is no hover */}
       <div
         className="group/cover cover relative h-50 w-full"
         style={{ backgroundColor: isLoadingImages ? "#D1D5DB" : coverColor }}
@@ -74,6 +80,7 @@ export default function ProfileHeader({
             />
           )
         )}
+        {/* Opens the hidden file input in the edit dialog */}
         <button
           type="button"
           disabled={busy}
@@ -131,6 +138,7 @@ export default function ProfileHeader({
             buttonRef={optionsButtonRef}
             onEdit={() => editDialogRef.current?.showModal()}
             onLogout={onLogout}
+            // The shared test account cannot be deleted, so the option is hidden
             onDeleteAccount={
               isTestUser(username)
                 ? undefined
@@ -144,6 +152,7 @@ export default function ProfileHeader({
         <DeleteAccountDialog
           deleting={deletingAccount}
           error={accountError}
+          // Returns focus to the menu button the dialog was opened from
           onCancel={() => {
             setShowDeleteAccount(false);
             optionsButtonRef.current?.focus();

@@ -1,6 +1,9 @@
-import type { QuickFilter, QuickFilterValues } from "../../types/QuickFilter";
-import { sortSummary, timeSummary } from "./filterOptions";
+import type { CatalogueFilters } from "../types/CatalogueFilters";
+import type { QuickFilter, QuickFilterValues } from "../types/QuickFilter";
+import { sortSummary, timeSummary } from "./catalogueFilterOptions";
 
+// Ready-made combinations of filters that show what the catalogue can do. The
+// values must match options that exist in the data.
 export const QUICK_FILTERS: QuickFilter[] = [
   {
     label: "Egypt's New Kingdom",
@@ -63,16 +66,17 @@ export function describeQuickFilter(values: QuickFilterValues) {
     .join(" · ");
 }
 
-export function activeQuickFilter(
-  current: Parameters<typeof matchesQuickFilter>[0],
-) {
+// The quick filter that matches the current filters, if any
+export function activeQuickFilter(current: CatalogueFilters) {
   return QUICK_FILTERS.find(({ values }) =>
     matchesQuickFilter(current, values),
   );
 }
 
+// A quick filter is active when every filter matches it exactly. The order of
+// selected values does not matter, and any search text turns it off.
 export function matchesQuickFilter(
-  current: QuickFilterValues & { search?: string },
+  current: CatalogueFilters,
   values: QuickFilterValues,
 ) {
   const sameList = (a: string[] = [], b: string[] = []) =>

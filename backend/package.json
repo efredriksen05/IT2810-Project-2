@@ -11,7 +11,6 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "import:artworks": "tsx src/scripts/importMetArtworks.ts",
-    "backfill:dates": "tsx src/scripts/backfillArtworkDates.ts",
     "sync:normalized": "tsx src/scripts/syncNormalizedFields.ts",
     "benchmark:queries": "tsx src/scripts/benchmarkQueries.ts",
     "seed:e2e": "tsx src/scripts/seedE2eDatabase.ts"
@@ -22,7 +21,6 @@
   "type": "module",
   "dependencies": {
     "@apollo/server": "^5.5.1",
-    "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.9",
     "graphql": "^16.14.2",
     "i18n-iso-countries": "^7.14.0",

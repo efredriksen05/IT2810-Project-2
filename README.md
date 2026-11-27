@@ -305,7 +305,12 @@ Sustainability has been a consideration throughout the development process and i
 | Font loading                      | The font is loaded without blocking the first paint, and the connection to the font server is opened early. Text shows in a fallback font until the font arrives.                                                                            | The page can be read sooner, without waiting for the font.                                                                                                |
 | Light and dark mode               | Users can choose between light and dark mode according to their preferences. Darker colors require less power on OLED displays.                                                                                                              | Enables users to potentially reduce their device's energy consumption, depending on display technology, brightness settings, and displayed content.       |
 
-After the changes to images, code splitting and font loading, the Lighthouse performance score on mobile, measured on a production build, went from 79 to between 91 and 93.
+After the changes to images, code splitting and font loading, the Lighthouse performance score on mobile went from 79 to 95. The latest Lighthouse scores are:
+
+| Lighthouse | Performance | Accessibility | Best practices | SEO |
+| :--------- | ----------: | ------------: | -------------: | --: |
+| Mobile     |          95 |           100 |             56 | 100 |
+| Desktop    |         100 |           100 |             56 | 100 |
 
 Together, these technical and visual design choices contribute to more efficient resource usage by reducing network traffic, browser memory usage, unnecessary computation on both the client and server, and potentially the energy consumption of users' devices.
 

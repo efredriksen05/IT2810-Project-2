@@ -82,8 +82,10 @@ describe("Account deletion from the profile menu", () => {
       vi.fn<typeof fetch>(async (_uri, options) => {
         const { operationName } = JSON.parse(String(options?.body));
         operations.push(operationName);
-        if (operationName === "GetMyGalleries")
-          return jsonResponse({ data: { myGalleries: [] } });
+        if (operationName === "GetProfileGalleries")
+          return jsonResponse({
+            data: { profileGalleries: { galleries: [], totalCount: 0 } },
+          });
         if (operationName === "GetProfileImages")
           return jsonResponse({
             data: { me: { profileImage: null, coverImage: null } },

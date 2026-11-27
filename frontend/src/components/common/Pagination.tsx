@@ -4,6 +4,7 @@ type PaginationProps = {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  label?: string;
 };
 
 // Picks which page numbers to show. Five or fewer pages are all shown. With
@@ -25,6 +26,7 @@ export default function Pagination({
   page,
   totalPages,
   onPageChange,
+  label = "Artwork pagination",
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
@@ -35,7 +37,7 @@ export default function Pagination({
   return (
     <nav
       className="my-8 flex items-center justify-center gap-2 sm:gap-4"
-      aria-label="Artwork pagination"
+      aria-label={label}
     >
       <button
         type="button"

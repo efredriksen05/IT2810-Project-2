@@ -13,3 +13,10 @@ export type GalleryPage = {
   artworks: Artwork[];
   totalCount: number;
 };
+
+export type GalleryPreview = {
+  id: string;
+  title: string;
+  artworkCount: number;
+  coverImageUrls: string[];
+};

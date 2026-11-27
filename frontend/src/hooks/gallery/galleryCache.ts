@@ -1,20 +1,15 @@
-import type { ApolloCache, DocumentNode } from "@apollo/client";
-import { GET_GALLERY, GET_MY_GALLERIES } from "./galleryQueries";
+import type { ApolloCache, ObservableQuery } from "@apollo/client";
 
-type CachedGalleryField = "gallery" | "myGalleries";
+type CachedGalleryField = "gallery" | "myGalleries" | "profileGalleries";
 
 // Builds mutation options that refetch the open gallery queries and remove
 // cached results, so pages that are not open are fetched again when visited
-function refreshGalleries(
-  refetchQueries: DocumentNode[],
-  evictFields: CachedGalleryField[] = [],
-) {
+function refreshGalleries(evictFields: CachedGalleryField[]) {
   return {
-    refetchQueries,
-    awaitRefetchQueries: true,
+    onQueryUpdated(query: ObservableQuery) {
+      return query.refetch();
+    },
     update(cache: ApolloCache) {
-      if (evictFields.length === 0) return;
-
       for (const fieldName of evictFields) {
         cache.evict({ id: "ROOT_QUERY", fieldName });
       }
@@ -24,16 +19,16 @@ function refreshGalleries(
 }
 
 // A new gallery only changes the gallery list
-export const afterGalleryCreated = refreshGalleries([GET_MY_GALLERIES]);
+export const afterGalleryCreated = refreshGalleries([
+  "myGalleries",
+  "profileGalleries",
+]);
 
 // Adding, removing or renaming changes the list and every page of the gallery
-export const afterGalleryChanged = refreshGalleries(
-  [GET_MY_GALLERIES, GET_GALLERY],
-  ["gallery"],
-);
+export const afterGalleryChanged = refreshGalleries([
+  "gallery",
+  "myGalleries",
+  "profileGalleries",
+]);
 
-// A deleted gallery must disappear from the list even when it is not open
-export const afterGalleryDeleted = refreshGalleries(
-  [GET_MY_GALLERIES],
-  ["gallery", "myGalleries"],
-);
+export const afterGalleryDeleted = afterGalleryChanged;

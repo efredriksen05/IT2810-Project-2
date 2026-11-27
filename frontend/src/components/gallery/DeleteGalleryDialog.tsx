@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useModalDialog } from "../../hooks/common/useModalDialog";
 
 type DeleteGalleryDialogProps = {
   title: string;
@@ -15,19 +16,9 @@ export default function DeleteGalleryDialog({
   onCancel,
   onConfirm,
 }: DeleteGalleryDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (!dialog) return;
-
-    dialog.showModal();
-    cancelRef.current?.focus();
-
-    return () => dialog.close();
-  }, []);
+  const dialogRef = useModalDialog(cancelRef);
 
   return (
     <dialog
@@ -40,7 +31,7 @@ export default function DeleteGalleryDialog({
 
         if (!deleting) onCancel();
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-300 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-300 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50 dark:border-border-dark dark:bg-surface-dark dark:text-accent-dark"
     >
       <h2 id="delete-gallery-title" className="font-serif text-2xl">
         Delete gallery?
@@ -66,7 +57,7 @@ export default function DeleteGalleryDialog({
           type="button"
           onClick={onCancel}
           disabled={deleting}
-          className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:border-[#504b46] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
+          className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:opacity-50 dark:border-border-dark dark:hover:bg-surface-hover-dark dark:focus-visible:outline-accent-dark"
         >
           Cancel
         </button>

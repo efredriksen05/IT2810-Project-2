@@ -12,9 +12,9 @@ export function createResolvers(db: Db) {
   return {
     // Defines GraphQL queries for fetching data
     Query: {
-      hello: () => "Hello from Artex backend!",
       ...createArtworkResolvers(db),
       myGalleries: galleryResolvers.myGalleries,
+      profileGalleries: galleryResolvers.profileGalleries,
       gallery: galleryResolvers.gallery,
       me: userResolvers.me,
     },

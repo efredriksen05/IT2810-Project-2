@@ -1,6 +1,7 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 import type { Artwork } from "../../types/Artwork";
+import { MAX_GRAPHQL_INT } from "../../lib/graphqlLimits";
 
 type ArtworkData = {
   artwork: Artwork | null;
@@ -28,15 +29,18 @@ const GET_ARTWORK: TypedDocumentNode<ArtworkData, ArtworkVariables> = gql`
   }
 `;
 
+// Fetches one artwork. An ID from the address that cannot be an artwork, such
+// as "abc" or a decimal, is not sent to the server and counts as not found.
 export function useArtwork(id: number) {
+  const validId = Number.isInteger(id) && id > 0 && id <= MAX_GRAPHQL_INT;
   const { data, loading, error } = useQuery(GET_ARTWORK, {
     variables: { id },
-    fetchPolicy: "cache-first",
+    skip: !validId,
   });
 
   return {
     artwork: data?.artwork ?? null,
-    loading,
+    loading: validId && loading,
     error: error?.message ?? "",
   };
 }

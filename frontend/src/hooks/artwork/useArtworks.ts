@@ -1,8 +1,8 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
 import type { Artwork } from "../../types/Artwork";
-import type { ArtworkSort } from "../../types/ArtworkSort";
-import type { ArtworkPeriod } from "../../types/ArtworkPeriod";
+import type { CatalogueFilters } from "../../types/CatalogueFilters";
+import { EMPTY_CATALOGUE_FILTERS } from "../../lib/catalogueSearchParams";
 
 type ArtworksData = {
   artworks: {
@@ -11,18 +11,9 @@ type ArtworksData = {
   };
 };
 
-type ArtworksVariables = {
+type ArtworksVariables = CatalogueFilters & {
   limit: number;
   offset: number;
-  search: string;
-  artists: string[];
-  countries: string[];
-  cultures: string[];
-  artPeriods: string[];
-  sort?: ArtworkSort;
-  period?: ArtworkPeriod;
-  dateFrom?: number;
-  dateTo?: number;
 };
 
 const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
@@ -31,8 +22,7 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
     $offset: Int!
     $search: String
     $artists: [String!]
-    $countries: [String!]
-    $cultures: [String!]
+    $origins: [String!]
     $artPeriods: [String!]
     $sort: ArtworkSort
     $period: ArtworkPeriod
@@ -44,8 +34,7 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
       offset: $offset
       search: $search
       artists: $artists
-      countries: $countries
-      cultures: $cultures
+      origins: $origins
       artPeriods: $artPeriods
       sort: $sort
       period: $period
@@ -63,40 +52,28 @@ const GET_ARTWORKS: TypedDocumentNode<ArtworksData, ArtworksVariables> = gql`
   }
 `;
 
+// Fetches one page of artworks that match the filters
 export function useArtworks(
   page: number,
   pageSize = 12,
-  search = "",
-  artists: string[] = [],
-  countries: string[] = [],
-  cultures: string[] = [],
-  artPeriods: string[] = [],
-  sort?: ArtworkSort,
-  period?: ArtworkPeriod,
-  dateFrom?: number,
-  dateTo?: number,
+  filters: CatalogueFilters = EMPTY_CATALOGUE_FILTERS,
 ) {
-  const { data, loading, error } = useQuery(GET_ARTWORKS, {
+  const { data, previousData, loading, error } = useQuery(GET_ARTWORKS, {
     variables: {
       limit: pageSize,
       offset: (page - 1) * pageSize,
-      search,
-      artists,
-      countries,
-      cultures,
-      artPeriods,
-      sort,
-      period,
-      dateFrom,
-      dateTo,
+      ...filters,
     },
-    fetchPolicy: "cache-first",
     notifyOnNetworkStatusChange: true,
   });
 
+  // Keep the previous results on screen while new filters load, so the grid
+  // does not collapse and make the page jump.
+  const result = (data ?? previousData)?.artworks;
+
   return {
-    artworks: data?.artworks?.artworks ?? [],
-    totalCount: data?.artworks?.totalCount ?? 0,
+    artworks: result?.artworks ?? [],
+    totalCount: result?.totalCount ?? 0,
     loading,
     error: error?.message ?? "",
   };

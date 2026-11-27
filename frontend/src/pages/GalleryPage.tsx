@@ -1,14 +1,16 @@
-import { Link, useParams, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { Trash2, ArrowLeft } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Trash2 } from "lucide-react";
+import SuccessToast from "../components/common/SuccessToast";
 
 // Types
 import type { Artwork } from "../types/Artwork";
 
 // Components
+import BackLink from "../components/common/BackLink";
 import GalleryHeader from "../components/gallery/GalleryHeader";
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
-import Pagination from "../components/Pagination";
+import Pagination from "../components/common/Pagination";
 import DeleteGalleryDialog from "../components/gallery/DeleteGalleryDialog";
 
 // Hooks
@@ -17,6 +19,8 @@ import { useGalleryRename } from "../hooks/gallery/useGalleryRename";
 import { useRemoveArtworkFromGallery } from "../hooks/gallery/useRemoveArtworkFromGallery";
 import { useDeleteGallery } from "../hooks/gallery/useDeleteGallery";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 const PAGE_SIZE = 12;
 
@@ -35,6 +39,9 @@ export default function GalleryPage() {
   const { deleteGallery, deleting, error: deleteError } = useDeleteGallery();
 
   const { gallery, loading, error } = useGallery(id, page, PAGE_SIZE);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle(gallery?.title ?? "Gallery");
+  useFocusOnLoad(headingRef, !loading);
 
   const {
     isRenaming,
@@ -92,25 +99,9 @@ export default function GalleryPage() {
 
   return (
     <section className="relative w-full px-4 pb-12 pt-28 sm:px-8 lg:px-16">
-      <Link
-        to="/profile"
-        className="absolute left-6 top-6 z-10 inline-flex items-center rounded-full border border-[#dedbd8] bg-white/90 p-4 text-sm text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:border-[#504b46] dark:bg-[#242321]/90 dark:text-[#e6dfd6] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#b6aaa0]"
-      >
-        <ArrowLeft size={18} />
-      </Link>
+      <BackLink to="/profile" label="Back to profile" />
 
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
-      >
-        {successMessage && (
-          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
-            {successMessage}
-          </p>
-        )}
-      </div>
+      <SuccessToast message={successMessage} />
 
       {removeError && (
         <p role="alert" className="my-4 text-sm text-red-700 dark:text-red-400">
@@ -127,10 +118,17 @@ export default function GalleryPage() {
           Could not load gallery: {error}
         </p>
       ) : !gallery ? (
-        <h1 className="mt-6 text-3xl">Gallery not found</h1>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="focus:outline-none mt-6 text-3xl"
+        >
+          Gallery not found
+        </h1>
       ) : (
         <div>
           <GalleryHeader
+            headingRef={headingRef}
             title={gallery.title}
             totalCount={gallery.totalCount}
             isEditing={isEditing}
@@ -165,6 +163,7 @@ export default function GalleryPage() {
             </p>
           ) : (
             <>
+              <h2 className="sr-only">Artworks in this gallery</h2>
               <div className="[&>ul]:mx-0!">
                 <ArtworkGrid
                   artworks={gallery.artworks}
@@ -178,7 +177,7 @@ export default function GalleryPage() {
                             disabled={removingId !== null}
                             aria-label={`Remove ${artwork.title} from this gallery`}
                             title="Remove from this gallery"
-                            className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-wait disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-[#e6dfd6]"
+                            className="absolute right-3 top-3 z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 disabled:cursor-wait disabled:opacity-50 dark:border-border-dark dark:bg-surface-dark dark:text-accent-dark dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-accent-dark"
                           >
                             {removingId === artwork.id ? (
                               <span className="px-2 text-sm">Removing...</span>

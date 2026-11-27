@@ -4,10 +4,8 @@ import {
   makeArtworkFilter,
   makePeriodFilter,
 } from "../src/features/artworks/filters.js";
-import {
-  getArtworks,
-  getArtworkFilterOptions,
-} from "../src/features/artworks/queries.js";
+import { getArtworks } from "../src/features/artworks/queries.js";
+import { getArtworkFilterOptions } from "../src/features/artworks/filterOptions.js";
 import { requireUserId } from "../src/validation/identity.js";
 import { validateProfileImage } from "../src/validation/profileImage.js";
 import { createContext } from "../src/graphql/context.js";
@@ -98,7 +96,7 @@ describe("shared validation and mappings", () => {
 describe("artwork query contracts", () => {
   it("uses the same conditions for result rows and total counts, with ID as the tie breaker", async () => {
     const aggregate = vi.fn(() => ({ toArray: async () => [] }));
-    const countDocuments = vi.fn(async () => 0);
+    const countDocuments = vi.fn().mockResolvedValue(0);
     const db = {
       collection: () => ({ aggregate, countDocuments }),
     } as unknown as Db;
@@ -115,7 +113,9 @@ describe("artwork query contracts", () => {
     ];
     const stages = pipeline[0];
     expect(stages[0]).toEqual({ $match: countDocuments.mock.calls[0][0] });
-    expect(stages).toContainEqual({ $sort: { titleSort: 1, id: 1 } });
+    expect(stages).toContainEqual({
+      $sort: { "normalized.titleSort": 1, id: 1 },
+    });
     expect(stages).toContainEqual({ $skip: 24 });
     expect(stages).toContainEqual({ $limit: 12 });
   });
@@ -126,14 +126,15 @@ describe("artwork query contracts", () => {
       countries: ["France"],
       period: "YEARS_1800_1899" as const,
     };
+    // Selected values are compared in lowercase, so look for that form.
     const countryFacet = JSON.stringify(
       makeArtworkFilter(filters, "countries"),
     );
-    expect(countryFacet).not.toContain("France");
+    expect(countryFacet).not.toContain('"france"');
     expect(countryFacet).toContain("Alice");
     expect(countryFacet).toContain("1899");
     const timeFacet = JSON.stringify(makeArtworkFilter(filters, "time"));
-    expect(timeFacet).toContain("France");
+    expect(timeFacet).toContain('"france"');
     expect(timeFacet).not.toContain("1899");
   });
 
@@ -146,12 +147,13 @@ describe("artwork query contracts", () => {
       }),
     );
     expect(filter).toContain('"artist_display":" Alice "');
-    expect(filter).toContain("France");
-    expect(filter).not.toContain("UK");
+    // Selected values are compared in lowercase, so look for that form.
+    expect(filter).toContain('"france"');
+    expect(filter).not.toContain('"uk"');
   });
 
   it("shares period boundaries between the time options and artwork list", async () => {
-    const countDocuments = vi.fn(async () => 0);
+    const countDocuments = vi.fn().mockResolvedValue(0);
     const db = {
       collection: () => ({
         aggregate: () => ({ toArray: async () => [] }),

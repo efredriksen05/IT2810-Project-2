@@ -1,6 +1,8 @@
+import type { Ref } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 
 type GalleryHeaderProps = {
+  headingRef?: Ref<HTMLHeadingElement>;
   title: string;
   totalCount: number;
   isEditing: boolean;
@@ -19,6 +21,7 @@ type GalleryHeaderProps = {
 
 // Displays gallery details and controls for editing the gallery name
 export default function GalleryHeader({
+  headingRef,
   title,
   totalCount,
   isEditing,
@@ -35,7 +38,7 @@ export default function GalleryHeader({
   deleteDisabled,
 }: GalleryHeaderProps) {
   return (
-    <header className="mb-8 flex flex-col gap-3 border-b border-gray-300 pb-6 dark:border-[#504b46] sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+    <header className="mb-8 flex flex-col gap-3 border-b border-gray-300 pb-6 dark:border-border-dark sm:flex-row sm:items-end sm:justify-between sm:gap-8">
       <div className="min-w-0 flex-1">
         {isRenaming ? (
           <form
@@ -43,6 +46,7 @@ export default function GalleryHeader({
               event.preventDefault();
               onRename();
             }}
+            // Escape cancels the rename, but not while it is being saved
             onKeyDown={(event) => {
               if (event.key === "Escape" && !renaming) {
                 event.preventDefault();
@@ -55,6 +59,7 @@ export default function GalleryHeader({
               Gallery name
             </label>
 
+            {/* Focuses the field as soon as renaming starts */}
             <input
               ref={(input) => input?.focus()}
               id="gallery-title"
@@ -64,13 +69,13 @@ export default function GalleryHeader({
               onChange={(event) => onTitleChange(event.target.value)}
               required
               disabled={renaming}
-              className="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] sm:text-4xl"
+              className="min-h-11 w-full rounded border border-input-border-light bg-white px-3 py-2 font-serif text-3xl text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark disabled:opacity-50 dark:border-input-border-dark dark:bg-surface-dark dark:text-accent-dark sm:text-4xl"
             />
 
             <button
               type="submit"
               disabled={renaming || !titleInput.trim()}
-              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-[#302e2a]"
+              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-surface-hover-dark"
             >
               {renaming ? "Saving..." : "Save"}
             </button>
@@ -79,17 +84,22 @@ export default function GalleryHeader({
               type="button"
               onClick={onCancelRenaming}
               disabled={renaming}
-              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] disabled:opacity-50 dark:hover:bg-[#302e2a]"
+              className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark disabled:opacity-50 dark:hover:bg-surface-hover-dark"
             >
               Cancel
             </button>
           </form>
         ) : (
           <div className="sm:flex sm:items-center sm:gap-3">
-            <h1 className="inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="focus:outline-none inline min-w-0 wrap-break-word font-serif text-4xl font-normal leading-tight sm:text-5xl"
+            >
               {title}
             </h1>
 
+            {/* Rename and delete are only offered in edit mode */}
             {isEditing && (
               <span className="ml-3 inline-flex shrink-0 items-center gap-2 align-middle sm:ml-0">
                 <button
@@ -97,7 +107,7 @@ export default function GalleryHeader({
                   onClick={() => onStartRenaming(title)}
                   aria-label="Rename gallery"
                   title="Rename gallery"
-                  className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:text-gray-300 dark:hover:bg-[#302e2a]"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark dark:text-gray-300 dark:hover:bg-surface-hover-dark"
                 >
                   <Pencil size={20} aria-hidden="true" />
                 </button>
@@ -107,7 +117,7 @@ export default function GalleryHeader({
                   disabled={deleteDisabled}
                   aria-label="Delete gallery"
                   title="Delete gallery"
-                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6] dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-red-400"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-border-dark dark:bg-surface-dark dark:text-accent-dark dark:hover:border-red-800 dark:hover:bg-red-950 dark:hover:text-red-300 dark:focus-visible:outline-red-400"
                 >
                   <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
                 </button>
@@ -136,7 +146,7 @@ export default function GalleryHeader({
           onClick={onToggleEditing}
           disabled={renaming}
           aria-pressed={isEditing}
-          className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] dark:border-[#504b46] dark:text-[#e6dfd6] dark:hover:bg-[#302e2a]"
+          className="min-h-11 cursor-pointer rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark dark:border-border-dark dark:text-accent-dark dark:hover:bg-surface-hover-dark"
         >
           {isEditing ? "Done" : "Edit gallery"}
         </button>

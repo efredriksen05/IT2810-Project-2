@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useLocation,
@@ -9,19 +9,21 @@ import { CircleUserRound } from "lucide-react";
 
 // Components
 import ArtworkGrid from "../components/artwork/ArtworkGrid";
-import Hero from "../components/Hero";
-import Pagination from "../components/Pagination";
+import Hero from "../components/catalogue/Hero";
+import Pagination from "../components/common/Pagination";
+import SkipLink from "../components/common/SkipLink";
 import CatalogueControls from "../components/catalogue/CatalogueControls";
-import ThemeToggleButton from "../components/ThemeToggleButton";
+import ThemeToggleButton from "../components/common/ThemeToggleButton";
 
 // Hooks
-import { useArtworkYearBounds } from "../hooks/artwork/useArtworkYearBounds";
 import { useArtworks } from "../hooks/artwork/useArtworks";
 import { useDelayedLoading } from "../hooks/common/useDelayedLoading";
 import { useElementVisibility } from "../hooks/common/useElementVisibility";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 import { useCatalogueFilters } from "../hooks/catalogue/useCatalogueFilters";
 import { useCatalogueScroll } from "../hooks/catalogue/useCatalogueScroll";
 import { useCatalogueScrollRestoration } from "../hooks/catalogue/useCatalogueScrollRestoration";
+import { readPage } from "../lib/catalogueSearchParams";
 
 // Store
 import { useAuthStore } from "../store/authStore";
@@ -36,9 +38,7 @@ export default function ArtCataloguePage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [page, setPage] = useState(() =>
-    Math.max(1, Number(searchParams.get("page")) || 1),
-  );
+  const [page, setPage] = useState(() => readPage(searchParams, PAGE_SIZE));
 
   // Restore whether the filter panel was open when returning from an artwork.
   const showFilters = location.state?.showFilters === true;
@@ -54,30 +54,10 @@ export default function ArtCataloguePage() {
   const isLoggedIn = useAuthStore((state) => Boolean(state.token));
 
   // Catalogue filters
-  const {
-    search,
-    updateQuery,
-    handleSearch,
-    handleArtistChange,
-    handleCountryChange,
-    handleCultureChange,
-    handleArtPeriodChange,
-    handleSortChange,
-    handlePeriodChange,
-    handleDateRangeChange,
-    handleReset,
+  const { filters, actions, updatePageInUrl } = useCatalogueFilters(setPage);
 
-    artists,
-    countries,
-    cultures,
-    artPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
-  } = useCatalogueFilters(setPage);
-
-  // Element visiility
+  // Tracks whether the artworks and the pagination are on screen, which
+  // decides when the floating mobile buttons are shown
   const { elementRef: catalogueRef, isVisible: galleryVisible } =
     useElementVisibility<HTMLElement>({
       threshold: 0.01,
@@ -88,66 +68,74 @@ export default function ArtCataloguePage() {
       rootMargin: "0px 0px 96px 0px",
     });
 
-  const {
-    bounds: yearBounds,
-    loading: yearBoundsLoading,
-    error: yearBoundsError,
-  } = useArtworkYearBounds();
-
   // Artwork data
   const { artworks, totalCount, loading, error } = useArtworks(
     page,
     PAGE_SIZE,
-    search,
-    artists,
-    countries,
-    cultures,
-    artPeriods,
-    sort,
-    period,
-    dateFrom,
-    dateTo,
+    filters,
   );
 
   // Loading and scrolling restoration
   const showLoading = useDelayedLoading(loading);
   useCatalogueScrollRestoration(loading);
+  usePageTitle();
   const { requestPageScroll, handleExploreArtworks } = useCatalogueScroll(
     page,
     loading,
   );
 
-  // Dervived values
+  // Derived values
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+
+  // A link to a page past the end, for example after the results got fewer,
+  // goes to the last page instead of showing an empty page
+  const pastLastPage = !loading && totalPages > 0 && page > totalPages;
+  if (pastLastPage) setPage(totalPages);
+
+  // Corrects the page number in the address as well
+  const pageInUrl = Number(searchParams.get("page"));
+  useEffect(() => {
+    if (!loading && totalPages > 0 && pageInUrl > totalPages) {
+      updatePageInUrl(totalPages);
+    }
+  }, [loading, pageInUrl, totalPages, updatePageInUrl]);
 
   function handlePageChange(value: number) {
     requestPageScroll();
     setPage(value);
-    updateQuery({ page: value === 1 ? undefined : String(value) });
+    updatePageInUrl(value);
   }
 
   return (
     <div>
+      <SkipLink
+        targetId="artwork-catalogue"
+        label="Skip to the catalogue"
+        onSkip={handleExploreArtworks}
+      />
       <div
         id="catalogue-navbar"
-        className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171615]/30 lg:hidden"
+        className="sticky top-0 z-40 flex h-14 items-center justify-end gap-2 border-b border-white/25 bg-white/55 px-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-canvas-dark/30 lg:hidden"
       >
         <Link
           to={isLoggedIn ? "/profile" : "/login"}
           aria-label={isLoggedIn ? "Open profile" : "Open login"}
-          className="grid h-10 w-10 place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10"
+          className="grid h-10 w-10 place-items-center rounded-full text-foreground-secondary-light transition-colors hover:bg-surface-hover-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-light dark:text-accent-dark dark:hover:bg-white/10"
         >
           <CircleUserRound size={23} strokeWidth={1.5} aria-hidden="true" />
         </Link>
-        <ThemeToggleButton className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-[#514943] transition-colors hover:bg-[#f4f1ee] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80766f] dark:text-[#e6dfd6] dark:hover:bg-white/10" />
+        <ThemeToggleButton className="grid h-10 w-10 cursor-pointer place-items-center rounded-full text-foreground-secondary-light transition-colors hover:bg-surface-hover-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-light dark:text-accent-dark dark:hover:bg-white/10" />
       </div>
       <Hero onExploreClick={handleExploreArtworks} />
 
+      {/* At least one screen tall (plus the top padding on desktop), so the
+          footer stays below the fold with few results and the page does not
+          jump while filtering */}
       <section
         ref={catalogueRef}
         id="artwork-catalogue"
         tabIndex={-1}
-        className="mx-3 scroll-mt-14 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6]"
+        className="mx-3 min-h-[110dvh] lg:min-h-[calc(110dvh+9rem)] scroll-mt-14 lg:mx-8 lg:grid lg:pt-36 lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out motion-reduce:lg:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark"
         style={{
           gridTemplateColumns: showFilters
             ? "285px minmax(0, 1fr)"
@@ -157,30 +145,9 @@ export default function ArtCataloguePage() {
         aria-label="Artworks"
       >
         <CatalogueControls
-          search={search}
-          onSearch={handleSearch}
-          artists={artists}
-          onArtistChange={handleArtistChange}
-          countries={countries}
-          onCountryChange={handleCountryChange}
-          cultures={cultures}
-          onCultureChange={handleCultureChange}
-          artPeriods={artPeriods}
-          onArtPeriodChange={handleArtPeriodChange}
-          sort={sort}
-          onSortChange={handleSortChange}
-          period={period}
-          onPeriodChange={handlePeriodChange}
-          dateFrom={dateFrom}
-          dateTo={dateTo}
-          onDateRangeChange={handleDateRangeChange}
-          minYear={yearBounds?.minYear ?? 0}
-          maxYear={yearBounds?.maxYear ?? 0}
-          dateRangeAvailable={yearBounds !== null}
-          dateRangeLoading={yearBoundsLoading}
-          dateRangeError={yearBoundsError}
+          filters={filters}
+          actions={actions}
           totalCount={totalCount}
-          onReset={handleReset}
           showFilters={showFilters}
           onToggleFilters={handleToggleFilters}
           paginationVisible={paginationVisible}
@@ -197,9 +164,10 @@ export default function ArtCataloguePage() {
           tabIndex={-1}
           role="region"
           aria-label="Catalogue results"
-          className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-[#e6dfd6] lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
+          className="min-w-0 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:focus-visible:outline-accent-dark lg:scroll-mt-24 lg:col-start-2 lg:row-start-3 lg:[&>ul]:mx-0!"
           aria-busy={loading}
         >
+          <h2 className="sr-only">Artworks</h2>
           {!error && artworks.length > 0 && (
             <ArtworkGrid artworks={artworks} showFilters={showFilters} />
           )}

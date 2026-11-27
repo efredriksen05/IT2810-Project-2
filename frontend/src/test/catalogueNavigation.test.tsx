@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import ArtCataloguePage from "../pages/ArtCataloguePage";
 import ArtworkDetailPage from "../pages/ArtworkDetailPage";
+import Login from "../pages/LoginPage";
+import { useAuthStore } from "../store/authStore";
 
 const { artwork } = vi.hoisted(() => ({
   artwork: {
@@ -12,14 +14,6 @@ const { artwork } = vi.hoisted(() => ({
     artist_display: "Test artist",
     image_url: null,
   },
-}));
-
-vi.mock("../hooks/artwork/useArtworkYearBounds", () => ({
-  useArtworkYearBounds: () => ({
-    bounds: { minYear: 1500, maxYear: 2020 },
-    loading: false,
-    error: "",
-  }),
 }));
 
 vi.mock("../hooks/artwork/useArtworks", () => ({
@@ -37,10 +31,10 @@ vi.mock("../hooks/artwork/useArtworkFacets", () => ({
   useArtworkFacets: () => ({
     options: {
       artists: [],
-      countries: [],
-      cultures: [],
+      origins: [],
       artPeriods: [],
       periods: [],
+      yearBounds: { minYear: 1500, maxYear: 2020 },
     },
     loading: false,
     error: "",
@@ -57,18 +51,47 @@ vi.mock("../hooks/catalogue/useCatalogueScrollRestoration", () => ({
   useCatalogueScrollRestoration: () => {},
 }));
 
+vi.mock("../hooks/auth/useLogin", () => ({
+  useLogin: () => ({
+    login: async () => {
+      useAuthStore
+        .getState()
+        .setAuth({ id: "test-user", username: "test-user" }, "test-token");
+      return true;
+    },
+    isSubmitting: false,
+    error: "",
+  }),
+}));
+
+vi.mock("../components/gallery/AddToGalleryModal", () => ({
+  default: ({
+    artworkId,
+    onClose,
+  }: {
+    artworkId: number;
+    onClose: () => void;
+  }) => (
+    <div role="dialog" aria-label="Add to gallery">
+      <p>Artwork {artworkId}</p>
+      <button onClick={onClose}>Close</button>
+    </div>
+  ),
+}));
+
 function BrowserHistoryControls() {
   const navigate = useNavigate();
   return <button onClick={() => navigate(-1)}>Browser back</button>;
 }
 
-function renderCatalogue() {
+function renderCatalogue(start = "/") {
   return render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[start]}>
       <BrowserHistoryControls />
       <Routes>
         <Route path="/" element={<ArtCataloguePage />} />
         <Route path="/artworks/:id" element={<ArtworkDetailPage />} />
+        <Route path="/login" element={<Login />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -126,4 +149,62 @@ describe("catalogue browser navigation", () => {
       screen.getByRole("button", { name: "Show filters" }),
     ).toBeInTheDocument();
   });
+});
+
+describe("resuming an artwork gallery action", () => {
+  beforeEach(() => {
+    useAuthStore.getState().logout();
+  });
+
+  afterEach(() => {
+    useAuthStore.getState().logout();
+    sessionStorage.clear();
+  });
+
+  it.each([
+    { start: "/", headingLevel: 3 },
+    { start: "/artworks/123", headingLevel: 1 },
+  ])(
+    "resumes the action from $start after login",
+    async ({ start, headingLevel }) => {
+      const user = userEvent.setup();
+      renderCatalogue(start);
+
+      await user.click(
+        screen.getByRole("button", {
+          name: "Sign in to add this artwork to a gallery",
+        }),
+      );
+
+      expect(
+        screen.getByRole("dialog", {
+          name: "Save artwork to a gallery",
+        }),
+      ).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Log in" }));
+
+      await user.type(screen.getByLabelText("Username"), "test-user");
+      await user.type(screen.getByLabelText("Password"), "TestPassword123!");
+      await user.click(screen.getByRole("button", { name: "Login" }));
+
+      const dialog = await screen.findByRole("dialog", {
+        name: "Add to gallery",
+      });
+
+      expect(dialog).toHaveTextContent("Artwork 123");
+      expect(
+        screen.getByRole("heading", {
+          name: "Test artwork",
+          level: headingLevel,
+        }),
+      ).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Close" }));
+
+      expect(
+        screen.queryByRole("dialog", { name: "Add to gallery" }),
+      ).not.toBeInTheDocument();
+    },
+  );
 });

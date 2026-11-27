@@ -1,19 +1,21 @@
 import { LucidePlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 // Components
 import GalleryCard from "../components/gallery/GalleryCard";
 import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
 import ProfileHeader from "../components/profile/ProfileHeader";
+import Pagination from "../components/common/Pagination";
 
 // Hooks
-import { useGalleryCoverImages } from "../hooks/gallery/useGalleryCoverImages";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
 import { useProfileImageActions } from "../hooks/profile/useProfileImageActions";
 import { useDeleteAccount } from "../hooks/profile/useDeleteAccount";
-import { useMyGalleries } from "../hooks/gallery/useMyGallery";
+import { useProfileGalleries } from "../hooks/gallery/useProfileGalleries";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
+import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
+import { usePageTitle } from "../hooks/common/usePageTitle";
 
 // Store
 import { useAuthStore } from "../store/authStore";
@@ -31,6 +33,11 @@ export default function ProfilePage() {
   // Router
   const navigate = useNavigate();
   const { pathname, search, hash, state } = useLocation();
+
+  // Page title and focus
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  usePageTitle("Profile");
+  useFocusOnLoad(headingRef);
 
   // Success message
   const { successMessage, setSuccessMessage } = useSuccessMessage();
@@ -60,8 +67,8 @@ export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
 
   // Galleries
-  const { galleries, isLoading, error } = useMyGalleries();
-  const galleryCoverImages = useGalleryCoverImages(galleries);
+  const { galleries, isLoading, error, page, totalPages, setPage } =
+    useProfileGalleries();
 
   // Profile image hooks
   const { uploadImage, removeImage, isUpdating, removalError } =
@@ -101,7 +108,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="profile min-h-dvh bg-white text-[#292624] dark:bg-[#171615] dark:text-[#f3f0ea]">
+    <div className="profile min-h-dvh bg-white text-foreground-light dark:bg-canvas-dark dark:text-foreground-dark">
       <div
         role="status"
         aria-live="polite"
@@ -109,13 +116,14 @@ export default function ProfilePage() {
         className="pointer-events-none fixed bottom-8 left-4 right-4 z-50 sm:bottom-12 sm:left-auto sm:right-8 sm:w-full sm:max-w-md"
       >
         {successMessage && (
-          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-[#504b46] dark:bg-[#242321] dark:text-[#e6dfd6]">
+          <p className="rounded-lg border border-gray-300 bg-white px-5 py-4 text-base leading-relaxed text-gray-800 shadow-lg dark:border-border-dark dark:bg-surface-dark dark:text-accent-dark">
             {successMessage}
           </p>
         )}
       </div>
 
       <ProfileHeader
+        headingRef={headingRef}
         imageError={removalError}
         onLogout={handleLogout}
         onDeleteAccount={() => void handleDeleteAccount()}
@@ -133,13 +141,13 @@ export default function ProfilePage() {
         onProfileImageChange={handleProfileImageChange}
       />
       <div className="mx-8 mt-10 flex items-center gap-4 sm:ml-20 sm:mr-0 sm:mt-20">
-        <h1 className="text-3xl font-light">Your Gallery</h1>
+        <h2 className="text-3xl font-light">Your Gallery</h2>
 
         <button
           type="button"
           onClick={() => setShowCreateGallery(true)}
           aria-label="Create gallery"
-          className="flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-[#504b46] dark:bg-[#242321] dark:hover:bg-[#302e2a] dark:focus-visible:outline-[#e6dfd6]"
+          className="flex h-10 w-10 md:h-12 md:w-12 cursor-pointer items-center justify-center rounded-full border-2 border-gray-200 bg-white/90 transition-[background-color,border-color,color] hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 dark:border-border-dark dark:bg-surface-dark dark:hover:bg-surface-hover-dark dark:focus-visible:outline-accent-dark"
         >
           <LucidePlus aria-hidden="true" className="size-5 md:size-auto" />
         </button>
@@ -149,7 +157,7 @@ export default function ProfilePage() {
       )}
       <div className="mx-8 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (
-          <p>Loading galleries...</p>
+          <p role="status">Loading galleries...</p>
         ) : error ? (
           <p role="alert" className="text-red-600">
             {error}
@@ -159,18 +167,25 @@ export default function ProfilePage() {
             No galleries created
           </p>
         ) : (
-          <div className="flex flex-wrap gap-6">
+          <ul className="flex flex-wrap gap-6">
             {galleries.map((gallery) => (
-              <GalleryCard
-                key={gallery.id}
-                id={gallery.id}
-                title={gallery.title}
-                artworkCount={gallery.artworkIds.length}
-                imageUrls={galleryCoverImages[gallery.id] ?? []}
-              />
+              <li key={gallery.id} className="min-w-0 max-w-full">
+                <GalleryCard
+                  id={gallery.id}
+                  title={gallery.title}
+                  artworkCount={gallery.artworkCount}
+                  imageUrls={gallery.coverImageUrls}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          label="Gallery pagination"
+        />
       </div>
     </div>
   );

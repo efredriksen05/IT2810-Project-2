@@ -4,43 +4,69 @@ import { createToken } from "../../utils/token.js";
 
 import type { Db } from "mongodb";
 import type { Context } from "../context.js";
-import type { UserDocument } from "../../types/documents.js";
 
 import { requireUserId } from "../../validation/identity.js";
+import { validateCredentials } from "../../validation/credentials.js";
+import { validateProfileImage } from "../../validation/profileImage.js";
 import { toUser, toUserIdentity } from "../../features/users/mapping.js";
+import {
+  createUser,
+  deleteUserAccount,
+  findUserById,
+  findUserByUsername,
+  isDuplicateKeyError,
+} from "../../features/users/accounts.js";
 import { updateUserImage } from "../../features/users/profileImages.js";
+import { isTestUser } from "../../features/users/testUser.js";
 
-// Creates GraphQL resolvers for user authentication and profile management
+// Creates GraphQL resolvers for user authentication and profile management.
+// The resolvers check who is logged in and validate the input; the database
+// work is done in features/users.
 export function createUserResolvers(db: Db) {
+  // Validates and saves the authenticated user's profile or cover image
+  async function saveImage(
+    context: Context,
+    field: "profileImage" | "coverImage",
+    image: string | null,
+  ) {
+    const userId = requireUserId(context, {
+      invalidMessage: "Invalid user ID",
+    });
+    validateProfileImage(image);
+
+    const user = await updateUserImage(db, userId, field, image);
+    if (!user) throw new GraphQLError("User not found");
+    return toUser(user);
+  }
+
   return {
-    // Deletes the account only after its galleries have been removed successfully.
+    // Deletes the account and its galleries. The shared test account cannot
+    // be deleted.
     deleteAccount: async (
       _parent: unknown,
       _args: unknown,
       context: Context,
     ) => {
       const userId = requireUserId(context);
-      const users = db.collection<UserDocument>("users");
-      if (!(await users.findOne({ _id: userId }))) {
+      const user = await findUserById(db, userId);
+      if (!user) {
         throw new GraphQLError("User not found");
       }
 
-      // Keep the account available for retry if removing galleries fails.
-      await db.collection("galleries").deleteMany({ userId });
-      const result = await users.deleteOne({ _id: userId });
-      if (result.deletedCount !== 1) {
+      if (isTestUser(user)) {
+        throw new GraphQLError("The test account cannot be deleted");
+      }
+
+      if (!(await deleteUserAccount(db, userId))) {
         throw new GraphQLError("User not found");
       }
       return true;
     },
 
-    // Returns the currently authenticated user.
+    // Returns the currently authenticated user
     me: async (_parent: unknown, _args: unknown, context: Context) => {
       const userId = requireUserId(context);
-
-      const user = await db.collection<UserDocument>("users").findOne({
-        _id: userId,
-      });
+      const user = await findUserById(db, userId);
 
       if (!user) {
         throw new GraphQLError("User not found");
@@ -50,67 +76,42 @@ export function createUserResolvers(db: Db) {
     },
 
     // Updates the authenticated user's cover image
-    updateCoverImage: async (
+    updateCoverImage: (
       _parent: unknown,
       args: { image: string | null },
       context: Context,
-    ) => {
-      // Validates and updates the cover image
-      const user = await updateUserImage(db, context, "coverImage", args.image);
-      return toUser(user);
-    },
+    ) => saveImage(context, "coverImage", args.image),
 
     // Updates the authenticated user's profile image
-    updateProfileImage: async (
+    updateProfileImage: (
       _parent: unknown,
       args: { image: string | null },
       context: Context,
-    ) => {
-      // Validates and updates the profile image
-      const user = await updateUserImage(
-        db,
-        context,
-        "profileImage",
-        args.image,
-      );
-      return toUser(user);
-    },
+    ) => saveImage(context, "profileImage", args.image),
 
     // Authenticates a user and returns an access token
     login: async (
       _parent: unknown,
       args: { username: string; password: string },
     ) => {
-      // Normalizes the username before searching
-      const username = args.username.trim().toLowerCase();
+      const user = await findUserByUsername(
+        db,
+        args.username.trim().toLowerCase(),
+      );
 
-      // Finds the user by username
-      const user = await db
-        .collection<UserDocument>("users")
-        .findOne({ username });
-
-      // Rejects unknown users or accounts without a valid password hash
+      // Gives the same message for an unknown user and a wrong password, so
+      // the response does not reveal which usernames exist
       if (!user || typeof user.passwordHash !== "string") {
         throw new GraphQLError("Incorrect username or password");
       }
 
-      // Verifies the password against the stored hash
-      const passwordIsCorrect = await verifyPassword(
-        args.password,
-        user.passwordHash,
-      );
-
-      if (!passwordIsCorrect) {
+      if (!(await verifyPassword(args.password, user.passwordHash))) {
         throw new GraphQLError("Incorrect username or password");
       }
 
-      // Creates an authentication token for the user
-      const token = createToken(user._id.toString());
-
-      // Returns basic user information and the token
       return {
         user: toUserIdentity(user),
-        token,
+        token: createToken(user._id.toString()),
       };
     },
 
@@ -120,56 +121,27 @@ export function createUserResolvers(db: Db) {
       args: { username: string; password: string },
     ) => {
       const displayUsername = args.username.trim();
-      const username = args.username.trim().toLowerCase();
+      const username = displayUsername.toLowerCase();
+      validateCredentials(username, args.password);
 
-      // Validates the username length
-      if (username.length < 3 || username.length > 20) {
-        throw new GraphQLError("Username must be between 3 and 20 characters");
-      }
-
-      // Validates the password length
-      if (args.password.length < 8 || args.password.length > 100) {
-        throw new GraphQLError("Password must be between 8 and 100 characters");
-      }
-
-      const users = db.collection<UserDocument>("users");
-
-      // Checks whether the username is already taken
-      const existing = await users.findOne({ username });
-
-      if (existing) {
+      if (await findUserByUsername(db, username)) {
         throw new GraphQLError("Username is already taken");
       }
 
-      // Hashes the password before storing it
-      const passwordHash = await hashPassword(args.password);
-
       try {
-        // Saves the new user in MongoDB
-        const result = await users.insertOne({
+        const id = await createUser(db, {
           username,
           displayUsername,
-          passwordHash,
-          createdAt: new Date(),
+          passwordHash: await hashPassword(args.password),
         });
-
-        // Returns the newly created user's identity
-        return {
-          id: result.insertedId.toString(),
-          username: displayUsername,
-        };
-      } catch (err: unknown) {
-        // Handles duplicate usernames caused by concurrent registrations
-        if (
-          typeof err === "object" &&
-          err !== null &&
-          "code" in err &&
-          err.code === 11000
-        ) {
+        return { id: id.toString(), username: displayUsername };
+      } catch (error: unknown) {
+        // Two registrations with the same name at once both pass the check
+        // above, but the unique index lets only one of them through
+        if (isDuplicateKeyError(error)) {
           throw new GraphQLError("Username is already taken");
         }
-        // Rethrows unexpected database errors
-        throw err;
+        throw error;
       }
     },
   };

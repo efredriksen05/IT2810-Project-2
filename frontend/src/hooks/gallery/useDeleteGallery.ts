@@ -2,6 +2,7 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { useAuthStore } from "../../store/authStore";
+import { afterGalleryDeleted } from "./galleryCache";
 
 type DeleteGalleryData = {
   deleteGallery: string;
@@ -25,30 +26,8 @@ export function useDeleteGallery() {
   const token = useAuthStore((state) => state.token);
   const [error, setError] = useState("");
 
-  const [deleteGalleryMutation, { loading: deleting }] = useMutation(
-    DELETE_GALLERY,
-    {
-      refetchQueries: ["GetMyGalleries"],
-      awaitRefetchQueries: true,
-
-      update(cache, { data }) {
-        if (!data?.deleteGallery) return;
-
-        // Remove cached gallery details, including inactive pages.
-        cache.evict({
-          id: "ROOT_QUERY",
-          fieldName: "gallery",
-        });
-
-        cache.evict({
-          id: "ROOT_QUERY",
-          fieldName: "myGalleries",
-        });
-
-        cache.gc();
-      },
-    },
-  );
+  const [deleteGalleryMutation, { loading: deleting }] =
+    useMutation(DELETE_GALLERY);
 
   async function deleteGallery(galleryId: string): Promise<string | null> {
     setError("");
@@ -59,6 +38,7 @@ export function useDeleteGallery() {
       }
 
       const { data } = await deleteGalleryMutation({
+        ...afterGalleryDeleted(galleryId),
         variables: { galleryId },
       });
 

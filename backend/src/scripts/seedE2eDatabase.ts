@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { MongoClient } from "mongodb";
+import type { ArtworkDocument } from "../types/documents.js";
 
 // Configures the MongoDB connection and source and test databases
 const mongoUri = process.env.MONGODB_URI;
@@ -12,6 +13,16 @@ const sourceDatabaseName = process.env.E2E_SOURCE_DB ?? "artex";
 const targetDatabaseName = process.env.MONGODB_DB ?? "artex_e2e_test";
 
 const ARTWORK_LIMIT = 50;
+
+// Reserve IDs outside the Met catalogue for deterministic pagination fixtures.
+const paginationArtworks: ArtworkDocument[] = Array.from(
+  { length: 15 },
+  (_, index) => ({
+    id: 10_000_000 + index,
+    title: `E2E Study ${String(index + 1).padStart(2, "0")}`,
+    country: index < 14 ? "Norway" : "Iceland",
+  }),
+);
 
 const client = new MongoClient(mongoUri);
 
@@ -54,10 +65,10 @@ async function seedE2eDatabase() {
     ]);
 
     // Inserts the selected artworks into the test database
-    await targetArtworks.insertMany(artworks);
+    await targetArtworks.insertMany([...artworks, ...paginationArtworks]);
 
     console.log(
-      `Seeded "${targetDatabaseName}" with ${artworks.length} artworks from "${sourceDatabaseName}".`,
+      `Seeded "${targetDatabaseName}" with ${artworks.length} artworks from "${sourceDatabaseName}" and ${paginationArtworks.length} pagination fixtures.`,
     );
   } finally {
     await client.close();

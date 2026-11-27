@@ -5,9 +5,10 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type SubmitEvent,
 } from "react";
+import { useMediaQuery } from "../common/useMediaQuery";
 
 type FilterSection =
-  "sort" | "artists" | "period" | "country" | "culture" | "artPeriod";
+  "sort" | "artists" | "period" | "origin" | "artPeriod" | "quick";
 
 type ControlsOptions = {
   search: string;
@@ -18,6 +19,9 @@ type ControlsOptions = {
   galleryVisible: boolean;
 };
 
+// State for the search bar and the filter panel that is only needed in the
+// browser: typed text that has not been submitted yet, open sections, the
+// artist search and where keyboard focus goes
 export function useCatalogueControls({
   search,
   onSearch,
@@ -31,6 +35,8 @@ export function useCatalogueControls({
   const [previousPaginationVisible, setPreviousPaginationVisible] =
     useState(paginationVisible);
 
+  // The mobile search bar floats at the bottom of the screen, so it closes
+  // when the pagination scrolls into view instead of covering it
   if (paginationVisible !== previousPaginationVisible) {
     setPreviousPaginationVisible(paginationVisible);
 
@@ -44,23 +50,12 @@ export function useCatalogueControls({
   );
   const [artistSearchInput, setArtistSearchInput] = useState("");
   const [artistSearch, setArtistSearch] = useState("");
-  const [isMobileLayout, setIsMobileLayout] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 1023px)").matches,
-  );
+  const isMobileLayout = useMediaQuery("(max-width: 1023px)");
   const filterPanelRef = useRef<HTMLElement>(null);
   const desktopFilterButtonRef = useRef<HTMLButtonElement>(null);
   const mobileFilterButtonRef = useRef<HTMLButtonElement>(null);
   const mobileSearchButtonRef = useRef<HTMLButtonElement>(null);
   const previousShowFilters = useRef(showFilters);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 1023px)");
-    const updateLayout = () => setIsMobileLayout(mediaQuery.matches);
-    mediaQuery.addEventListener("change", updateLayout);
-    return () => mediaQuery.removeEventListener("change", updateLayout);
-  }, []);
 
   function toggleSection(section: FilterSection) {
     setOpenSections((current) => {
@@ -71,6 +66,7 @@ export function useCatalogueControls({
     });
   }
 
+  // Waits until the user stops typing before searching for artists
   useEffect(() => {
     if (!showFilters) return;
 
@@ -83,6 +79,8 @@ export function useCatalogueControls({
     };
   }, [artistSearchInput, showFilters]);
 
+  // Moves focus into the panel when it opens and back to the button that
+  // opened it when it closes
   useEffect(() => {
     const wasOpen = previousShowFilters.current;
     previousShowFilters.current = showFilters;
@@ -98,6 +96,7 @@ export function useCatalogueControls({
     }
   }, [isMobileLayout, showFilters]);
 
+  // Escape closes the mobile search first, then the filter panel
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -114,6 +113,8 @@ export function useCatalogueControls({
     return () => document.removeEventListener("keydown", handleEscape);
   }, [mobileSearchOpen, onToggleFilters, showFilters]);
 
+  // On mobile the panel covers the page like a dialog, so Tab wraps around
+  // inside it instead of moving to the page behind
   function handleFilterPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (event.key !== "Tab" || !showFilters || !isMobileLayout) return;
 

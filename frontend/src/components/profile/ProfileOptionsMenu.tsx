@@ -55,7 +55,7 @@ export default function ProfileOptionsMenu({
         aria-expanded={optionsOpen}
         aria-controls="profile-options"
         onClick={() => setOptionsOpen(!optionsOpen)}
-        className={`${actionClass} grid size-10 place-items-center rounded-full p-0`}
+        className={`${actionClass} grid size-10 place-items-center justify-center rounded-full p-0`}
       >
         <Ellipsis size={22} aria-hidden="true" />
       </button>

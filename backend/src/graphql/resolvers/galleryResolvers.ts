@@ -11,6 +11,7 @@ import {
   createGallery,
   deleteGallery,
   getGalleryPage,
+  getProfileGalleries,
   getUserGalleries,
   removeArtworkFromGallery,
   renameGallery,
@@ -47,6 +48,16 @@ export function createGalleryResolvers(db: Db) {
       const userId = requireUserId(context);
       const galleries = await getUserGalleries(db, userId);
       return galleries.map(toGallery);
+    },
+
+    profileGalleries: (
+      _parent: unknown,
+      { limit, offset }: { limit: number; offset: number },
+      context: Context,
+    ) => {
+      const userId = requireUserId(context);
+      validatePagination(limit, offset);
+      return getProfileGalleries(db, userId, limit, offset);
     },
 
     // Creates a new gallery for the authenticated user

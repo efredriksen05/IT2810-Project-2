@@ -14,6 +14,7 @@ export function createResolvers(db: Db) {
     Query: {
       ...createArtworkResolvers(db),
       myGalleries: galleryResolvers.myGalleries,
+      profileGalleries: galleryResolvers.profileGalleries,
       gallery: galleryResolvers.gallery,
       me: userResolvers.me,
     },

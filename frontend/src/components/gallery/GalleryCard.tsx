@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 type GalleryCardProps = {
   id: string;
@@ -11,8 +12,16 @@ export default function GalleryCard({
   id,
   title,
   artworkCount,
-  imageUrls,
+  imageUrls: coverImageUrls,
 }: GalleryCardProps) {
+  const [unavailableUrls, setUnavailableUrls] = useState<string[]>([]);
+  const imageUrls = [...new Set(coverImageUrls)].filter(
+    (url) => !unavailableUrls.includes(url),
+  );
+  function hideUnavailableImage(url: string) {
+    setUnavailableUrls((previous) => [...previous, url]);
+  }
+
   return (
     <Link
       to={`/galleries/${id}`}
@@ -26,6 +35,8 @@ export default function GalleryCard({
         <img
           src={imageUrls[0]}
           alt=""
+          loading="lazy"
+          onError={() => hideUnavailableImage(imageUrls[0])}
           className="aspect-8/5 w-full rounded-xl object-cover"
         />
       ) : imageUrls.length === 2 ? (
@@ -35,6 +46,8 @@ export default function GalleryCard({
               key={imageUrl}
               src={imageUrl}
               alt=""
+              loading="lazy"
+              onError={() => hideUnavailableImage(imageUrl)}
               className="h-full w-full object-cover"
             />
           ))}
@@ -44,18 +57,24 @@ export default function GalleryCard({
           <img
             src={imageUrls[0]}
             alt=""
+            loading="lazy"
+            onError={() => hideUnavailableImage(imageUrls[0])}
             className="row-span-2 h-full w-full object-cover"
           />
 
           <img
             src={imageUrls[1]}
             alt=""
+            loading="lazy"
+            onError={() => hideUnavailableImage(imageUrls[1])}
             className="h-full w-full object-cover"
           />
 
           <img
             src={imageUrls[2]}
             alt=""
+            loading="lazy"
+            onError={() => hideUnavailableImage(imageUrls[2])}
             className="h-full w-full object-cover"
           />
         </div>

@@ -201,20 +201,7 @@ The backend technologies were primarily chosen based on the project requirements
 
 ### Communication
 
-The frontend communicates with the backend through GraphQL in form of pre-defined queries made by the group. This allows the client to request only the fields it needs and makes it possible to perform pagination, search, filtering and sorting on the backend instead of loading the complete dataset into the browser. The queries supports:
-
-| Query                  | Returns                                                     |
-| :--------------------- | :---------------------------------------------------------- |
-| GetArtworks            | Static code analysis and enforcement of coding standards    |
-| GetArtwork             | Details for an art piece                                    |
-| ArtworkFilterOptions   | Execution of TypeScript files and automatic backend reloads |
-| ArtistOptions          | Dependency management and execution of project scripts      |
-| GetArtworkOptions      | Version control and tracking of code changes                |
-| GetArtworkByYearBounds | Repository hosting, issue tracking, and collaboration       |
-| GetMyGalleries         | lol                                                         |
-| GetGallery             | lol                                                         |
-| GetProfileImages       | lol                                                         |
-| GetArtworkImage        | lol                                                         |
+The frontend uses predefined GraphQL operations to request the fields each view needs. The backend handles search, filtering, sorting and pagination so the browser can load the catalogue one page at a time. See the [GraphQL operation reference](docs/operation_reference.md) for the available queries and mutations.
 
 ### Features
 
@@ -326,3 +313,4 @@ Further information about the project can be found in the following documents:
 - [Environment setup](/docs/env_setup.md)
 - [Benchmarks](/docs/benchmarks.md)
 - [Scripts](/docs/scripts.md)
+- [GraphQL operation reference](/docs/operation_reference.md)

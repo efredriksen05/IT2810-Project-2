@@ -1,0 +1,43 @@
+# GraphQL operation reference
+
+The [GraphQL schema](../backend/src/graphql/typeDefs.ts) defines the backend fields. The operation names below come from the Apollo documents in the frontend.
+
+## Frontend queries
+
+| Operation              | GraphQL field          | What it does                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GetArtworks`          | `artworks`             | Loads one page of catalogue results using `limit` and `offset`. Supports title and artist search, filtering by artist, origin, art period, time period and year range, and sorting by title, artist or year. Returns the fields needed for each artwork card and the total number of matches for pagination.                                                                     |
+| `GetArtwork`           | `artwork`              | Finds one artwork by its numeric ID for the detail page. Requests its title, artist, display date, image, medium, dimensions, location, culture and period. Returns `null` when the artwork is missing.                                                                                                                                                                          |
+| `ArtworkFilterOptions` | `artworkFilterOptions` | Returns available artists, origins, art periods and time periods with matching artwork counts, plus the earliest and latest matching years. When calculating each group of options, the backend applies the other selected filters and skips that group's own filter. The year bounds also skip the time filter. The optional `artistSearch` narrows the artist options by name. |
+| `GetProfileImages`     | `me`                   | Reads the signed-in user's profile and cover images. Each image can be `null` if the user has no custom image set.                                                                                                                                                                                                                                                               |
+| `GetMyGalleries`       | `myGalleries`          | Returns all galleries owned by the signed-in user, with their IDs, titles, owner IDs and saved artwork IDs. The add-to-gallery dialog uses this list.                                                                                                                                                                                                                            |
+| `GetGallery`           | `gallery`              | Opens one of the signed-in user's galleries by ID. Returns its title, a page of saved artworks with card fields and the total artwork count. Returns `null` if the user has no gallery with that ID.                                                                                                                                                                             |
+| `GetProfileGalleries`  | `profileGalleries`     | Returns one page of the signed-in user's gallery previews, with each gallery's ID, title, saved artwork count and up to three cover image URLs, plus the total gallery count. The profile requests 12 galleries per page. The backend looks up the cover URLs for the page together, taking candidates from each gallery's first three saved artworks and omitting missing URLs. |
+
+## Other query fields in the schema
+
+These fields are available in the backend schema. The catalogue UI gets its filter options through `ArtworkFilterOptions`.
+
+| GraphQL field | What it does                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `artists`     | Returns a page of unique, non-empty artist names in alphabetical order, with an optional case-insensitive name search. |
+| `countries`   | Returns the distinct non-empty country values in the catalogue.                                                        |
+| `cultures`    | Returns the distinct non-empty culture values in the catalogue.                                                        |
+| `artPeriods`  | Returns the distinct non-empty art period values in the catalogue.                                                     |
+
+## Mutations
+
+The gallery, profile and account management mutations require a signed-in user. Gallery mutations are scoped to galleries owned by that user.
+
+| Operation             | GraphQL field              | What it does                                                                                                                                                                                                                             |
+| --------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Register`            | `register`                 | Creates an account with a username and password and returns the new user.                                                                                                                                                                |
+| `Login`               | `login`                    | Checks the credentials and returns the user and a token for authenticated requests. The frontend uses it on sign-in and after successful registration.                                                                                   |
+| `DeleteAccount`       | `deleteAccount`            | Deletes the signed-in user's account and galleries and returns a success flag. The predefined test account is protected from deletion.                                                                                                   |
+| `CreateGallery`       | `createGallery`            | Creates an empty gallery with the supplied title and returns it.                                                                                                                                                                         |
+| `AddArtworkToGallery` | `addArtworkToGallery`      | Adds an artwork by ID and returns the updated gallery. Adding the same artwork again leaves one copy in the gallery.                                                                                                                     |
+| `RemoveArtwork`       | `removeArtworkFromGallery` | Removes an artwork by ID and returns the updated gallery.                                                                                                                                                                                |
+| `RenameGallery`       | `renameGallery`            | Updates the gallery title and returns the updated gallery.                                                                                                                                                                               |
+| `DeleteGallery`       | `deleteGallery`            | Deletes the gallery and returns its ID. Apollo evicts the gallery-related cache entries after deletion. Its dedicated `onQueryUpdated` handler returns `false` to skip automatic refetching, including requests for the deleted gallery. |
+| `UpdateProfileImage`  | `updateProfileImage`       | Sets the user's profile image from a data URL, or clears it when `image` is `null`.                                                                                                                                                      |
+| `UpdateCoverImage`    | `updateCoverImage`         | Sets the user's cover image from a data URL, or clears it when `image` is `null`.                                                                                                                                                        |

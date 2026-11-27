@@ -201,23 +201,15 @@ The backend technologies were primarily chosen based on the project requirements
 
 ### Communication
 
-The frontend uses predefined GraphQL operations to request the fields each view needs. The backend handles search, filtering, sorting and pagination so the browser can load the catalogue one page at a time. See the [GraphQL operation reference](docs/operation_reference.md) for the available queries and mutations.
+The frontend uses predefined GraphQL operations to request the fields each view needs. The catalogue sends a `limit` and `offset` to load 12 artworks per page. The backend applies search, filtering and sorting before pagination so these operations cover the whole catalogue. It returns the requested page and the total result count, which the frontend uses to render pagination controls. This bounds the number of artworks transferred per request as the catalogue grows. See the [GraphQL operation reference](docs/operation_reference.md) for the available queries and mutations.
 
-### Features
+### Application design and data
 
-Artwork results are loaded using pagination. The frontend sends a `limit` and `offset` to the GraphQL backend, and the backend retrieves only the requested portion of the dataset from MongoDB. The catalogue currently displays 12 artworks per page. This approach was chosen with scalability in mind, since the application should be able to handle a significantly larger dataset without transferring all artwork data to the client at once.
+Zustand shares the current user and authentication token across login, registration, protected routes, profile navigation and authenticated gallery actions. Persisting the store in `sessionStorage` keeps users signed in when they refresh the page during the same browser session. React manages local UI state such as form input and modal visibility, while Apollo manages GraphQL results and their loading state.
 
-Filtering and sorting are also performed by the backend so that they apply to the complete result set rather than only the artworks currently displayed in the browser. The application supports sorting by title, artist and year in ascending or descending order. The year range is returned together with the other filter options and leaves out the selected time filter, so a chosen range can always be widened again.
+Personal galleries are user-generated data stored in MongoDB. Each gallery stores its owner, title and saved artwork IDs, so users can access their galleries again after refreshing or signing back in. Gallery queries and mutations check ownership on the server. Adding an artwork uses MongoDB's `$addToSet` update to store each artwork ID only once per gallery.
 
-The main artwork search is submitted explicitly instead of sending a request for every character typed into the search field. Artist search uses a debounce before requesting matching artists from the backend. These choices reduce unnecessary network requests while still providing a responsive user experience.
-
-Zustand is used for shared frontend state. Authentication state, including the current user and authentication token, is stored in a central Zustand store and shared across login, registration, protected routes, profile navigation and authenticated gallery functionality. The store is persisted using `sessionStorage`, allowing the user to remain logged in when refreshing the page during the same browser session.
-
-State that only belongs to a single component remains managed using React state. Form input, modal visibility, loading states and locally fetched gallery data are therefore kept local instead of being moved into global state unnecessarily.
-
-Artex also includes persistent user-generated data through personal galleries. Authenticated users can create galleries and add artworks to them. Gallery information and artwork IDs are stored in MongoDB, so the data remains available after refreshing or logging in again. When an artwork is added to a gallery, set-based database updates are used to avoid storing the same artwork multiple times in the same gallery.
-
-The design is based on our Figma prototype and is implemented responsively so that the layout adapts to different screen sizes. The frontend is divided into reusable components and hooks to separate responsibilities and make the code easier to maintain and test.
+The design follows the team's Figma prototype and adapts to different screen sizes. Reusable React components and hooks keep UI rendering separate from shared behaviour such as data fetching, which makes both easier to maintain and test.
 
 ## Code quality tools and testing
 

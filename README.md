@@ -249,7 +249,7 @@ _Note:_ Ensure that an active SSH tunnel is established and the backend is runni
 
 ### E2E Testing
 
-Several end-to-end (E2E) tests have been implemented to verify the main user flows and ensure that they work as intended. All E2E tests can be run using the following command from the root directory:
+Several end-to-end (E2E) tests have been implemented to verify that main user flows and edge cases work as intended. All E2E tests can be run using the following command from the root directory:
 
 ```
 npm run test:e2e

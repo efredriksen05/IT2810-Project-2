@@ -104,8 +104,12 @@ describe("Apollo gallery mutation cache handling", () => {
           };
         else if (operationName === "GetProfileGalleries")
           data = { profileGalleries: previewPage() };
-        else if (operationName === "GetGallery") data = { gallery: page() };
-        else {
+        else if (operationName === "GetGallery") {
+          if (operations.includes("DeleteGallery")) {
+            throw new Error("Deleted gallery refetch failed");
+          }
+          data = { gallery: page() };
+        } else {
           mutated = true;
           const fields: Record<string, string> = {
             CreateGallery: "createGallery",
@@ -169,7 +173,7 @@ describe("Apollo gallery mutation cache handling", () => {
       }
 
       const detail =
-        mutation !== "create" && mutation !== "delete"
+        mutation !== "create"
           ? renderHook(() => useGallery("gallery", 1), { wrapper })
           : null;
       if (detail)
@@ -218,7 +222,12 @@ describe("Apollo gallery mutation cache handling", () => {
         ),
       );
       expect(apolloClient.readQuery(otherProfilePage)).toBeNull();
-      if (detail) {
+      if (mutation === "delete") {
+        expect(operations.filter((name) => name === "GetGallery")).toHaveLength(
+          1,
+        );
+        expect(mutations.result.current.delete.error).toBe("");
+      } else if (detail) {
         await waitFor(() =>
           expect(detail.result.current.gallery?.artworks[0]?.title).toBe(
             "New artwork",

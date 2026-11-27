@@ -31,4 +31,17 @@ export const afterGalleryChanged = refreshGalleries([
   "profileGalleries",
 ]);
 
-export const afterGalleryDeleted = afterGalleryChanged;
+export function afterGalleryDeleted(galleryId: string) {
+  return {
+    ...afterGalleryChanged,
+    onQueryUpdated(query: ObservableQuery) {
+      if (
+        query.queryName === "GetGallery" &&
+        query.variables.id === galleryId
+      ) {
+        return false;
+      }
+      return query.refetch();
+    },
+  };
+}

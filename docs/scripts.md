@@ -1,6 +1,6 @@
 # Scripts
 
-During development and testing we used two scripts, one to import the artworks to our main database `artex` and another to seed the test database `artex_e2e_test`.
+The backend has four scripts. One imports the artworks to our main database `artex`, one adds derived search and filter fields to existing artworks, one measures how the database indexes perform, and one seeds the test database `artex_e2e_test`. All of them are run from the `backend` directory.
 
 ### Import paintings
 
@@ -19,6 +19,25 @@ Current settings are constants in `src/scripts/importMetArtworks.ts`:
 - Existing artwork IDs are updated through upsert. HTTP 404 objects are skipped; other unsuccessful responses stop the run. Completed writes and saved progress remain available for the next run.
 
 The script writes directly to `artex`
+
+### Sync derived fields
+
+Every artwork stores derived fields that search, filtering and sorting use, such as the words to search in, the grouped origins and a sortable title. The server adds them to artworks that are missing them on startup, so this script is only needed to update a database without starting the server. The script can be found [here](/backend/src/scripts/syncNormalizedFields.ts). Without `--write` it only reports how many artworks need updating:
+
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27018" npm run sync:normalized
+MONGODB_URI="mongodb://127.0.0.1:27018" npm run sync:normalized -- --write
+```
+
+### Benchmark the queries
+
+The script measures how long catalogue requests take with and without the indexes on a larger copy of the collection. The results and how to read them are described in [Benchmarks](/docs/benchmarks.md), and the script can be found [here](/backend/src/scripts/benchmarkQueries.ts).
+
+```bash
+MONGODB_URI="mongodb://127.0.0.1:27018" npm run benchmark:queries -- --setup --drop
+```
+
+`--setup` copies the artworks into the separate `artex_benchmark` database, and `--drop` deletes it afterwards. The script refuses to run against a database whose name does not contain `benchmark`, so it cannot replace real data.
 
 ### Seed the E2E database
 

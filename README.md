@@ -253,7 +253,7 @@ Application logic is tested using Vitest to verify that individual parts of the 
 npm test
 ```
 
-_Note:_ The API tests in the backend (`artworks-search`, `artworks-filtering`, `artworks-sorting` and `artwork-filter-options`) send requests to a running backend at `http://127.0.0.1:3001/`. Before running `npm test` in the `backend` directory, open the SSH tunnel and start the backend as described in [Backend](#backend), otherwise these tests fail.
+_Note:_ Ensure that an active SSH tunnel is established and the backend is running before executing the test command in the backend directory.
 
 ### E2E Testing
 

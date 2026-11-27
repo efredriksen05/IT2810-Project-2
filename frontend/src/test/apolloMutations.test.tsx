@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apolloClient } from "../lib/apolloClient";
 import { useAuthStore } from "../store/authStore";
 import { useMyGalleries } from "../hooks/gallery/useMyGallery";
+import { useProfileGalleries } from "../hooks/gallery/useProfileGalleries";
+import { GET_PROFILE_GALLERIES } from "../hooks/gallery/galleryQueries";
 import { useGallery } from "../hooks/gallery/useGallery";
 import { useCreateGallery } from "../hooks/gallery/useCreateGallery";
 import { useAddArtworkToGallery } from "../hooks/gallery/useAddArtworkToGallery";
@@ -58,6 +60,25 @@ describe("Apollo gallery mutation cache handling", () => {
       },
     ],
   });
+  const previewPage = () => {
+    const galleries =
+      mutated && operations.includes("DeleteGallery")
+        ? []
+        : [
+            {
+              __typename: "GalleryPreview",
+              id: "gallery",
+              title: gallery().title,
+              artworkCount: 1,
+              coverImageUrls: [mutated ? "new.webp" : "old.webp"],
+            },
+          ];
+    return {
+      __typename: "ProfileGalleriesPage",
+      galleries,
+      totalCount: galleries.length,
+    };
+  };
 
   beforeEach(async () => {
     await apolloClient.clearStore();
@@ -81,8 +102,14 @@ describe("Apollo gallery mutation cache handling", () => {
                 ? []
                 : [gallery()],
           };
-        else if (operationName === "GetGallery") data = { gallery: page() };
-        else {
+        else if (operationName === "GetProfileGalleries")
+          data = { profileGalleries: previewPage() };
+        else if (operationName === "GetGallery") {
+          if (operations.includes("DeleteGallery")) {
+            throw new Error("Deleted gallery refetch failed");
+          }
+          data = { gallery: page() };
+        } else {
           mutated = true;
           const fields: Record<string, string> = {
             CreateGallery: "createGallery",
@@ -121,6 +148,20 @@ describe("Apollo gallery mutation cache handling", () => {
       await waitFor(() =>
         expect(list.result.current.galleries[0]?.title).toBe("Original"),
       );
+      const overview = renderHook(() => useProfileGalleries(), { wrapper });
+      await waitFor(() =>
+        expect(overview.result.current.galleries[0]?.coverImageUrls).toEqual([
+          "old.webp",
+        ]),
+      );
+      const otherProfilePage = {
+        query: GET_PROFILE_GALLERIES,
+        variables: { limit: 12, offset: 12 },
+      };
+      apolloClient.writeQuery({
+        ...otherProfilePage,
+        data: { profileGalleries: previewPage() },
+      });
 
       // Cache multiple inactive pages to catch stale data when navigating back.
       for (const offset of [12, 24]) {
@@ -132,7 +173,7 @@ describe("Apollo gallery mutation cache handling", () => {
       }
 
       const detail =
-        mutation !== "create" && mutation !== "delete"
+        mutation !== "create"
           ? renderHook(() => useGallery("gallery", 1), { wrapper })
           : null;
       if (detail)
@@ -175,7 +216,18 @@ describe("Apollo gallery mutation cache handling", () => {
       expect(
         operations.filter((name) => name === "GetMyGalleries"),
       ).toHaveLength(2);
-      if (detail) {
+      await waitFor(() =>
+        expect(overview.result.current.galleries).toEqual(
+          previewPage().galleries,
+        ),
+      );
+      expect(apolloClient.readQuery(otherProfilePage)).toBeNull();
+      if (mutation === "delete") {
+        expect(operations.filter((name) => name === "GetGallery")).toHaveLength(
+          1,
+        );
+        expect(mutations.result.current.delete.error).toBe("");
+      } else if (detail) {
         await waitFor(() =>
           expect(detail.result.current.gallery?.artworks[0]?.title).toBe(
             "New artwork",
@@ -194,6 +246,17 @@ describe("Apollo gallery mutation cache handling", () => {
       }
     },
   );
+
+  it("calculates profile pages from the total count and the page size", async () => {
+    apolloClient.writeQuery({
+      query: GET_PROFILE_GALLERIES,
+      variables: { limit: 12, offset: 0 },
+      data: { profileGalleries: { ...previewPage(), totalCount: 30 } },
+    });
+
+    const overview = renderHook(() => useProfileGalleries(), { wrapper });
+    await waitFor(() => expect(overview.result.current.totalPages).toBe(3));
+  });
 
   it("fetches the gallery list again after deleting while the list is not shown", async () => {
     // Cache the list and close it, like leaving the profile for a gallery page

@@ -78,6 +78,18 @@ export const typeDefs = `#graphql
     totalCount: Int!
   }
 
+  type GalleryPreview {
+    id: ID!
+    title: String!
+    artworkCount: Int!
+    coverImageUrls: [String!]!
+  }
+
+  type ProfileGalleriesPage {
+    galleries: [GalleryPreview!]!
+    totalCount: Int!
+  }
+
   "Sort orders. When sorting by artist or year, artworks without one come last."
   enum ArtworkSort {
     TITLE_ASC
@@ -167,6 +179,9 @@ export const typeDefs = `#graphql
 
     "The logged-in user's galleries"
     myGalleries: [Gallery!]!
+
+    "One page of gallery previews for the logged-in user's profile"
+    profileGalleries(limit: Int!, offset: Int!): ProfileGalleriesPage!
     
     "One of the logged-in user's galleries, or null if they have no gallery with this ID"
     gallery(

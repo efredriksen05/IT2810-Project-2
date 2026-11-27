@@ -6,13 +6,13 @@ import { useNavigate, useLocation } from "react-router-dom";
 import GalleryCard from "../components/gallery/GalleryCard";
 import CreateGalleryModal from "../components/gallery/CreateGalleryModal";
 import ProfileHeader from "../components/profile/ProfileHeader";
+import Pagination from "../components/common/Pagination";
 
 // Hooks
-import { useGalleryCoverImages } from "../hooks/gallery/useGalleryCoverImages";
 import { useProfileImages } from "../hooks/profile/useProfileImages";
 import { useProfileImageActions } from "../hooks/profile/useProfileImageActions";
 import { useDeleteAccount } from "../hooks/profile/useDeleteAccount";
-import { useMyGalleries } from "../hooks/gallery/useMyGallery";
+import { useProfileGalleries } from "../hooks/gallery/useProfileGalleries";
 import { useSuccessMessage } from "../hooks/common/useSuccessMessage";
 import { useFocusOnLoad } from "../hooks/common/useFocusOnLoad";
 import { usePageTitle } from "../hooks/common/usePageTitle";
@@ -67,8 +67,8 @@ export default function ProfilePage() {
   const [showCreateGallery, setShowCreateGallery] = useState(false);
 
   // Galleries
-  const { galleries, isLoading, error } = useMyGalleries();
-  const galleryCoverImages = useGalleryCoverImages(galleries);
+  const { galleries, isLoading, error, page, totalPages, setPage } =
+    useProfileGalleries();
 
   // Profile image hooks
   const { uploadImage, removeImage, isUpdating, removalError } =
@@ -157,7 +157,7 @@ export default function ProfilePage() {
       )}
       <div className="mx-8 mt-6 mb-16 sm:ml-20 sm:mr-0">
         {isLoading ? (
-          <p>Loading galleries...</p>
+          <p role="status">Loading galleries...</p>
         ) : error ? (
           <p role="alert" className="text-red-600">
             {error}
@@ -169,17 +169,23 @@ export default function ProfilePage() {
         ) : (
           <ul className="flex flex-wrap gap-6">
             {galleries.map((gallery) => (
-              <li key={gallery.id}>
+              <li key={gallery.id} className="min-w-0 max-w-full">
                 <GalleryCard
                   id={gallery.id}
                   title={gallery.title}
-                  artworkCount={gallery.artworkIds.length}
-                  imageUrls={galleryCoverImages[gallery.id] ?? []}
+                  artworkCount={gallery.artworkCount}
+                  imageUrls={gallery.coverImageUrls}
                 />
               </li>
             ))}
           </ul>
         )}
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          label="Gallery pagination"
+        />
       </div>
     </div>
   );

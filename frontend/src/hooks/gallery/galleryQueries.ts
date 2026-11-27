@@ -1,5 +1,5 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
-import type { Gallery, GalleryPage } from "../../types/Gallery";
+import type { Gallery, GalleryPage, GalleryPreview } from "../../types/Gallery";
 
 type MyGalleriesData = {
   myGalleries: Gallery[];
@@ -14,6 +14,23 @@ type GalleryVariables = {
   limit: number;
   offset: number;
 };
+
+export const GET_PROFILE_GALLERIES: TypedDocumentNode<
+  { profileGalleries: { galleries: GalleryPreview[]; totalCount: number } },
+  { limit: number; offset: number }
+> = gql`
+  query GetProfileGalleries($limit: Int!, $offset: Int!) {
+    profileGalleries(limit: $limit, offset: $offset) {
+      totalCount
+      galleries {
+        id
+        title
+        artworkCount
+        coverImageUrls
+      }
+    }
+  }
+`;
 
 export const GET_MY_GALLERIES: TypedDocumentNode<MyGalleriesData> = gql`
   query GetMyGalleries {

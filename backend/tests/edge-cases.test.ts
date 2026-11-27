@@ -291,3 +291,122 @@ describe("unusual gallery titles", () => {
     expect(data?.createGallery).toEqual({ title });
   });
 });
+
+it("pages profile galleries with batched covers and a smaller cold-cache payload", async () => {
+  const profileUserId = new ObjectId();
+  const options = { contextValue: { userId: profileUserId.toHexString() } };
+  const fixtures = Array.from({ length: 30 }, (_, index) => ({
+    _id: new ObjectId(),
+    userId: profileUserId,
+    title:
+      index === 29
+        ? "Long gallery title ".repeat(15).trim()
+        : `Gallery ${index + 1}`,
+    artworkIds:
+      index === 29
+        ? []
+        : Array.from(
+            { length: 20 },
+            (_, artwork) => 1000 + index * 20 + artwork,
+          ),
+  }));
+  const artworkFixtures = fixtures.flatMap(({ artworkIds }, index) =>
+    artworkIds.slice(0, 3).map((id, position) => ({
+      id,
+      title: `Artwork ${id}`,
+      image_url:
+        index === 28 || position === 1
+          ? null
+          : `https://example.com/cover-${id}.webp`,
+    })),
+  );
+  await database.collection("galleries").insertMany(fixtures);
+  await database.collection("met_artworks").insertMany(artworkFixtures);
+
+  const pageQuery = `
+    query ProfilePage($offset: Int!) {
+      profileGalleries(limit: 12, offset: $offset) {
+        __typename
+        totalCount
+        galleries { __typename id title artworkCount coverImageUrls }
+      }
+    }
+  `;
+  const firstPage = await run(pageQuery, { offset: 0 }, options);
+  const lastPage = await run(pageQuery, { offset: 24 }, options);
+  expect(firstPage.errors).toBeUndefined();
+  expect(lastPage.errors).toBeUndefined();
+  expect(firstPage.data?.profileGalleries).toMatchObject({
+    totalCount: 30,
+    galleries: [
+      { title: fixtures[29].title, artworkCount: 0, coverImageUrls: [] },
+      { title: "Gallery 29", artworkCount: 20, coverImageUrls: [] },
+      {
+        title: "Gallery 28",
+        artworkCount: 20,
+        coverImageUrls: [
+          "https://example.com/cover-1540.webp",
+          "https://example.com/cover-1542.webp",
+        ],
+      },
+      ...Array.from({ length: 9 }, (_, index) => ({
+        title: `Gallery ${27 - index}`,
+      })),
+    ],
+  });
+  expect(lastPage.data?.profileGalleries).toMatchObject({
+    totalCount: 30,
+    galleries: Array.from({ length: 6 }, (_, index) => ({
+      title: `Gallery ${6 - index}`,
+    })),
+  });
+  const otherUser = new ObjectId();
+  await database.collection("galleries").insertOne({
+    userId: otherUser,
+    title: "Private to the other user",
+    artworkIds: [],
+  });
+  expect(
+    (
+      await run(
+        pageQuery,
+        { offset: 0 },
+        {
+          contextValue: { userId: otherUser.toHexString() },
+        },
+      )
+    ).data?.profileGalleries,
+  ).toMatchObject({
+    totalCount: 1,
+    galleries: [{ title: "Private to the other user" }],
+  });
+
+  // Reproduce the old profile's GraphQL reads with an empty client cache.
+  const oldList = await run(
+    "{ myGalleries { __typename id userId title artworkIds } }",
+    {},
+    options,
+  );
+  const oldCovers = await Promise.all(
+    artworkFixtures.map(({ id }) =>
+      run(
+        "query Cover($id: Int!) { artwork(id: $id) { __typename id image_url } }",
+        { id },
+        options,
+      ),
+    ),
+  );
+  const oldResponses = [oldList, ...oldCovers];
+  for (const response of oldResponses) expect(response.errors).toBeUndefined();
+  const bytes = (response: unknown) =>
+    Buffer.byteLength(JSON.stringify(response));
+  const oldBytes = oldResponses.reduce(
+    (sum, response) => sum + bytes(response),
+    0,
+  );
+  const newBytes = bytes(firstPage);
+  expect(newBytes).toBeLessThan(oldBytes);
+  console.info(
+    `Cold profile gallery load: ${oldResponses.length} queries / ${oldBytes} B before, 1 query / ${newBytes} B after (uncompressed GraphQL response bodies).`,
+  );
+});

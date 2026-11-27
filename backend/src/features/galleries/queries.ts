@@ -1,5 +1,8 @@
 import type { Db, ObjectId } from "mongodb";
-import type { GalleryDocument } from "../../types/documents.js";
+import type {
+  ArtworkDocument,
+  GalleryDocument,
+} from "../../types/documents.js";
 
 // Every query includes the user ID, so a user can only read or change their
 // own galleries, even with the ID of someone else's gallery
@@ -41,6 +44,68 @@ export async function getGalleryPage(
 // Returns all galleries belonging to the user
 export function getUserGalleries(db: Db, userId: ObjectId) {
   return galleries(db).find({ userId }).toArray();
+}
+
+export async function getProfileGalleries(
+  db: Db,
+  userId: ObjectId,
+  limit: number,
+  offset: number,
+) {
+  const collection = galleries(db);
+  const artworkIds = { $ifNull: ["$artworkIds", []] };
+  const [page, totalCount] = await Promise.all([
+    collection
+      .aggregate<{
+        _id: ObjectId;
+        title: string;
+        artworkCount: number;
+        coverIds: number[];
+      }>([
+        { $match: { userId } },
+        { $sort: { _id: -1 } },
+        { $skip: offset },
+        { $limit: limit },
+        {
+          $project: {
+            title: 1,
+            artworkCount: { $size: artworkIds },
+            coverIds: { $slice: [artworkIds, 3] },
+          },
+        },
+      ])
+      .toArray(),
+    collection.countDocuments({ userId }),
+  ]);
+
+  const coverIds = [...new Set(page.flatMap((gallery) => gallery.coverIds))];
+  const covers = coverIds.length
+    ? await db
+        .collection<ArtworkDocument>("met_artworks")
+        .find({ id: { $in: coverIds } })
+        .project<Pick<ArtworkDocument, "id" | "image_url">>({
+          _id: 0,
+          id: 1,
+          image_url: 1,
+        })
+        .toArray()
+    : [];
+  const urlsById = new Map(
+    covers.map((artwork) => [artwork.id, artwork.image_url]),
+  );
+
+  return {
+    totalCount,
+    galleries: page.map(({ _id, title, artworkCount, coverIds }) => ({
+      id: _id.toString(),
+      title,
+      artworkCount,
+      coverImageUrls: coverIds.flatMap((id) => {
+        const url = urlsById.get(id);
+        return url ? [url] : [];
+      }),
+    })),
+  };
 }
 
 // Creates an empty gallery and returns it with its new ID

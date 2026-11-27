@@ -26,10 +26,8 @@ export function useDeleteGallery() {
   const token = useAuthStore((state) => state.token);
   const [error, setError] = useState("");
 
-  const [deleteGalleryMutation, { loading: deleting }] = useMutation(
-    DELETE_GALLERY,
-    afterGalleryDeleted,
-  );
+  const [deleteGalleryMutation, { loading: deleting }] =
+    useMutation(DELETE_GALLERY);
 
   async function deleteGallery(galleryId: string): Promise<string | null> {
     setError("");
@@ -40,6 +38,7 @@ export function useDeleteGallery() {
       }
 
       const { data } = await deleteGalleryMutation({
+        ...afterGalleryDeleted(galleryId),
         variables: { galleryId },
       });
 
